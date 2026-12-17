@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: finds-missing-essentials-without-alarm-about-scale
+expected_outcome: |
+  The missing essentials are rated critical with the smallest fixes; scale is not exaggerated.

@@ -1,0 +1,236 @@
+{
+  "name": "Acme Booking",
+  "generated_on": "2026-12-17",
+  "units": "decimal (1 KB = 1,000 bytes)",
+  "inputs": {
+    "name": "Acme Booking",
+    "dau": 3000,
+    "mau": 12000,
+    "reads_per_user_per_day": 20,
+    "writes_per_user_per_day": 3,
+    "peak_factor": 5,
+    "request_kb": 1.0,
+    "response_kb": 8,
+    "record_kb": 1,
+    "index_overhead": 0.5,
+    "replication_factor": 3,
+    "retention_years": 3,
+    "cache_hit_ratio": 0.8,
+    "media": {
+      "uploads_per_day": 0,
+      "avg_mb": 1.0,
+      "derivatives_factor": 1.0,
+      "views_per_day": 0,
+      "cdn_offload": 0.9
+    },
+    "cache": {
+      "hot_fraction": 0.2,
+      "object_kb": null,
+      "cacheable_objects": null
+    },
+    "realtime": {
+      "peak_concurrent_fraction": 0.0,
+      "messages_per_connection_per_min": 1
+    },
+    "growth": {
+      "yearly_multiplier": 3,
+      "years": 3
+    },
+    "planning": {
+      "app_rps_per_instance": 200,
+      "target_utilization": 0.6,
+      "min_instances": 2,
+      "connections_per_instance": 20000,
+      "db_primary_write_tps": 2000,
+      "db_node_read_qps": 5000
+    }
+  },
+  "given_inputs": [
+    "dau",
+    "growth.yearly_multiplier",
+    "growth.years",
+    "mau",
+    "name",
+    "peak_factor",
+    "reads_per_user_per_day",
+    "record_kb",
+    "response_kb",
+    "retention_years",
+    "writes_per_user_per_day"
+  ],
+  "traffic": {
+    "reads_per_day": 60000.0,
+    "writes_per_day": 9000.0,
+    "avg_read_rps": 0.6944444444444444,
+    "avg_write_tps": 0.10416666666666667,
+    "avg_rps": 0.7986111111111112,
+    "peak_read_rps": 3.4722222222222223,
+    "peak_write_tps": 0.5208333333333334,
+    "peak_rps": 3.993055555555556
+  },
+  "storage": {
+    "structured_year1_raw_bytes": 3285000000.0,
+    "structured_year1_bytes": 4927500000.0,
+    "structured_retained_bytes": 64057500000.0,
+    "structured_provisioned_bytes": 192172500000.0,
+    "media_year1_bytes": 0.0,
+    "media_retained_bytes": 0.0,
+    "cache_bytes": 96000000.0,
+    "cache_basis": "upper bound: hot fraction of one day of read responses (set cache.cacheable_objects for a real figure)"
+  },
+  "network": {
+    "api_ingress_avg_bps": 6388.888888888889,
+    "api_ingress_peak_bps": 31944.444444444445,
+    "api_egress_avg_bps": 44444.444444444445,
+    "api_egress_peak_bps": 222222.22222222222,
+    "media_ingress_avg_bps": 0.0,
+    "media_origin_egress_avg_bps": 0.0,
+    "media_cdn_egress_avg_bps": 0.0,
+    "media_cdn_egress_peak_bps": 0.0
+  },
+  "compute": {
+    "app_instances": 2,
+    "db_reads_peak_after_cache": 0.6944444444444443,
+    "db_read_nodes": 1,
+    "db_primary_write_load": 0.00026041666666666666,
+    "realtime_connections_peak": 0.0,
+    "realtime_messages_per_s": 0.0,
+    "realtime_gateway_instances": 0
+  },
+  "tier": {
+    "now": "S",
+    "now_drivers": [
+      "peak_rps",
+      "peak_write_tps",
+      "data_gb",
+      "realtime_conns",
+      "dau"
+    ],
+    "now_per_metric": {
+      "peak_rps": "S",
+      "peak_write_tps": "S",
+      "data_gb": "S",
+      "realtime_conns": "S",
+      "dau": "S"
+    },
+    "horizon": "M",
+    "horizon_years": 3,
+    "horizon_drivers": [
+      "data_gb",
+      "dau"
+    ],
+    "limits": {
+      "S": {
+        "peak_rps": 50,
+        "peak_write_tps": 10,
+        "data_gb": 50,
+        "realtime_conns": 5000,
+        "dau": 20000
+      },
+      "M": {
+        "peak_rps": 1000,
+        "peak_write_tps": 200,
+        "data_gb": 1000,
+        "realtime_conns": 100000,
+        "dau": 1000000
+      },
+      "L": {
+        "peak_rps": 20000,
+        "peak_write_tps": 5000,
+        "data_gb": 50000,
+        "realtime_conns": 2000000,
+        "dau": 20000000
+      }
+    }
+  },
+  "projection": [
+    {
+      "year": 1,
+      "dau": 3000.0,
+      "peak_rps": 3.993055555555556,
+      "peak_write_tps": 0.5208333333333334,
+      "structured_bytes": 4927500000.0,
+      "media_bytes": 0.0,
+      "tier": "S",
+      "drivers": [
+        "peak_rps",
+        "peak_write_tps",
+        "data_gb",
+        "realtime_conns",
+        "dau"
+      ]
+    },
+    {
+      "year": 2,
+      "dau": 9000.0,
+      "peak_rps": 11.979166666666668,
+      "peak_write_tps": 1.5625,
+      "structured_bytes": 19710000000.0,
+      "media_bytes": 0.0,
+      "tier": "S",
+      "drivers": [
+        "peak_rps",
+        "peak_write_tps",
+        "data_gb",
+        "realtime_conns",
+        "dau"
+      ]
+    },
+    {
+      "year": 3,
+      "dau": 27000.0,
+      "peak_rps": 35.9375,
+      "peak_write_tps": 4.6875,
+      "structured_bytes": 64057500000.0,
+      "media_bytes": 0.0,
+      "tier": "M",
+      "drivers": [
+        "data_gb",
+        "dau"
+      ]
+    }
+  ],
+  "signals": [
+    {
+      "component": "CDN for static assets",
+      "verdict": "earned",
+      "reason": "near-zero cost and effort for any public web front end; skip only for internal tools"
+    },
+    {
+      "component": "distributed cache",
+      "verdict": "not_yet",
+      "reason": "peak reads of 3.47/s fit on the database with good indexes; use HTTP and in-process caching first"
+    },
+    {
+      "component": "read replicas",
+      "verdict": "not_yet",
+      "reason": "one database node has ample read headroom; rely on backups plus a managed standby only if uptime demands it"
+    },
+    {
+      "component": "sharding / distributed database",
+      "verdict": "not_yet",
+      "reason": "peak writes of 0.52/s and 64.1 GB retained fit one primary with room to spare"
+    },
+    {
+      "component": "queue + background workers",
+      "verdict": "judgment",
+      "reason": "numbers cannot decide this: add it for work slower than about a second, flaky third-party calls, fan-out or scheduled jobs (a database-backed queue is enough at tier S)"
+    },
+    {
+      "component": "multi-region",
+      "verdict": "judgment",
+      "reason": "driven by latency for a global audience, data residency or a regional-outage recovery target, not by request volume"
+    },
+    {
+      "component": "microservices",
+      "verdict": "judgment",
+      "reason": "driven by team count and by parts with very different scaling or availability needs, not by request volume"
+    }
+  ],
+  "doc_figures": [
+    "0.8",
+    "3.99",
+    "0.52",
+    "64.1 GB"
+  ]
+}

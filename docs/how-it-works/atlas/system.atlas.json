@@ -1,0 +1,619 @@
+{
+  "atlas_version": 1,
+  "name": "System Design Skills",
+  "tagline": "A few plain questions in; a right-sized design, an interactive map and the documents to run it out.",
+  "summary": "Six skills that a coding agent loads when you ask about designing, mapping, explaining or checking a system. Each skill is a set of instructions plus small programs that run inside your project. Nothing is sent anywhere, and everything they produce is a plain file in your repository.",
+  "facts": [
+    {
+      "label": "Skills",
+      "value": "6"
+    },
+    {
+      "label": "Programs they run",
+      "value": "Python, no installs"
+    },
+    {
+      "label": "Questions asked",
+      "value": "6 at most"
+    },
+    {
+      "label": "Reference guides",
+      "value": "20"
+    }
+  ],
+  "zones": [
+    {
+      "id": "you",
+      "label": "You and your coding agent",
+      "lane": 0,
+      "accent": "magenta",
+      "note": "You ask in everyday words. The agent (Claude Code, Cursor, Codex and others) reads the skill and does the work."
+    },
+    {
+      "id": "skills",
+      "label": "The skills",
+      "lane": 1,
+      "accent": "teal",
+      "cols": 2,
+      "note": "Instructions the agent follows. Each works on its own; together they cover a system's whole life."
+    },
+    {
+      "id": "tools",
+      "label": "Programs inside the skills",
+      "lane": 2,
+      "accent": "blue",
+      "note": "Small Python programs that do the mechanical parts the same way every time, so the result does not depend on the agent's mood."
+    },
+    {
+      "id": "outputs",
+      "label": "What lands in your repository",
+      "lane": 3,
+      "accent": "orange",
+      "note": "Plain files you own: Markdown, JSON, one HTML page and a few pictures."
+    }
+  ],
+  "components": [
+    {
+      "id": "dev",
+      "zone": "you",
+      "kind": "user",
+      "label": "You",
+      "sub": "plain words",
+      "plain": "Describes the product, answers a few everyday questions and makes the final calls.",
+      "why": "The skills are built for people who are not system design experts."
+    },
+    {
+      "id": "agent",
+      "zone": "you",
+      "kind": "ai",
+      "label": "Coding agent",
+      "sub": "loads the skills",
+      "plain": "The AI assistant in your editor or terminal. It picks the skill that fits your request and follows its steps.",
+      "why": "The skills tell it to learn the codebase first, to push back when a request breaks standard practice, and to say what it verified."
+    },
+    {
+      "id": "design",
+      "zone": "skills",
+      "kind": "docs",
+      "label": "system-design",
+      "sub": "the main skill",
+      "plain": "Designs a system or a change: asks, sizes, chooses the shape and the stack, writes the documents, builds the map.",
+      "why": "Most design mistakes are the right technology at the wrong size. This skill decides the size first.",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "atlas",
+      "zone": "skills",
+      "kind": "docs",
+      "label": "system-atlas",
+      "sub": "map a system",
+      "plain": "Builds the interactive map on its own, from a description, a design or a codebase.",
+      "at": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "explain",
+      "zone": "skills",
+      "kind": "docs",
+      "label": "system-explain",
+      "sub": "understand what you own",
+      "plain": "Reads an existing system and explains it in plain language, with a map and a guide.",
+      "at": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "checkup",
+      "zone": "skills",
+      "kind": "docs",
+      "label": "system-checkup",
+      "sub": "right size?",
+      "plain": "Checks a running system or a design for parts it does not need and essentials it lacks.",
+      "at": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "stack",
+      "zone": "skills",
+      "kind": "docs",
+      "label": "stack-advisor",
+      "sub": "choose the stack",
+      "plain": "Recommends a lean, low-cost stack for the product's real size and budget, in one page.",
+      "at": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "quality",
+      "zone": "skills",
+      "kind": "docs",
+      "label": "code-quality",
+      "sub": "review and guardrails",
+      "plain": "Reviews changes, sets up checks sized to the project, and finds where a codebase will hurt next.",
+      "at": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "scan",
+      "zone": "tools",
+      "kind": "search",
+      "label": "Repository scanner",
+      "sub": "reads, never changes",
+      "plain": "Lists the languages, frameworks, data stores and infrastructure already in the project, with the file that proves each.",
+      "why": "Advice has to start from what exists. It never opens secret files."
+    },
+    {
+      "id": "estimate",
+      "zone": "tools",
+      "kind": "analytics",
+      "label": "Capacity estimator",
+      "sub": "numbers, not adjectives",
+      "plain": "Turns a few numbers into requests a second, storage and a size class from small to very large.",
+      "why": "The size class decides how much machinery the system deserves."
+    },
+    {
+      "id": "engine",
+      "zone": "tools",
+      "kind": "service",
+      "label": "Map engine",
+      "sub": "draws and checks",
+      "plain": "Draws the isometric map, builds the interactive page and opens it in a real browser to prove it works.",
+      "why": "A design someone cannot picture is a design they cannot run."
+    },
+    {
+      "id": "checker",
+      "zone": "tools",
+      "kind": "security",
+      "label": "Design checker",
+      "sub": "too much or too little",
+      "plain": "Reads the finished design for gaps, for heavy parts the size does not justify and for essentials that are missing.",
+      "why": "It catches both overbuilding and underbuilding before any code is written."
+    },
+    {
+      "id": "guides",
+      "zone": "tools",
+      "kind": "docs",
+      "label": "Reference guides",
+      "sub": "20 topics",
+      "plain": "Short guides the agent reads only when a step needs them: right-sizing, stacks, data, reliability, security and more.",
+      "why": "They hold the judgment; the programs hold the arithmetic."
+    },
+    {
+      "id": "doc",
+      "zone": "outputs",
+      "kind": "docs",
+      "label": "Design document",
+      "sub": "with decision records",
+      "plain": "The design in plain words: what is built, what is deliberately left out and when to add it, and why each choice was made."
+    },
+    {
+      "id": "map",
+      "zone": "outputs",
+      "kind": "browser",
+      "label": "Interactive map",
+      "sub": "one offline page",
+      "plain": "The system as a picture you can explore: select a part, play a journey, drag the growth slider, read the documents."
+    },
+    {
+      "id": "runbook",
+      "zone": "outputs",
+      "kind": "docs",
+      "label": "Operating guide",
+      "sub": "run it day to day",
+      "plain": "How to ship a change, tell that it is healthy, recover from a failure and know when to grow."
+    },
+    {
+      "id": "rules",
+      "zone": "outputs",
+      "kind": "security",
+      "label": "Rules for coding agents",
+      "sub": "in AGENTS.md",
+      "plain": "A short working agreement so any coding agent follows the design and the definition of done instead of its own defaults."
+    }
+  ],
+  "connections": [
+    {
+      "from": "dev",
+      "to": "agent",
+      "label": "asks in plain words"
+    },
+    {
+      "from": "agent",
+      "to": "design",
+      "label": "design a system"
+    },
+    {
+      "from": "agent",
+      "to": "atlas",
+      "label": "map it"
+    },
+    {
+      "from": "agent",
+      "to": "explain",
+      "label": "explain it"
+    },
+    {
+      "from": "agent",
+      "to": "checkup",
+      "label": "check its size"
+    },
+    {
+      "from": "agent",
+      "to": "stack",
+      "label": "choose a stack"
+    },
+    {
+      "from": "agent",
+      "to": "quality",
+      "label": "review code"
+    },
+    {
+      "from": "design",
+      "to": "scan",
+      "label": "learn the codebase"
+    },
+    {
+      "from": "design",
+      "to": "estimate",
+      "label": "size it"
+    },
+    {
+      "from": "design",
+      "to": "guides",
+      "label": "reads"
+    },
+    {
+      "from": "design",
+      "to": "engine",
+      "label": "draw it"
+    },
+    {
+      "from": "design",
+      "to": "checker",
+      "label": "check the result"
+    },
+    {
+      "from": "checkup",
+      "to": "estimate",
+      "label": "today's numbers"
+    },
+    {
+      "from": "checkup",
+      "to": "checker",
+      "label": "find gaps"
+    },
+    {
+      "from": "stack",
+      "to": "guides",
+      "label": "lean stacks"
+    },
+    {
+      "from": "atlas",
+      "to": "engine",
+      "label": "draw it"
+    },
+    {
+      "from": "explain",
+      "to": "scan",
+      "label": "read the code"
+    },
+    {
+      "from": "quality",
+      "to": "guides",
+      "label": "review method"
+    },
+    {
+      "from": "design",
+      "to": "doc",
+      "label": "writes"
+    },
+    {
+      "from": "engine",
+      "to": "map",
+      "label": "builds"
+    },
+    {
+      "from": "design",
+      "to": "runbook",
+      "label": "writes"
+    },
+    {
+      "from": "design",
+      "to": "rules",
+      "label": "writes"
+    }
+  ],
+  "flows": [
+    {
+      "id": "new-design",
+      "title": "Designing a new system",
+      "summary": "What happens between your first sentence and a finished design.",
+      "steps": [
+        {
+          "from": "dev",
+          "to": "agent",
+          "text": "You describe what you want to build, in your own words."
+        },
+        {
+          "from": "agent",
+          "to": "design",
+          "text": "The agent recognises a design request and loads the main skill."
+        },
+        {
+          "from": "design",
+          "to": "scan",
+          "text": "The skill first learns what already exists in the project.",
+          "fails": "If there is no code yet, it treats the project as new and says so."
+        },
+        {
+          "at": "agent",
+          "text": "The agent asks at most six everyday questions, such as how many people will use it and what happens if it is down for an hour.",
+          "fails": "If you say \"just decide\", it uses stated defaults and records each one as an assumption."
+        },
+        {
+          "from": "design",
+          "to": "estimate",
+          "text": "Your answers become numbers, and the numbers give a size class."
+        },
+        {
+          "from": "design",
+          "to": "guides",
+          "text": "The skill reads the guides for this size: what to build now, what to leave out with a trigger, and which low-cost stack fits.",
+          "fails": "If you ask for more than the size justifies, it pushes back once with the numbers, then follows your decision and records it."
+        },
+        {
+          "from": "design",
+          "to": "doc",
+          "text": "It writes the design, the decision records, the operating guide and the rules for coding agents."
+        },
+        {
+          "from": "design",
+          "to": "engine",
+          "text": "It describes the system to the map engine."
+        },
+        {
+          "from": "engine",
+          "to": "map",
+          "text": "The engine draws the map and proves the page works in a real browser.",
+          "fails": "A failed check stops the build; the map is fixed before anything is handed over."
+        },
+        {
+          "from": "design",
+          "to": "checker",
+          "text": "The checker reads the result for gaps, overbuilding and underbuilding, and the agent fixes what it finds."
+        }
+      ]
+    },
+    {
+      "id": "checkup",
+      "title": "Checking a running system",
+      "summary": "A health check for the size of a system you already have.",
+      "steps": [
+        {
+          "from": "dev",
+          "to": "agent",
+          "text": "You ask whether your system is overbuilt, or ready for more users."
+        },
+        {
+          "from": "agent",
+          "to": "checkup",
+          "text": "The agent loads the checkup skill."
+        },
+        {
+          "at": "agent",
+          "text": "It reads the code and documents, then asks for a few numbers you can read off a dashboard."
+        },
+        {
+          "from": "checkup",
+          "to": "estimate",
+          "text": "Today's numbers give today's size class."
+        },
+        {
+          "from": "checkup",
+          "to": "checker",
+          "text": "What is built is compared with what that size needs.",
+          "fails": "Parts that are not earned are listed with what they cost to keep. Missing essentials are listed with the smallest fix."
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "project-profile",
+      "label": "project-profile.json",
+      "group": "Files the skills keep",
+      "plain": "Your answers and the sizing profile, saved so the next run starts from them.",
+      "fields": [
+        [
+          "profile",
+          "load, criticality, team, budget"
+        ],
+        [
+          "answers",
+          "what you said"
+        ],
+        [
+          "accepted_deviations",
+          "choices made against advice"
+        ]
+      ]
+    },
+    {
+      "id": "design-folder",
+      "label": "docs/architecture/<name>/",
+      "group": "Files the skills keep",
+      "plain": "One folder per design.",
+      "fields": [
+        [
+          "DESIGN.md",
+          "the design"
+        ],
+        [
+          "RUNBOOK.md",
+          "the operating guide"
+        ],
+        [
+          "adr/",
+          "decision records"
+        ],
+        [
+          "atlas/",
+          "the map and its model"
+        ],
+        [
+          "estimate.json",
+          "the capacity estimate"
+        ]
+      ],
+      "links": [
+        [
+          "project-profile",
+          "sized by"
+        ]
+      ]
+    },
+    {
+      "id": "atlas-model",
+      "label": "system.atlas.json",
+      "group": "Files the skills keep",
+      "plain": "The one file the map is drawn from: areas, parts, connections, journeys, data and growth triggers.",
+      "fields": [
+        [
+          "zones",
+          "areas of the map"
+        ],
+        [
+          "components",
+          "parts, in plain words"
+        ],
+        [
+          "flows",
+          "journeys"
+        ],
+        [
+          "deferred",
+          "left out on purpose"
+        ]
+      ],
+      "links": [
+        [
+          "design-folder",
+          "lives in"
+        ]
+      ]
+    }
+  ],
+  "lifecycles": [
+    {
+      "id": "design",
+      "title": "A design",
+      "plain": "A design is never finished; it is kept true.",
+      "states": [
+        {
+          "id": "asked",
+          "kind": "start",
+          "plain": "You have described what you want."
+        },
+        {
+          "id": "sized",
+          "kind": "active",
+          "plain": "The size class and the profile are agreed."
+        },
+        {
+          "id": "drafted",
+          "kind": "active",
+          "plain": "Documents and map are written."
+        },
+        {
+          "id": "checked",
+          "kind": "success",
+          "plain": "The checker and the map's browser test pass."
+        },
+        {
+          "id": "in-use",
+          "kind": "active",
+          "plain": "The system is being built and run from it."
+        },
+        {
+          "id": "under-review",
+          "kind": "waiting",
+          "plain": "A checkup is comparing it with reality."
+        }
+      ],
+      "transitions": [
+        {
+          "from": "asked",
+          "to": "sized",
+          "text": "questions answered and numbers estimated"
+        },
+        {
+          "from": "sized",
+          "to": "drafted",
+          "text": "shape and stack chosen"
+        },
+        {
+          "from": "drafted",
+          "to": "checked",
+          "text": "every error fixed"
+        },
+        {
+          "from": "checked",
+          "to": "in-use",
+          "text": "you accept it"
+        },
+        {
+          "from": "in-use",
+          "to": "under-review",
+          "text": "a growth trigger fires, or a quarter passes"
+        },
+        {
+          "from": "under-review",
+          "to": "drafted",
+          "text": "something changed, so the design is updated"
+        },
+        {
+          "from": "under-review",
+          "to": "in-use",
+          "text": "still the right size"
+        }
+      ]
+    }
+  ],
+  "deferred": [
+    {
+      "label": "A hosted service or account",
+      "instead": "Plain files in your repository",
+      "trigger": "Teams ask for shared, always-up-to-date maps across many repositories",
+      "attach_to": "map"
+    },
+    {
+      "label": "Live traffic on the map",
+      "instead": "A growth slider driven by the capacity estimate, plus optional health dots",
+      "trigger": "Users connect real monitoring data",
+      "attach_to": "engine"
+    },
+    {
+      "label": "Automatic layout tuning",
+      "instead": "A simple grid with pin positions",
+      "trigger": "Maps with more than about 18 parts become common",
+      "attach_to": "engine"
+    }
+  ],
+  "docs": [
+    {
+      "title": "How it works",
+      "file": "../HOW-IT-WORKS.md"
+    }
+  ]
+}

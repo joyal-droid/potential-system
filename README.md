@@ -1,0 +1,158 @@
+# System Design Skills
+
+Skills for coding agents that design, map, explain and check software systems **at the right size**. Built for solo developers and small teams who are not system design experts: you answer a few plain questions, and you get a design you can build, run and explain, with an interactive map of the system and the documents to operate it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="examples/acme-booking/docs/architecture/acme-booking/atlas/system-map-dark.svg">
+  <img alt="An isometric system map: people, a hosting platform, a database and rented services on floating platforms, connected by labelled roads" src="examples/acme-booking/docs/architecture/acme-booking/atlas/system-map-light.svg">
+</picture>
+
+The picture is a still of the interactive map from the worked example. Download [`examples/acme-booking/docs/architecture/acme-booking/atlas/index.html`](examples/acme-booking/docs/architecture/acme-booking/atlas/index.html) and open it: select any part, play a journey, drag the growth slider, read the full documents.
+
+## What you get
+
+| Skill | Ask it | It produces |
+|---|---|---|
+| **system-design** | "Design a booking app for small clinics. I'm one developer with 50 a month." | A design document, an interactive system map, decision records, an operating guide, rules for coding agents |
+| **system-atlas** | "Draw my system so my co-founder understands it." | The interactive map on its own, from a description, a design or a codebase |
+| **system-explain** | "I inherited this project. How does it work?" | A plain-language guide and map of an existing system, honest about what is inferred |
+| **system-checkup** | "Is this overkill for where we are? What breaks first?" | A short, ordered list of what to remove, what is missing and which growth triggers have fired |
+| **stack-advisor** | "What stack should I use? I have no budget." | One page: a lean stack, what each piece costs, its catches, and when to change it |
+| **code-quality** | "Review what my agent just wrote." | A review with severity labels and what was actually verified; quality checks sized to the project |
+
+Each skill works on its own. Together they cover a system's life: choose, design, map, build with guardrails, understand, check, grow.
+
+## The idea: right-sizing
+
+The usual design mistake is not a wrong technology. It is the right technology at the wrong size: Kubernetes and a streaming platform for 500 users, or payments with no backups. These skills size every system on four independent axes before choosing anything.
+
+| Axis | Decided by | Drives |
+|---|---|---|
+| Load: S, M, L, XL | Numbers, from a bundled capacity estimator | Infrastructure |
+| Criticality: C0, C1, C2 | What a failure or lost data would cost | Rigor |
+| Team: T0, T1, T2 | Who builds and runs it | How many deployable parts |
+| Budget: B0 to B3 | Monthly money to run it | What is rented, on which plans |
+
+Every design then carries a **complexity budget**:
+
+- **Built now**: each part, and what earns it at this size.
+- **Deliberately not built**: each tempting part left out, what is used instead, and the measurable sign that it is time to add it.
+- **Never skipped**: the essentials for this criticality, such as backups with a tested restore, proven sign-in and secrets kept out of the code.
+
+A bundled checker reads the finished design for heavy parts the size does not justify and for essentials that are missing.
+
+## They stand on principle
+
+- **Evidence before advice.** The skills scan your repository and read your earlier answers before recommending anything. What exists is a constraint.
+- **They do not simply agree.** A proposal from you or from any AI agent is checked against the requirements and standard practice.
+- **They push back once, then respect your call.** They name the conflict, give the concrete cost, offer the standard alternative, ask for your decision and record it. Preferences are yours. "No backups" gets a firm push.
+- **You stay in control.** Every design separates the decisions you made from the defaults chosen for you, and writes a short working agreement into `AGENTS.md` so other coding agents follow the design and a definition of done.
+
+## Low-cost and zero-budget stacks
+
+For small budgets the skills start from lean kits: a hosted Postgres backend, an edge platform, a framework on a hosting platform, a mobile-first kit, one small server, or a cloud account with credits. For each they give what it costs, what breaks first, what to pay for first, the false economies to refuse, and how to leave. Prices carry the date they were checked, and the skills tell the agent to check again on the day.
+
+## The interactive map
+
+One self-contained HTML file per system, drawn by an engine written for these skills.
+
+- **Map**: floating platforms for each area, an object for each part, labelled roads between them. A cloud means another company runs it.
+- **Select a part**: what it does in plain words, why it is there, what it costs, how to tell it is healthy.
+- **Play a journey**: step through a request with a moving marker and a note on what happens if a step fails.
+- **Grow it**: drag the number of daily users and see which left-out parts become due, and where.
+- **Data, States, Decisions, Operate**: the records, their lifecycles, what was built and left out, and how to run it.
+- **Documents and Glossary**: the full design, operating guide and decision records, with technical terms explained on hover.
+- **Live**: a preview server redraws the page as files change, and can show green or red health dots from addresses you give it.
+
+It opens offline, works in light and dark, and also writes small pictures and Mermaid text for your Markdown. Every build is checked, including a run through every view in a real headless browser when one is installed.
+
+## Install
+
+Python 3.9 or later is the only requirement. Replace `OWNER/REPO` with where you host this repository.
+
+**Any agent that supports Agent Skills** (Claude Code, Cursor, Codex and others):
+
+```bash
+npx skills add OWNER/REPO          # or a local path to this folder
+```
+
+**Claude Code plugin:**
+
+```
+/plugin marketplace add OWNER/REPO
+/plugin install sysdesign@system-design-skills
+```
+
+**Copy or link the folders yourself:**
+
+```bash
+python3 install.py --project ~/code/my-app          # into .claude/skills
+python3 install.py --project ~/code/my-app --target agents   # into .agents/skills
+python3 install.py --global --link                  # for every project, following this checkout
+```
+
+**Claude apps:** package the skills with `python3 tools/package_skills.py` and upload the `.skill` files from `dist/` where you manage skills.
+
+Then ask your agent in plain words. For example:
+
+> Design a system for a marketplace where local bakeries sell pre-orders. It's me and one friend, about 100 a month to spend.
+
+## What a run leaves in your repository
+
+```
+docs/architecture/
+  project-profile.json          your answers and the sizing profile, reused by every skill
+  <system>/
+    DESIGN.md                   the design, with a plain-language summary and glossary
+    RUNBOOK.md                  ship, check health, recover, and the growth watchlist
+    adr/0001-....md             one short record per hard-to-reverse decision
+    atlas/index.html            the interactive map (offline, self-contained)
+    atlas/system-map-light.svg  pictures for the documents
+    atlas/system.atlas.json     the model the map is drawn from
+    estimate.json               the capacity estimate
+AGENTS.md                       a working agreement for coding agents (only its own marked block)
+```
+
+## Examples
+
+| Example | Profile | Shows |
+|---|---|---|
+| [`examples/acme-booking/`](examples/acme-booking/docs/architecture/acme-booking/DESIGN.md) | Small load, sensitive data, one developer, about 50 a month | A standard-depth design: budget against essentials, a recorded deviation, payment integrity without a ledger |
+| [`examples/trailbook/`](examples/trailbook/docs/architecture/trailbook/DESIGN.md) | Tiny, low stakes, zero budget | A lean design on free plans with their catches named and backups still covered |
+| [`docs/how-it-works/`](docs/how-it-works/HOW-IT-WORKS.md) | This repository | The skills documenting themselves with their own map |
+
+## Repository layout
+
+```
+skills/<name>/SKILL.md      instructions the agent follows
+skills/<name>/references/   guides read when a step needs them
+skills/<name>/scripts/      Python programs, standard library only
+skills/<name>/assets/       templates, the glossary, the map's stylesheet and script
+skills/<name>/evals/        evaluation cases
+examples/                   complete worked examples
+docs/                       how it works, sources and method, the test report
+tests/                      the test suite
+tools/                      validate, sync shared files, package, coverage audit
+```
+
+Companion skills carry copies of the shared files they need so each installs alone; `tools/sync_shared.py` keeps the copies identical.
+
+## How it was built and tested
+
+The guides were written after reading all 400 guides of ByteByteGo's System Design 101 and a wide set of other engineering sources, then audited against those topics. The skills were run end to end on contrasting scenarios and the failures fed back into the instructions and programs. [`docs/training-report.md`](docs/training-report.md) records what was tested, what broke and what was not tested. [`docs/sources-and-method.md`](docs/sources-and-method.md) lists the sources.
+
+```bash
+make check          # 39 tests, skill validation, shared-file sync
+```
+
+## Honest limits
+
+- Size limits and triggers are planning heuristics. A load test beats any table.
+- Prices and free allowances were checked on 17 and 18 December 2026. They change; the skills say so and ask the agent to re-check.
+- The security and compliance guidance maps requirements to design decisions. It is not legal advice.
+- The map engine lays parts out on a grid with simple routing. Busy systems (more than about 18 parts) read better as two maps.
+- A passing check means a design is complete and consistent. Whether it is right still depends on judgment, yours included.
+
+## Licence and credits
+
+MIT for everything in this repository. See [`NOTICE.md`](NOTICE.md) for what was studied and how: ByteByteGo's guides are linked, not copied; the map engine was written from scratch after studying Archify's approach and includes none of its code.

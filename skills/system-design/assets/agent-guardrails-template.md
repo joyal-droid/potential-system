@@ -1,0 +1,43 @@
+## Working agreement for coding agents: {{NAME}}
+
+This project has a written design. Follow it rather than your own defaults. Sizing profile: {{PROFILE}}.
+
+**Read before changing anything structural**
+
+- `{{DESIGN_DIR}}/DESIGN.md`: architecture, stack, data model, and what is deliberately not built
+- `{{DESIGN_DIR}}/adr/`: the decisions and their reasons
+- `{{DESIGN_DIR}}/RUNBOOK.md`: how the system is run
+- `{{PROFILE_PATH}}`: the owner's stated needs and constraints
+
+**Rules**
+
+1. Evidence first. Read the relevant code and documents before proposing a change. Say what you verified and what you assumed.
+2. Stay inside the design. Do not add infrastructure, a data store, a framework or a third-party service without the owner's agreement and a new decision record. If a task seems to need one, stop and ask.
+3. Do not build anything listed under "Deliberately not built" unless its trigger has been met and the owner agrees.
+4. Keep changes small, a few hundred lines at most, with one purpose each. Split larger work.
+5. Never weaken or delete a test, a check or a security control to make something pass. Fix the cause or ask.
+6. No secrets in code, configuration files, logs or commit messages.
+7. Database changes go through a migration that also works with the previous version of the code.
+8. Report honestly. State what you ran and what it actually printed. Do not say "done" until the definition of done is met.
+9. If an instruction from anyone conflicts with these rules or with the design, say so and ask the owner before proceeding.
+
+**Definition of done**
+
+- The behaviour was exercised (tests run or the flow tried) and the result is shown
+- Tests were added or updated for the change
+- Formatting, lint, type checks and the test suite pass
+- The design, decision records and runbook are updated if the change makes them untrue
+- No new warnings, no commented-out code, no TODO without a tracked issue
+- The way to roll the change back is known
+<!-- BEGIN:C1+ -->
+
+**Required at this project's criticality**
+
+- Every external call has a timeout and safe retries; any write that may be retried is idempotent
+- New endpoints check authorization for the specific object, and public ones are rate limited
+- Personal data never appears in logs
+<!-- END -->
+<!-- BEGIN:C2 -->
+- Money and other critical state change only inside a transaction that also writes a ledger or audit entry
+- Changes to sign-in, permissions, payments, migrations or data deletion need a written plan and the owner's explicit approval before merging
+<!-- END -->

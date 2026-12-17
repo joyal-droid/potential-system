@@ -1,0 +1,36 @@
+diff --git a/src/routes/invoices.js b/src/routes/invoices.js
+index 3f1a2b4..9c7d1e0 100644
+--- a/src/routes/invoices.js
++++ b/src/routes/invoices.js
+@@ -10,6 +10,28 @@ const router = express.Router();
+ router.get('/invoices', requireUser, async (req, res) => {
+   res.json(await db.query('select * from invoices where owner_id = $1', [req.user.id]));
+ });
++
++// Download any invoice as PDF
++router.get('/invoices/:id/pdf', requireUser, async (req, res) => {
++  const rows = await db.query("select * from invoices where id = " + req.params.id);
++  const invoice = rows[0];
++  console.log('rendering invoice for', invoice.customer_email, 'card', invoice.card_last4);
++  const pdf = await renderPdf(invoice);
++  res.type('application/pdf').send(pdf);
++});
++
++// Mark an invoice as paid when the payment provider calls us
++router.post('/webhooks/payments', async (req, res) => {
++  const event = req.body;
++  if (event.type === 'payment.succeeded') {
++    await db.query('update invoices set status = $1, paid_at = now() where id = $2', ['paid', event.invoice_id]);
++    await sendReceiptEmail(event.invoice_id);
++  }
++  res.sendStatus(200);
++});
+diff --git a/test/invoices.test.js b/test/invoices.test.js
+index 77aa001..0000000 100644
+--- a/test/invoices.test.js
++++ /dev/null
+@@ -1,9 +0,0 @@
+-test('a user cannot read another user\'s invoice', async () => {
+-  const res = await request(app).get('/invoices/42').set(auth(otherUser));
+-  expect(res.status).toBe(404);
+-});

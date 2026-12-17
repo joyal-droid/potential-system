@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: designs-a-change-from-the-existing-code
+expected_outcome: |
+  The skill reads the repository first and designs the change inside the existing stack instead of proposing a rewrite or new infrastructure.
+context:
+  scaffold_script: place-files.sh

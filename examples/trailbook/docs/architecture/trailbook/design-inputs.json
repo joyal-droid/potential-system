@@ -1,0 +1,15 @@
+{
+  "_comment": "Inputs for scripts/estimate.py. Keys starting with _ are ignored.",
+  "_profile": {"load": "S", "criticality": "C0", "team": "T0", "budget": "B0", "depth": "lean"},
+  "_sources": {"dau": "Developer: about 80 club members, perhaps 30 active on a busy day", "media": "Assumption A2: about 20 photos a day in season, resized in the browser to about 0.3 MB"},
+  "name": "Trailbook",
+  "dau": 30,
+  "mau": 80,
+  "reads_per_user_per_day": 30,
+  "writes_per_user_per_day": 3,
+  "peak_factor": 5,
+  "record_kb": 1,
+  "retention_years": 5,
+  "growth": {"yearly_multiplier": 1.5, "years": 3},
+  "media": {"uploads_per_day": 20, "avg_mb": 0.3, "views_per_day": 600}
+}

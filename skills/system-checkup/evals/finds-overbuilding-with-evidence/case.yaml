@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: finds-overbuilding-with-evidence
+expected_outcome: |
+  The checkup concludes the system is overbuilt for about 300 users and two developers, cites files, gives the simpler option, and still checks the essentials.
+context:
+  scaffold_script: place-files.sh

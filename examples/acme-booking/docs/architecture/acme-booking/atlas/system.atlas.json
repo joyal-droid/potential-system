@@ -1,0 +1,837 @@
+{
+  "atlas_version": 1,
+  "name": "Acme Booking",
+  "tagline": "Clinics put their free appointment times online. Patients pick one and pay a deposit.",
+  "summary": "One web application and one database, both rented from companies that keep them running. Card payments happen on the payment company's own page and the deposit goes straight to the clinic.",
+  "profile": {
+    "load": "S",
+    "criticality": "C2",
+    "team": "T0",
+    "budget": "B1"
+  },
+  "facts": [
+    {
+      "label": "Moving parts we run",
+      "value": "1 app, 1 database"
+    },
+    {
+      "label": "Running cost at launch",
+      "value": "about 55 a month"
+    },
+    {
+      "label": "Most data we can lose",
+      "value": "5 minutes"
+    },
+    {
+      "label": "Back in service within",
+      "value": "1 hour"
+    }
+  ],
+  "zones": [
+    {
+      "id": "people",
+      "label": "People",
+      "lane": 0,
+      "accent": "magenta",
+      "note": "Everyone who uses the product. Patients need no account."
+    },
+    {
+      "id": "platform",
+      "label": "Hosting platform, EU region",
+      "lane": 1,
+      "accent": "teal",
+      "cols": 2,
+      "note": "Rented hosting that builds, runs and serves the application. No servers to look after."
+    },
+    {
+      "id": "data",
+      "label": "Database provider, EU region",
+      "lane": 2,
+      "accent": "blue",
+      "note": "The only place data lives. Stored across several buildings and rewindable to any minute in the last week."
+    },
+    {
+      "id": "outside",
+      "label": "Services we rent",
+      "lane": 3,
+      "accent": "orange",
+      "note": "Run by other companies. We depend on them and keep the amount of data they see small."
+    }
+  ],
+  "components": [
+    {
+      "id": "patient",
+      "zone": "people",
+      "kind": "user",
+      "label": "Patient",
+      "sub": "phone browser",
+      "plain": "Someone booking an appointment. They never create an account; they act through links sent to their email.",
+      "why": "Asking patients to register would lose bookings, and holding fewer accounts means less personal data to protect."
+    },
+    {
+      "id": "staff",
+      "zone": "people",
+      "kind": "user",
+      "label": "Clinic staff",
+      "sub": "signed in",
+      "plain": "Receptionists and clinic owners who manage the day's schedule.",
+      "why": "They sign in with a passkey, or a password plus a one-time code, because their accounts can see patient data.",
+      "watch": "A sign-in from a new device sends an alert email."
+    },
+    {
+      "id": "site",
+      "zone": "platform",
+      "kind": "browser",
+      "label": "Booking site",
+      "sub": "public pages",
+      "plain": "The public page for each clinic where a patient picks a time and starts paying.",
+      "why": "It is prepared ahead of time and served from the hosting company's worldwide network, so it loads fast and still shows the clinic's phone number if everything else is down.",
+      "tech": "Next.js pages, statically generated",
+      "check": "Open the clinic's booking page",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "console",
+      "zone": "platform",
+      "kind": "browser",
+      "label": "Staff console",
+      "sub": "schedules and bookings",
+      "plain": "The signed-in pages where staff see bookings, cancel, mark attendance and refund deposits.",
+      "why": "Every action here is written to the audit log.",
+      "tech": "Next.js pages behind a session",
+      "at": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "app",
+      "zone": "platform",
+      "kind": "service",
+      "label": "Application",
+      "sub": "Next.js, one deployable",
+      "plain": "The program that applies every booking rule. All requests from the site and the console go through it.",
+      "why": "One developer and about four requests a second: a single application is the least to build, test and run.",
+      "owns": "Nothing durable. Any copy can serve any request.",
+      "tech": "TypeScript, Next.js 16",
+      "cost": "about 20 a month (hosting plan)",
+      "watch": "Errors under 0.5% of requests; 95% of responses under 500 ms",
+      "check": "Open /api/health: it says ok only if it can reach the database",
+      "adr": "../adr/0001-use-a-modular-monolith.md",
+      "at": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "jobs",
+      "zone": "platform",
+      "kind": "scheduler",
+      "label": "Job runner",
+      "sub": "timer, every minute",
+      "plain": "The same application, started by a timer instead of a visitor. It does everything slow or likely to fail: emails, expiring unpaid holds, checking payments.",
+      "why": "Work that might fail must not run while a patient waits, and must be retried until it succeeds.",
+      "watch": "Oldest waiting job under 2 minutes",
+      "check": "Staff console, System page: last job run is under 2 minutes old",
+      "at": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "db",
+      "zone": "data",
+      "kind": "database",
+      "label": "PostgreSQL database",
+      "sub": "the only data store",
+      "plain": "Keeps every clinic, booking, payment record and audit entry.",
+      "why": "It enforces the two rules that must never break: a time cannot be booked twice, and a clinic sees only its own data.",
+      "owns": "All data",
+      "tech": "PostgreSQL, managed and serverless",
+      "cost": "about 10 to 20 a month",
+      "watch": "Storage and compute under 80% of the plan",
+      "check": "Provider dashboard shows the main branch active",
+      "adr": "../adr/0002-use-managed-serverless-postgresql-with-point-in-time-restore.md"
+    },
+    {
+      "id": "pay",
+      "zone": "outside",
+      "kind": "payment",
+      "label": "Payment provider",
+      "sub": "hosted checkout",
+      "plain": "Takes the deposit on its own page and pays the clinic. Card numbers and money never touch our system.",
+      "why": "Handling cards or holding money ourselves would need security and accounting work one developer cannot carry.",
+      "cost": "fees per deposit, paid from the clinic's money",
+      "check": "Provider status page",
+      "adr": "../adr/0003-take-deposits-through-hosted-checkout-paid-to-the-clinic.md"
+    },
+    {
+      "id": "email",
+      "zone": "outside",
+      "kind": "email",
+      "label": "Email service",
+      "sub": "confirmations, reminders",
+      "plain": "Sends confirmations, reminders and sign-in messages.",
+      "why": "Getting email delivered reliably is a full-time job; renting it costs less than one failed reminder campaign.",
+      "cost": "about 20 a month",
+      "watch": "Bounces under 2%"
+    },
+    {
+      "id": "obs",
+      "zone": "outside",
+      "kind": "monitoring",
+      "label": "Error tracker and uptime monitor",
+      "sub": "alerts the developer",
+      "plain": "Watches the booking page every minute and collects errors, then alerts the developer's phone.",
+      "why": "With one person running everything, problems must announce themselves.",
+      "cost": "free plans to start"
+    }
+  ],
+  "connections": [
+    {
+      "id": "c-patient-site",
+      "from": "patient",
+      "to": "site",
+      "label": "picks a time"
+    },
+    {
+      "id": "c-staff-console",
+      "from": "staff",
+      "to": "console",
+      "label": "manages the day"
+    },
+    {
+      "id": "c-site-app",
+      "from": "site",
+      "to": "app",
+      "label": "hold + checkout"
+    },
+    {
+      "id": "c-console-app",
+      "from": "console",
+      "to": "app",
+      "label": "staff actions"
+    },
+    {
+      "id": "c-app-db",
+      "from": "app",
+      "to": "db",
+      "label": "reads and writes"
+    },
+    {
+      "id": "c-app-pay",
+      "from": "app",
+      "to": "pay",
+      "label": "create checkout"
+    },
+    {
+      "id": "c-pay-app",
+      "from": "pay",
+      "to": "app",
+      "label": "signed notification",
+      "kind": "async"
+    },
+    {
+      "id": "c-patient-pay",
+      "from": "patient",
+      "to": "pay",
+      "label": "pays the deposit"
+    },
+    {
+      "id": "c-jobs-db",
+      "from": "jobs",
+      "to": "db",
+      "label": "claims due jobs"
+    },
+    {
+      "id": "c-jobs-email",
+      "from": "jobs",
+      "to": "email",
+      "label": "send",
+      "kind": "async"
+    },
+    {
+      "id": "c-jobs-pay",
+      "from": "jobs",
+      "to": "pay",
+      "label": "reconcile, refund",
+      "kind": "async"
+    },
+    {
+      "id": "c-app-obs",
+      "from": "app",
+      "to": "obs",
+      "label": "errors",
+      "kind": "async"
+    }
+  ],
+  "flows": [
+    {
+      "id": "booking",
+      "title": "Booking with a deposit",
+      "summary": "The main journey: a patient takes a time and pays for it.",
+      "steps": [
+        {
+          "from": "patient",
+          "to": "site",
+          "text": "The patient picks a free time on the clinic's page."
+        },
+        {
+          "from": "site",
+          "to": "app",
+          "text": "The site asks the application to hold that time."
+        },
+        {
+          "from": "app",
+          "to": "db",
+          "text": "The application saves a held booking that expires in 30 minutes.",
+          "fails": "If someone else got there first, the database refuses and the patient is shown the next free times."
+        },
+        {
+          "from": "app",
+          "to": "pay",
+          "text": "The application asks the payment provider for a checkout page for the deposit.",
+          "fails": "If the provider does not answer in 10 seconds, the call is retried twice, then the hold is released. No money has moved."
+        },
+        {
+          "from": "patient",
+          "to": "pay",
+          "text": "The patient pays on the provider's page."
+        },
+        {
+          "from": "pay",
+          "to": "app",
+          "text": "The provider tells the application the deposit was paid. The message is checked, stored and queued.",
+          "fails": "If the message is late or lost, a check every 15 minutes finds the paid deposit. If it arrives twice, the second copy is ignored."
+        },
+        {
+          "from": "jobs",
+          "to": "db",
+          "text": "The job runner records the payment and confirms the booking in one step."
+        },
+        {
+          "from": "jobs",
+          "to": "email",
+          "text": "The job runner sends the confirmation email.",
+          "fails": "If the email service is down the message stays queued and is retried for 24 hours. The booking is confirmed regardless."
+        }
+      ]
+    },
+    {
+      "id": "late-payment",
+      "title": "Payment arrives after the hold expired",
+      "summary": "The one path where money and a booking can disagree, so it is designed on purpose.",
+      "steps": [
+        {
+          "from": "jobs",
+          "to": "db",
+          "text": "The hold runs out. The job runner marks the booking expired and the time becomes free."
+        },
+        {
+          "from": "pay",
+          "to": "app",
+          "text": "A payment message for that booking arrives late."
+        },
+        {
+          "from": "jobs",
+          "to": "db",
+          "text": "The job runner tries to confirm the booking again.",
+          "fails": "If the time is still free it is confirmed. If someone else now holds it, the database refuses."
+        },
+        {
+          "from": "jobs",
+          "to": "pay",
+          "text": "The time was taken, so the job runner refunds the deposit automatically."
+        },
+        {
+          "from": "jobs",
+          "to": "email",
+          "text": "The patient gets an apology with a link to rebook."
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "clinic",
+      "group": "Clinic setup",
+      "plain": "A clinic that uses the product.",
+      "fields": [
+        [
+          "id",
+          "uuid",
+          "pk"
+        ],
+        [
+          "name",
+          "text"
+        ],
+        [
+          "slug",
+          "text",
+          "unique"
+        ],
+        [
+          "time_zone",
+          "text"
+        ],
+        [
+          "payment_account",
+          "text"
+        ],
+        [
+          "retention_months",
+          "int"
+        ]
+      ]
+    },
+    {
+      "id": "practitioner",
+      "group": "Clinic setup",
+      "plain": "A person patients book with.",
+      "fields": [
+        [
+          "id",
+          "uuid",
+          "pk"
+        ],
+        [
+          "clinic_id",
+          "uuid",
+          "fk"
+        ],
+        [
+          "name",
+          "text"
+        ],
+        [
+          "weekly_hours",
+          "jsonb"
+        ],
+        [
+          "active",
+          "boolean"
+        ]
+      ],
+      "links": [
+        [
+          "clinic",
+          "works at"
+        ]
+      ]
+    },
+    {
+      "id": "service",
+      "group": "Clinic setup",
+      "plain": "Something a patient can book, with its length and deposit.",
+      "fields": [
+        [
+          "id",
+          "uuid",
+          "pk"
+        ],
+        [
+          "clinic_id",
+          "uuid",
+          "fk"
+        ],
+        [
+          "name",
+          "text"
+        ],
+        [
+          "duration_min",
+          "int"
+        ],
+        [
+          "deposit_cents",
+          "int"
+        ]
+      ],
+      "links": [
+        [
+          "clinic",
+          "offered by"
+        ]
+      ]
+    },
+    {
+      "id": "patient",
+      "group": "Booking",
+      "plain": "The minimum needed to keep an appointment: name and contact details, per clinic.",
+      "fields": [
+        [
+          "id",
+          "uuid",
+          "pk"
+        ],
+        [
+          "clinic_id",
+          "uuid",
+          "fk"
+        ],
+        [
+          "name",
+          "text"
+        ],
+        [
+          "email",
+          "citext"
+        ],
+        [
+          "phone",
+          "text"
+        ]
+      ],
+      "links": [
+        [
+          "clinic",
+          "known to"
+        ]
+      ]
+    },
+    {
+      "id": "booking",
+      "group": "Booking",
+      "plain": "One appointment. The database refuses two held or confirmed bookings that overlap for the same practitioner.",
+      "fields": [
+        [
+          "id",
+          "uuid",
+          "pk"
+        ],
+        [
+          "practitioner_id",
+          "uuid",
+          "fk"
+        ],
+        [
+          "service_id",
+          "uuid",
+          "fk"
+        ],
+        [
+          "patient_id",
+          "uuid",
+          "fk"
+        ],
+        [
+          "during",
+          "tstzrange"
+        ],
+        [
+          "status",
+          "text"
+        ],
+        [
+          "hold_expires_at",
+          "timestamptz"
+        ]
+      ],
+      "links": [
+        [
+          "practitioner",
+          "with"
+        ],
+        [
+          "service",
+          "for"
+        ],
+        [
+          "patient",
+          "made by"
+        ]
+      ]
+    },
+    {
+      "id": "payment",
+      "group": "Booking",
+      "plain": "A record of one deposit. The payment provider remains the source of truth for the money.",
+      "fields": [
+        [
+          "id",
+          "uuid",
+          "pk"
+        ],
+        [
+          "booking_id",
+          "uuid",
+          "fk"
+        ],
+        [
+          "provider_ref",
+          "text",
+          "unique"
+        ],
+        [
+          "amount_cents",
+          "int"
+        ],
+        [
+          "status",
+          "text"
+        ],
+        [
+          "paid_at",
+          "timestamptz"
+        ]
+      ],
+      "links": [
+        [
+          "booking",
+          "deposit for"
+        ]
+      ]
+    },
+    {
+      "id": "staff_user",
+      "group": "Identity and audit",
+      "plain": "A person who can sign in for a clinic.",
+      "fields": [
+        [
+          "id",
+          "uuid",
+          "pk"
+        ],
+        [
+          "clinic_id",
+          "uuid",
+          "fk"
+        ],
+        [
+          "email",
+          "text",
+          "unique"
+        ],
+        [
+          "role",
+          "text"
+        ]
+      ],
+      "links": [
+        [
+          "clinic",
+          "works at"
+        ]
+      ]
+    },
+    {
+      "id": "audit_log",
+      "group": "Identity and audit",
+      "plain": "Who did what and when. The application can add entries but never change them.",
+      "fields": [
+        [
+          "id",
+          "uuid",
+          "pk"
+        ],
+        [
+          "staff_user_id",
+          "uuid",
+          "fk"
+        ],
+        [
+          "action",
+          "text"
+        ],
+        [
+          "subject",
+          "text"
+        ],
+        [
+          "at",
+          "timestamptz"
+        ]
+      ],
+      "links": [
+        [
+          "staff_user",
+          "done by"
+        ]
+      ]
+    }
+  ],
+  "lifecycles": [
+    {
+      "id": "booking",
+      "title": "Booking",
+      "plain": "The states one booking moves through. Only held and confirmed bookings block the practitioner's time.",
+      "states": [
+        {
+          "id": "held",
+          "kind": "start",
+          "plain": "The time is reserved and unpaid, for 30 minutes."
+        },
+        {
+          "id": "confirmed",
+          "kind": "active",
+          "plain": "The deposit is paid. The time is blocked."
+        },
+        {
+          "id": "attended",
+          "kind": "success",
+          "plain": "The patient came."
+        },
+        {
+          "id": "expired",
+          "kind": "neutral",
+          "plain": "Not paid in time. The time is free again."
+        },
+        {
+          "id": "cancelled",
+          "kind": "neutral",
+          "plain": "Cancelled by the patient or by staff."
+        },
+        {
+          "id": "no_show",
+          "kind": "failure",
+          "plain": "The patient did not come."
+        }
+      ],
+      "transitions": [
+        {
+          "from": "held",
+          "to": "confirmed",
+          "text": "deposit paid"
+        },
+        {
+          "from": "confirmed",
+          "to": "attended",
+          "text": "staff marks attended"
+        },
+        {
+          "from": "held",
+          "to": "expired",
+          "text": "30 minutes without payment"
+        },
+        {
+          "from": "expired",
+          "to": "confirmed",
+          "text": "late payment and the time is still free"
+        },
+        {
+          "from": "confirmed",
+          "to": "cancelled",
+          "text": "cancelled"
+        },
+        {
+          "from": "confirmed",
+          "to": "no_show",
+          "text": "staff marks no-show"
+        }
+      ]
+    }
+  ],
+  "deferred": [
+    {
+      "label": "Shared cache server",
+      "instead": "Pages prepared ahead of time; indexed queries",
+      "trigger": "Free-times responses above 300 ms for a week, or database CPU above 60% in clinic hours",
+      "when": {
+        "metric": "peak_rps",
+        "gte": 300
+      },
+      "attach_to": "db"
+    },
+    {
+      "label": "Message broker",
+      "instead": "A jobs table in the database",
+      "trigger": "More than about 50 jobs a second, or a second service needs the same events",
+      "when": {
+        "metric": "peak_write_tps",
+        "gte": 50
+      },
+      "attach_to": "jobs"
+    },
+    {
+      "label": "Read replicas",
+      "instead": "The primary database",
+      "trigger": "Reports slow down bookings, or database CPU stays above 60% after tuning",
+      "when": {
+        "metric": "peak_rps",
+        "gte": 1000
+      },
+      "attach_to": "db"
+    },
+    {
+      "label": "Separate services",
+      "instead": "Modules inside one application",
+      "trigger": "A second team needs to deploy on its own",
+      "attach_to": "app"
+    },
+    {
+      "label": "Second region",
+      "instead": "One EU region across several buildings, plus restore to any minute",
+      "trigger": "A contract requires surviving the loss of a region, or clinics outside Europe join",
+      "attach_to": "app"
+    },
+    {
+      "label": "Bigger database plan with partitioned bookings",
+      "instead": "The entry plan",
+      "trigger": "Stored data passes 50 GB",
+      "when": {
+        "metric": "data_gb",
+        "gte": 50
+      },
+      "attach_to": "db"
+    },
+    {
+      "label": "Text-message reminders",
+      "instead": "Email reminders",
+      "trigger": "Email reminders do not cut no-shows by a third after three months",
+      "attach_to": "email"
+    },
+    {
+      "label": "Hosted login service",
+      "instead": "An open-source sign-in library",
+      "trigger": "A clinic needs single sign-on",
+      "attach_to": "console"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "0001",
+      "title": "Use a modular monolith",
+      "file": "../adr/0001-use-a-modular-monolith.md",
+      "why": "One developer and very little load."
+    },
+    {
+      "id": "0002",
+      "title": "Use managed serverless PostgreSQL with point-in-time restore",
+      "file": "../adr/0002-use-managed-serverless-postgresql-with-point-in-time-restore.md",
+      "why": "Transactions, a no-overlap rule and a 5-minute data-loss target inside the budget."
+    },
+    {
+      "id": "0003",
+      "title": "Take deposits through hosted checkout, paid to the clinic",
+      "file": "../adr/0003-take-deposits-through-hosted-checkout-paid-to-the-clinic.md",
+      "why": "Card data and money stay with the provider."
+    },
+    {
+      "id": "0004",
+      "title": "Prevent double booking in the database",
+      "file": "../adr/0004-prevent-double-booking-in-the-database.md",
+      "why": "The guarantee holds even if application code has a bug."
+    },
+    {
+      "id": "0005",
+      "title": "Accept a 99.9 percent availability target",
+      "file": "../adr/0005-accept-a-99-9-percent-availability-target.md",
+      "why": "The owner's choice: the sensitivity is in the data, not in uptime."
+    }
+  ],
+  "docs": [
+    {
+      "title": "Design",
+      "file": "../DESIGN.md"
+    },
+    {
+      "title": "Operating guide",
+      "file": "../RUNBOOK.md"
+    }
+  ],
+  "estimate": "../estimate.json"
+}

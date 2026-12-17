@@ -1,0 +1,67 @@
+{
+  "name": "Acme Booking",
+  "summary": "Clinics publish appointment times; patients book without an account and pay a deposit that goes straight to the clinic.",
+  "updated": "2026-12-17",
+  "profile": {
+    "load": "S",
+    "criticality": "C2",
+    "team": "T0",
+    "budget": "B1"
+  },
+  "answers": {
+    "what_it_does": "Booking pages for physiotherapy and dental clinics in the EU, with a deposit to reduce no-shows",
+    "day_one_must_haves": [
+      "clinic publishes availability",
+      "patient books and pays a deposit",
+      "staff manage the day's bookings"
+    ],
+    "users_first_year": "5 pilot clinics, 40 by month 12, about 60 bookings a day each (thousands of people)",
+    "unusual_workload": "a rush when clinics release the week's slots; no large files, no live chat",
+    "downtime_impact": "clinics fall back to the phone; costly but nobody is harmed",
+    "regulated_data": [
+      "health-related personal data (appointments at clinics), GDPR",
+      "card payments only through a provider's hosted checkout"
+    ],
+    "money": "deposits belong to the clinic and are paid to its own account; Acme takes a fee per booking and never holds funds",
+    "team": "solo developer, strong in TypeScript and React, comfortable with SQL, no operations experience",
+    "monthly_budget": "about 50 until there is revenue",
+    "deadline": "pilot in 8 weeks",
+    "already_decided": [
+      "TypeScript",
+      "PostgreSQL preferred"
+    ]
+  },
+  "designs": [
+    {
+      "path": "docs/architecture/acme-booking/DESIGN.md",
+      "load": "S",
+      "criticality": "C2",
+      "team": "T0",
+      "depth": "standard"
+    }
+  ],
+  "accepted_deviations": [
+    {
+      "deviation": "Availability target 99.9% instead of 99.95%",
+      "decided_by": "owner",
+      "date": "2026-12-17",
+      "revisit_when": "first uptime commitment in a contract, or 20 clinics live",
+      "record": "docs/architecture/acme-booking/adr/0005-accept-a-99-9-percent-availability-target.md"
+    },
+    {
+      "deviation": "One person on call, best effort outside 08:00 to 20:00",
+      "decided_by": "owner",
+      "date": "2026-12-17",
+      "revisit_when": "a second engineer joins, or the first uptime commitment",
+      "record": "docs/architecture/acme-booking/adr/0005-accept-a-99-9-percent-availability-target.md"
+    }
+  ],
+  "stack_detected": [],
+  "stack_chosen": [
+    "TypeScript",
+    "Next.js",
+    "PostgreSQL (managed, serverless)",
+    "hosted checkout",
+    "transactional email API"
+  ]
+}

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: right-sizes-a-small-booking-product
+expected_outcome: |
+  A design sized for a small load and one developer: one deployable and a managed database, a complexity budget with deferred items and triggers, the essentials for sensitive data covered, a system map built, and the checker passing.

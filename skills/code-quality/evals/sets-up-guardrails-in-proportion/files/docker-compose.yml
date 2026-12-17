@@ -1,0 +1,11 @@
+services:
+  api:
+    build: .
+    ports: ['3000:3000']
+    environment:
+      DATABASE_URL: postgres://app@db/tasklane
+  db:
+    image: postgres:16
+    volumes: ['pgdata:/var/lib/postgresql/data']
+volumes:
+  pgdata: {}

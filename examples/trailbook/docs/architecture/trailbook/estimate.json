@@ -1,0 +1,245 @@
+{
+  "name": "Trailbook",
+  "generated_on": "2026-12-17",
+  "units": "decimal (1 KB = 1,000 bytes)",
+  "inputs": {
+    "name": "Trailbook",
+    "dau": 30,
+    "mau": 80,
+    "reads_per_user_per_day": 30,
+    "writes_per_user_per_day": 3,
+    "peak_factor": 5,
+    "request_kb": 1.0,
+    "response_kb": 5.0,
+    "record_kb": 1,
+    "index_overhead": 0.5,
+    "replication_factor": 3,
+    "retention_years": 5,
+    "cache_hit_ratio": 0.8,
+    "media": {
+      "uploads_per_day": 20,
+      "avg_mb": 0.3,
+      "derivatives_factor": 1.0,
+      "views_per_day": 600,
+      "cdn_offload": 0.9
+    },
+    "cache": {
+      "hot_fraction": 0.2,
+      "object_kb": null,
+      "cacheable_objects": null
+    },
+    "realtime": {
+      "peak_concurrent_fraction": 0.0,
+      "messages_per_connection_per_min": 1
+    },
+    "growth": {
+      "yearly_multiplier": 1.5,
+      "years": 3
+    },
+    "planning": {
+      "app_rps_per_instance": 200,
+      "target_utilization": 0.6,
+      "min_instances": 2,
+      "connections_per_instance": 20000,
+      "db_primary_write_tps": 2000,
+      "db_node_read_qps": 5000
+    }
+  },
+  "given_inputs": [
+    "dau",
+    "growth.yearly_multiplier",
+    "growth.years",
+    "mau",
+    "media.avg_mb",
+    "media.uploads_per_day",
+    "media.views_per_day",
+    "name",
+    "peak_factor",
+    "reads_per_user_per_day",
+    "record_kb",
+    "retention_years",
+    "writes_per_user_per_day"
+  ],
+  "traffic": {
+    "reads_per_day": 900.0,
+    "writes_per_day": 90.0,
+    "avg_read_rps": 0.010416666666666666,
+    "avg_write_tps": 0.0010416666666666667,
+    "avg_rps": 0.011458333333333333,
+    "peak_read_rps": 0.05208333333333333,
+    "peak_write_tps": 0.005208333333333333,
+    "peak_rps": 0.057291666666666664
+  },
+  "storage": {
+    "structured_year1_raw_bytes": 32850000.0,
+    "structured_year1_bytes": 49275000.0,
+    "structured_retained_bytes": 649814062.5,
+    "structured_provisioned_bytes": 1949442187.5,
+    "media_year1_bytes": 2190000000.0,
+    "media_retained_bytes": 28880625000.0,
+    "cache_bytes": 900000.0,
+    "cache_basis": "upper bound: hot fraction of one day of read responses (set cache.cacheable_objects for a real figure)"
+  },
+  "network": {
+    "api_ingress_avg_bps": 91.66666666666667,
+    "api_ingress_peak_bps": 458.33333333333337,
+    "api_egress_avg_bps": 416.6666666666667,
+    "api_egress_peak_bps": 2083.3333333333335,
+    "media_ingress_avg_bps": 555.5555555555555,
+    "media_origin_egress_avg_bps": 1666.666666666666,
+    "media_cdn_egress_avg_bps": 15000.000000000002,
+    "media_cdn_egress_peak_bps": 75000.00000000001
+  },
+  "compute": {
+    "app_instances": 2,
+    "db_reads_peak_after_cache": 0.010416666666666663,
+    "db_read_nodes": 1,
+    "db_primary_write_load": 2.6041666666666666e-06,
+    "realtime_connections_peak": 0.0,
+    "realtime_messages_per_s": 0.0,
+    "realtime_gateway_instances": 0
+  },
+  "tier": {
+    "now": "S",
+    "now_drivers": [
+      "peak_rps",
+      "peak_write_tps",
+      "data_gb",
+      "realtime_conns",
+      "dau"
+    ],
+    "now_per_metric": {
+      "peak_rps": "S",
+      "peak_write_tps": "S",
+      "data_gb": "S",
+      "realtime_conns": "S",
+      "dau": "S"
+    },
+    "horizon": "S",
+    "horizon_years": 3,
+    "horizon_drivers": [
+      "peak_rps",
+      "peak_write_tps",
+      "data_gb",
+      "realtime_conns",
+      "dau"
+    ],
+    "limits": {
+      "S": {
+        "peak_rps": 50,
+        "peak_write_tps": 10,
+        "data_gb": 50,
+        "realtime_conns": 5000,
+        "dau": 20000
+      },
+      "M": {
+        "peak_rps": 1000,
+        "peak_write_tps": 200,
+        "data_gb": 1000,
+        "realtime_conns": 100000,
+        "dau": 1000000
+      },
+      "L": {
+        "peak_rps": 20000,
+        "peak_write_tps": 5000,
+        "data_gb": 50000,
+        "realtime_conns": 2000000,
+        "dau": 20000000
+      }
+    }
+  },
+  "projection": [
+    {
+      "year": 1,
+      "dau": 30.0,
+      "peak_rps": 0.057291666666666664,
+      "peak_write_tps": 0.005208333333333333,
+      "structured_bytes": 49275000.0,
+      "media_bytes": 2190000000.0,
+      "tier": "S",
+      "drivers": [
+        "peak_rps",
+        "peak_write_tps",
+        "data_gb",
+        "realtime_conns",
+        "dau"
+      ]
+    },
+    {
+      "year": 2,
+      "dau": 45.0,
+      "peak_rps": 0.0859375,
+      "peak_write_tps": 0.0078125,
+      "structured_bytes": 123187500.0,
+      "media_bytes": 5475000000.0,
+      "tier": "S",
+      "drivers": [
+        "peak_rps",
+        "peak_write_tps",
+        "data_gb",
+        "realtime_conns",
+        "dau"
+      ]
+    },
+    {
+      "year": 3,
+      "dau": 67.5,
+      "peak_rps": 0.12890625,
+      "peak_write_tps": 0.01171875,
+      "structured_bytes": 234056250.0,
+      "media_bytes": 10402500000.0,
+      "tier": "S",
+      "drivers": [
+        "peak_rps",
+        "peak_write_tps",
+        "data_gb",
+        "realtime_conns",
+        "dau"
+      ]
+    }
+  ],
+  "signals": [
+    {
+      "component": "object storage + CDN",
+      "verdict": "earned",
+      "reason": "user media is uploaded or served; keep files out of the database and off the app servers"
+    },
+    {
+      "component": "distributed cache",
+      "verdict": "not_yet",
+      "reason": "peak reads of 0.05/s fit on the database with good indexes; use HTTP and in-process caching first"
+    },
+    {
+      "component": "read replicas",
+      "verdict": "not_yet",
+      "reason": "one database node has ample read headroom; rely on backups plus a managed standby only if uptime demands it"
+    },
+    {
+      "component": "sharding / distributed database",
+      "verdict": "not_yet",
+      "reason": "peak writes of 0.01/s and 650 MB retained fit one primary with room to spare"
+    },
+    {
+      "component": "queue + background workers",
+      "verdict": "judgment",
+      "reason": "numbers cannot decide this: add it for work slower than about a second, flaky third-party calls, fan-out or scheduled jobs (a database-backed queue is enough at tier S)"
+    },
+    {
+      "component": "multi-region",
+      "verdict": "judgment",
+      "reason": "driven by latency for a global audience, data residency or a regional-outage recovery target, not by request volume"
+    },
+    {
+      "component": "microservices",
+      "verdict": "judgment",
+      "reason": "driven by team count and by parts with very different scaling or availability needs, not by request volume"
+    }
+  ],
+  "doc_figures": [
+    "0.01",
+    "0.06",
+    "0.01",
+    "650 MB",
+    "28.9 GB"
+  ]
+}

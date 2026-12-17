@@ -1,0 +1,9 @@
+stateDiagram-v2
+  [*] --> asked
+  asked --> sized: questions answered and numbers estimated
+  sized --> drafted: shape and stack chosen
+  drafted --> checked: every error fixed
+  checked --> in_use: you accept it
+  in_use --> under_review: a growth trigger fires, or a quarter passes
+  under_review --> drafted: something changed, so the design is updated
+  under_review --> in_use: still the right size

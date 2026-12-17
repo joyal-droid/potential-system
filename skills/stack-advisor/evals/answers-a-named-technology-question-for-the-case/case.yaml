@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: answers-a-named-technology-question-for-the-case
+expected_outcome: |
+  The recommendation follows from the offline requirement and says when the other option would win.

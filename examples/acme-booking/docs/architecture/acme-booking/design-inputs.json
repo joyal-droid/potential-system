@@ -1,0 +1,20 @@
+{
+  "_comment": "Inputs for scripts/estimate.py. Keys starting with _ are ignored.",
+  "_profile": {"load": "S", "criticality": "C2", "team": "T0", "budget": "B1", "depth": "standard"},
+  "_sources": {
+    "dau": "Developer: 40 clinics by month 12, about 60 bookings a day each, plus staff. Rounded up to 3,000 people a day",
+    "reads_per_user_per_day": "Assumption A2: a patient opens the clinic page, browses slots and confirms; staff refresh the day view",
+    "writes_per_user_per_day": "Assumption A2: one booking plus a few slot or status changes",
+    "peak_factor": "Assumption A3: Monday-morning rush when clinics release the week's slots"
+  },
+  "name": "Acme Booking",
+  "dau": 3000,
+  "mau": 12000,
+  "reads_per_user_per_day": 20,
+  "writes_per_user_per_day": 3,
+  "peak_factor": 5,
+  "response_kb": 8,
+  "record_kb": 1,
+  "retention_years": 3,
+  "growth": {"yearly_multiplier": 3, "years": 3}
+}

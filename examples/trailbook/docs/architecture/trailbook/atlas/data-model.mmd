@@ -1,0 +1,23 @@
+erDiagram
+  member ||--o{ hike : "logged by"
+  hike ||--o{ photo : "belongs to"
+  member {
+    uuid id PK
+    text email UK
+    text name
+    timestamptz joined_at
+  }
+  hike {
+    uuid id PK
+    uuid member_id FK
+    date hiked_on
+    text route
+    numeric distance_km
+    text notes
+  }
+  photo {
+    uuid id PK
+    uuid hike_id FK
+    text storage_key UK
+    timestamptz deleted_at
+  }

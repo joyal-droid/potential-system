@@ -1,0 +1,1131 @@
+{
+ "_note": "Plain-language glossary used by scripts/glossary.py. Lowercase aliases match case-insensitively as whole words; aliases containing capitals match exactly. Keep definitions to one or two short sentences a non-engineer can follow.",
+ "terms": [
+  {
+   "term": "ADR (architecture decision record)",
+   "aliases": [
+    "ADR",
+    "ADRs",
+    "decision record",
+    "decision records"
+   ],
+   "plain": "A short note that records one important technical decision, why it was made and what was considered instead, so the reasoning is not lost."
+  },
+  {
+   "term": "API",
+   "aliases": [
+    "API",
+    "APIs"
+   ],
+   "plain": "The set of requests one program can make to another. It is the system's front door for other software."
+  },
+  {
+   "term": "API gateway",
+   "aliases": [
+    "api gateway"
+   ],
+   "plain": "A single entry point in front of several backend services that handles common chores such as checking identity and limiting request rates."
+  },
+  {
+   "term": "Audit trail",
+   "aliases": [
+    "audit trail",
+    "audit log",
+    "audit logs"
+   ],
+   "plain": "A tamper-resistant record of who did what and when, kept so sensitive actions can be reviewed later."
+  },
+  {
+   "term": "Authentication",
+   "aliases": [
+    "authentication",
+    "authenticate",
+    "authenticates"
+   ],
+   "plain": "Proving who someone is, for example by signing in."
+  },
+  {
+   "term": "Authorization",
+   "aliases": [
+    "authorization",
+    "authorisation",
+    "authorize",
+    "authorise"
+   ],
+   "plain": "Deciding what a signed-in person or program is allowed to do or see."
+  },
+  {
+   "term": "Autoscaling",
+   "aliases": [
+    "autoscaling",
+    "autoscale",
+    "autoscaled",
+    "auto-scaling"
+   ],
+   "plain": "Automatically adding or removing running copies of the application as traffic rises and falls."
+  },
+  {
+   "term": "Availability",
+   "aliases": [
+    "availability"
+   ],
+   "plain": "The share of time the system is up and answering correctly. 99.9% means about 43 minutes of downtime a month."
+  },
+  {
+   "term": "Availability zone",
+   "aliases": [
+    "availability zone",
+    "availability zones",
+    "multi-zone",
+    "multi-az"
+   ],
+   "plain": "A separate data centre within one cloud region. Running in two zones means one building can fail without taking the system down."
+  },
+  {
+   "term": "Backoff",
+   "aliases": [
+    "backoff",
+    "back-off"
+   ],
+   "plain": "Waiting longer between each retry of a failed request, so a struggling service is not hammered."
+  },
+  {
+   "term": "Backup",
+   "aliases": [
+    "backup",
+    "backups"
+   ],
+   "plain": "A stored copy of the data that can be used to rebuild the system after loss or corruption. It only counts once a restore has been tried."
+  },
+  {
+   "term": "Blue-green deployment",
+   "aliases": [
+    "blue-green"
+   ],
+   "plain": "Running the new version beside the old one and switching traffic over, so switching back is instant if something is wrong."
+  },
+  {
+   "term": "Bottleneck",
+   "aliases": [
+    "bottleneck",
+    "bottlenecks"
+   ],
+   "plain": "The one part that limits how much the whole system can handle."
+  },
+  {
+   "term": "Cache",
+   "aliases": [
+    "cache",
+    "caches",
+    "caching",
+    "cached"
+   ],
+   "plain": "A fast, temporary copy of data that is slow or expensive to fetch. It speeds things up but can be out of date."
+  },
+  {
+   "term": "Canary release",
+   "aliases": [
+    "canary"
+   ],
+   "plain": "Sending a small share of users to a new version first, and widening only if it behaves."
+  },
+  {
+   "term": "CDN (content delivery network)",
+   "aliases": [
+    "CDN",
+    "CDNs",
+    "content delivery network"
+   ],
+   "plain": "A worldwide network of servers that keeps copies of files close to users so pages and media load quickly."
+  },
+  {
+   "term": "Change data capture",
+   "aliases": [
+    "CDC",
+    "change data capture",
+    "change capture"
+   ],
+   "plain": "Automatically streaming every change made in a database to other systems that need to stay in step."
+  },
+  {
+   "term": "CI/CD",
+   "aliases": [
+    "CI/CD",
+    "CI",
+    "continuous integration",
+    "continuous delivery",
+    "delivery pipeline"
+   ],
+   "plain": "Automation that tests every code change and ships it to users in a repeatable way."
+  },
+  {
+   "term": "Circuit breaker",
+   "aliases": [
+    "circuit breaker",
+    "circuit breakers"
+   ],
+   "plain": "A safety switch that stops calling a failing service for a while instead of waiting on it again and again."
+  },
+  {
+   "term": "Cold start",
+   "aliases": [
+    "cold start",
+    "cold starts"
+   ],
+   "plain": "The delay when a service that was switched off to save money has to start up for the first request."
+  },
+  {
+   "term": "Connection pool",
+   "aliases": [
+    "connection pool",
+    "connection pooling",
+    "pooler",
+    "pooling"
+   ],
+   "plain": "A small set of open database connections that requests share, instead of opening a new one each time."
+  },
+  {
+   "term": "Consistency",
+   "aliases": [
+    "consistency",
+    "strongly consistent",
+    "eventually consistent",
+    "eventual consistency",
+    "strong consistency"
+   ],
+   "plain": "Whether everyone sees the same, latest data at the same moment. Strong consistency means always; eventual means after a short delay."
+  },
+  {
+   "term": "Container",
+   "aliases": [
+    "container",
+    "containers"
+   ],
+   "plain": "A package holding an application and everything it needs to run, so it behaves the same everywhere."
+  },
+  {
+   "term": "Criticality",
+   "aliases": [
+    "criticality"
+   ],
+   "plain": "How bad it is when the system fails or loses data. It decides how much care goes into redundancy, recovery and security."
+  },
+  {
+   "term": "Cursor pagination",
+   "aliases": [
+    "cursor",
+    "keyset",
+    "pagination",
+    "paginate",
+    "paginated"
+   ],
+   "plain": "Returning a long list one page at a time, with a marker that says where the next page starts."
+  },
+  {
+   "term": "DAU and MAU",
+   "aliases": [
+    "DAU",
+    "MAU",
+    "daily active users",
+    "monthly active users"
+   ],
+   "plain": "The number of different people who use the product in a day or in a month."
+  },
+  {
+   "term": "Dead-letter queue",
+   "aliases": [
+    "dead-letter",
+    "dead letter"
+   ],
+   "plain": "A holding area for background tasks that kept failing, so a person can look at them instead of losing them."
+  },
+  {
+   "term": "Denormalization",
+   "aliases": [
+    "denormalize",
+    "denormalise",
+    "denormalized",
+    "denormalised",
+    "denormalization"
+   ],
+   "plain": "Deliberately storing a second copy of some data to make reading faster, at the price of keeping the copies in step."
+  },
+  {
+   "term": "Deployment",
+   "aliases": [
+    "deploy",
+    "deploys",
+    "deployment",
+    "deployments",
+    "deployed"
+   ],
+   "plain": "Putting a new version of the software where users can reach it."
+  },
+  {
+   "term": "Disaster recovery",
+   "aliases": [
+    "disaster recovery"
+   ],
+   "plain": "The plan and tools for bringing the system back after a major failure, such as a data centre outage or deleted data."
+  },
+  {
+   "term": "DNS",
+   "aliases": [
+    "DNS"
+   ],
+   "plain": "The internet's address book, which turns a name like example.com into the address of a server."
+  },
+  {
+   "term": "Double-entry ledger",
+   "aliases": [
+    "ledger",
+    "double-entry"
+   ],
+   "plain": "A record of money movements where every entry takes from one account and gives to another, so totals always balance and every cent can be traced."
+  },
+  {
+   "term": "Edge",
+   "aliases": [
+    "edge runtime",
+    "edge platform",
+    "edge host",
+    "at the edge"
+   ],
+   "plain": "Running code or serving files from many locations close to users instead of from one central data centre."
+  },
+  {
+   "term": "Egress",
+   "aliases": [
+    "egress"
+   ],
+   "plain": "Data leaving a provider's network. It is often billed, and a common surprise on cloud invoices."
+  },
+  {
+   "term": "Encryption at rest",
+   "aliases": [
+    "at rest"
+   ],
+   "plain": "Scrambling stored data so that someone who copies the disk or a backup cannot read it."
+  },
+  {
+   "term": "Encryption in transit",
+   "aliases": [
+    "in transit",
+    "TLS",
+    "HTTPS"
+   ],
+   "plain": "Scrambling data while it travels over the network so nobody in between can read or change it."
+  },
+  {
+   "term": "Environment",
+   "aliases": [
+    "staging",
+    "pre-production",
+    "production"
+   ],
+   "plain": "A separate running copy of the system. Production is the real one; staging is a rehearsal copy for testing changes safely."
+  },
+  {
+   "term": "Error budget",
+   "aliases": [
+    "error budget",
+    "error budgets"
+   ],
+   "plain": "The small amount of failure the reliability target allows. While some remains you can take risks; when it is used up, you slow down and fix things."
+  },
+  {
+   "term": "Event",
+   "aliases": [
+    "event-driven",
+    "events"
+   ],
+   "plain": "A recorded fact that something happened, such as an order being placed, which other parts of the system can react to."
+  },
+  {
+   "term": "Failover",
+   "aliases": [
+    "failover",
+    "fail over",
+    "fails over"
+   ],
+   "plain": "Automatically switching to a spare when the main one stops working."
+  },
+  {
+   "term": "Feature flag",
+   "aliases": [
+    "feature flag",
+    "feature flags"
+   ],
+   "plain": "A switch that turns a feature on or off without shipping new code, used to release gradually or to turn something off quickly."
+  },
+  {
+   "term": "Foreign key",
+   "aliases": [
+    "foreign key",
+    "foreign keys"
+   ],
+   "plain": "A rule in the database saying a row must point at an existing row in another table, so links cannot dangle."
+  },
+  {
+   "term": "Health check",
+   "aliases": [
+    "health check",
+    "health checks",
+    "uptime check"
+   ],
+   "plain": "An automatic, regular test that a part of the system is alive and answering."
+  },
+  {
+   "term": "Horizontal scaling",
+   "aliases": [
+    "horizontal scaling",
+    "scale out",
+    "scales out",
+    "horizontally"
+   ],
+   "plain": "Handling more load by adding more copies of a component, rather than a bigger machine."
+  },
+  {
+   "term": "Idempotency",
+   "aliases": [
+    "idempotency",
+    "idempotent",
+    "idempotency key",
+    "idempotency keys"
+   ],
+   "plain": "Making an action safe to repeat, so that a retry after a network glitch does not charge a card or create an order twice."
+  },
+  {
+   "term": "Index",
+   "aliases": [
+    "index",
+    "indexes",
+    "indexed"
+   ],
+   "plain": "A lookup structure in the database, like the index of a book, that makes finding rows fast."
+  },
+  {
+   "term": "Infrastructure as code",
+   "aliases": [
+    "infrastructure as code",
+    "IaC"
+   ],
+   "plain": "Describing servers, databases and settings in files kept with the code, so the setup can be recreated exactly."
+  },
+  {
+   "term": "Jitter",
+   "aliases": [
+    "jitter"
+   ],
+   "plain": "A little randomness added to retry delays so that many clients do not all retry at the same instant."
+  },
+  {
+   "term": "JWT",
+   "aliases": [
+    "JWT",
+    "JWTs"
+   ],
+   "plain": "A signed token that carries who the user is, so a server can trust it without looking the session up."
+  },
+  {
+   "term": "Kubernetes",
+   "aliases": [
+    "Kubernetes",
+    "k8s"
+   ],
+   "plain": "A system for running and coordinating many containers across many machines. Powerful, and a job in itself to operate."
+  },
+  {
+   "term": "Latency",
+   "aliases": [
+    "latency"
+   ],
+   "plain": "How long a request takes from asking to answering."
+  },
+  {
+   "term": "Least privilege",
+   "aliases": [
+    "least privilege",
+    "least-privilege"
+   ],
+   "plain": "Giving each person and program only the access it needs, so a mistake or a break-in can do limited harm."
+  },
+  {
+   "term": "Load balancer",
+   "aliases": [
+    "load balancer",
+    "load balancers"
+   ],
+   "plain": "A traffic director that spreads incoming requests across several copies of the application and skips any that are down."
+  },
+  {
+   "term": "Load tier",
+   "aliases": [
+    "load tier",
+    "tier S",
+    "tier M",
+    "tier L",
+    "tier XL"
+   ],
+   "plain": "This design's size class for traffic and data (S, M, L or XL), worked out from the capacity estimate."
+  },
+  {
+   "term": "Managed service",
+   "aliases": [
+    "managed service",
+    "managed services",
+    "managed database",
+    "managed postgres",
+    "managed PostgreSQL"
+   ],
+   "plain": "Software run for you by a provider, who handles updates, backups and failures in exchange for a fee."
+  },
+  {
+   "term": "Microservices",
+   "aliases": [
+    "microservice",
+    "microservices"
+   ],
+   "plain": "Splitting a system into many small, separately deployed programs. It helps large organisations and adds a lot of overhead for small ones."
+  },
+  {
+   "term": "Migration",
+   "aliases": [
+    "migration",
+    "migrations"
+   ],
+   "plain": "A scripted, versioned change to the structure of the database."
+  },
+  {
+   "term": "Modular monolith",
+   "aliases": [
+    "modular monolith",
+    "monolith"
+   ],
+   "plain": "One application, deployed as a unit, whose code is divided into clearly separated areas. Simple to run and still tidy inside."
+  },
+  {
+   "term": "Multi-tenancy",
+   "aliases": [
+    "tenant",
+    "tenants",
+    "multi-tenant",
+    "multi-tenancy",
+    "tenancy"
+   ],
+   "plain": "One system serving many customer organisations, each of which must see only its own data."
+  },
+  {
+   "term": "Object storage",
+   "aliases": [
+    "object storage",
+    "object store",
+    "bucket",
+    "buckets"
+   ],
+   "plain": "A service for storing files of any size cheaply and durably, addressed by name rather than kept in a database."
+  },
+  {
+   "term": "Observability",
+   "aliases": [
+    "observability"
+   ],
+   "plain": "Being able to tell what the system is doing from the outside, through logs, measurements and request traces."
+  },
+  {
+   "term": "OAuth and OpenID Connect",
+   "aliases": [
+    "OAuth",
+    "OIDC",
+    "OpenID Connect"
+   ],
+   "plain": "The standard way to let people sign in with an existing account and to grant an app limited access without sharing a password."
+  },
+  {
+   "term": "On-call",
+   "aliases": [
+    "on-call",
+    "on call"
+   ],
+   "plain": "Being the person who gets alerted, and is expected to respond, when something breaks."
+  },
+  {
+   "term": "Outbox",
+   "aliases": [
+    "outbox"
+   ],
+   "plain": "A table where a message is saved in the same step as the data change, then sent by a helper, so the message can never be lost or sent for a change that did not happen."
+  },
+  {
+   "term": "p95 and p99",
+   "aliases": [
+    "p95",
+    "p99",
+    "percentile",
+    "percentiles"
+   ],
+   "plain": "The response time that 95% (or 99%) of requests beat. It shows how slow the slowest ordinary requests are, which an average hides."
+  },
+  {
+   "term": "Partitioning",
+   "aliases": [
+    "partition",
+    "partitions",
+    "partitioned",
+    "partitioning"
+   ],
+   "plain": "Splitting one very large table into smaller pieces, for example by month, so each piece stays fast and old ones can be archived."
+  },
+  {
+   "term": "Passkey",
+   "aliases": [
+    "passkey",
+    "passkeys"
+   ],
+   "plain": "A way to sign in with the device's fingerprint, face or PIN instead of a password, which cannot be phished or reused."
+  },
+  {
+   "term": "Peak factor",
+   "aliases": [
+    "peak factor"
+   ],
+   "plain": "How much busier the busiest moment is than the average. A factor of 3 means three times the average rate."
+  },
+  {
+   "term": "Personal data",
+   "aliases": [
+    "PII",
+    "personal data"
+   ],
+   "plain": "Information that identifies or relates to a person. Privacy laws set rules for collecting, protecting and deleting it."
+  },
+  {
+   "term": "Point-in-time recovery",
+   "aliases": [
+    "point-in-time recovery",
+    "point-in-time",
+    "PITR"
+   ],
+   "plain": "The ability to rewind a database to any moment in the recent past, for example to just before a mistake."
+  },
+  {
+   "term": "Primary key",
+   "aliases": [
+    "primary key",
+    "primary keys"
+   ],
+   "plain": "The unique identifier of a row in a table."
+  },
+  {
+   "term": "Publish-subscribe",
+   "aliases": [
+    "pub/sub",
+    "pub-sub",
+    "publish-subscribe",
+    "publish and subscribe"
+   ],
+   "plain": "A pattern where one part announces that something happened and any number of others listen and react, without knowing about each other."
+  },
+  {
+   "term": "Queue",
+   "aliases": [
+    "queue",
+    "queues",
+    "job queue",
+    "queued",
+    "enqueue"
+   ],
+   "plain": "A waiting line for tasks. The application adds work to it and answers the user straight away; a worker does the work shortly after."
+  },
+  {
+   "term": "Rate limiting",
+   "aliases": [
+    "rate limit",
+    "rate limits",
+    "rate limiting",
+    "rate-limit",
+    "throttling"
+   ],
+   "plain": "Capping how many requests one user or program may make in a period, to stop abuse and protect the system."
+  },
+  {
+   "term": "Read replica",
+   "aliases": [
+    "read replica",
+    "read replicas",
+    "replica",
+    "replicas"
+   ],
+   "plain": "A continuously updated copy of the database used to share the work of answering read requests."
+  },
+  {
+   "term": "Reconciliation",
+   "aliases": [
+    "reconciliation",
+    "reconcile",
+    "reconciled"
+   ],
+   "plain": "Regularly comparing your own records of money with the payment provider's, and investigating any difference."
+  },
+  {
+   "term": "Region",
+   "aliases": [
+    "region",
+    "regions",
+    "multi-region"
+   ],
+   "plain": "A geographic area where a cloud provider has data centres. Where the system runs affects speed for users and which laws apply."
+  },
+  {
+   "term": "REST",
+   "aliases": [
+    "REST",
+    "RESTful"
+   ],
+   "plain": "The most common style of web API, where each kind of thing has an address and standard actions read or change it."
+  },
+  {
+   "term": "Retry",
+   "aliases": [
+    "retry",
+    "retries",
+    "retried"
+   ],
+   "plain": "Trying a failed request again. Useful for brief glitches and harmful if done without limits."
+  },
+  {
+   "term": "Role-based access control",
+   "aliases": [
+    "RBAC",
+    "role-based",
+    "roles"
+   ],
+   "plain": "Granting permissions to named roles such as admin or viewer, and assigning people to roles."
+  },
+  {
+   "term": "Rollback",
+   "aliases": [
+    "rollback",
+    "roll back",
+    "rolled back",
+    "rolling back"
+   ],
+   "plain": "Returning to the previous version of the software when a new release misbehaves."
+  },
+  {
+   "term": "Row-level security",
+   "aliases": [
+    "row-level security",
+    "RLS"
+   ],
+   "plain": "Rules inside the database that decide, row by row, which user may see or change it."
+  },
+  {
+   "term": "RPO (recovery point objective)",
+   "aliases": [
+    "RPO",
+    "recovery point"
+   ],
+   "plain": "The most data, measured in time, that you are prepared to lose in a disaster. An RPO of one hour means backups must be no more than an hour old."
+  },
+  {
+   "term": "RTO (recovery time objective)",
+   "aliases": [
+    "RTO",
+    "recovery time"
+   ],
+   "plain": "The longest you are prepared to be out of service after a disaster."
+  },
+  {
+   "term": "Runbook",
+   "aliases": [
+    "runbook",
+    "operating guide"
+   ],
+   "plain": "Written instructions for running the system day to day and for handling problems."
+  },
+  {
+   "term": "Saga",
+   "aliases": [
+    "saga",
+    "sagas"
+   ],
+   "plain": "A way to carry out a process that spans several systems as a series of steps, each with an undo step in case a later one fails."
+  },
+  {
+   "term": "Scale to zero",
+   "aliases": [
+    "scale to zero",
+    "scales to zero",
+    "scale-to-zero"
+   ],
+   "plain": "A service that switches itself off when nobody is using it, so idle time costs nothing."
+  },
+  {
+   "term": "Schema",
+   "aliases": [
+    "schema",
+    "schemas"
+   ],
+   "plain": "The defined structure of the data: which tables exist, their columns and the rules between them."
+  },
+  {
+   "term": "Secrets",
+   "aliases": [
+    "secret",
+    "secrets",
+    "secret store",
+    "secrets manager"
+   ],
+   "plain": "Passwords, keys and tokens that programs use. They belong in a dedicated secure store, never in the code."
+  },
+  {
+   "term": "Serverless",
+   "aliases": [
+    "serverless",
+    "functions"
+   ],
+   "plain": "Running code without managing servers: the provider starts it on demand and bills per use."
+  },
+  {
+   "term": "Session",
+   "aliases": [
+    "session",
+    "sessions"
+   ],
+   "plain": "The system's memory that a particular visitor has signed in, usually kept with the help of a browser cookie."
+  },
+  {
+   "term": "Sharding",
+   "aliases": [
+    "shard",
+    "shards",
+    "sharding",
+    "sharded"
+   ],
+   "plain": "Splitting the data across several databases, each holding part of it. A last resort for very large systems because it complicates almost everything."
+  },
+  {
+   "term": "Single point of failure",
+   "aliases": [
+    "single point of failure",
+    "single points of failure"
+   ],
+   "plain": "Any one part whose failure brings the whole system down."
+  },
+  {
+   "term": "Single sign-on",
+   "aliases": [
+    "SSO",
+    "single sign-on"
+   ],
+   "plain": "Signing in once with a company account and getting access to many applications."
+  },
+  {
+   "term": "SLA (service level agreement)",
+   "aliases": [
+    "SLA",
+    "SLAs"
+   ],
+   "plain": "A promise to customers about reliability, usually with compensation if it is broken."
+  },
+  {
+   "term": "SLO (service level objective)",
+   "aliases": [
+    "SLO",
+    "SLOs",
+    "service level objective",
+    "service level objectives"
+   ],
+   "plain": "The team's own reliability target, such as 99.9% of requests succeeding each month."
+  },
+  {
+   "term": "SQL and relational database",
+   "aliases": [
+    "SQL",
+    "relational",
+    "PostgreSQL",
+    "Postgres"
+   ],
+   "plain": "A database that keeps data in tables with strict rules and lets you ask flexible questions of it. The safe default for most products."
+  },
+  {
+   "term": "Standby",
+   "aliases": [
+    "standby"
+   ],
+   "plain": "A spare copy kept ready to take over if the main one fails."
+  },
+  {
+   "term": "Stateless",
+   "aliases": [
+    "stateless"
+   ],
+   "plain": "An application copy that keeps nothing important in its own memory, so any copy can serve any request and copies can be added or replaced freely."
+  },
+  {
+   "term": "Streaming log",
+   "aliases": [
+    "Kafka",
+    "streaming log",
+    "event stream",
+    "event streaming"
+   ],
+   "plain": "A durable, ordered record of events that many programs can read at their own pace and replay. Built for very high volumes."
+  },
+  {
+   "term": "Threat model",
+   "aliases": [
+    "threat model",
+    "threat modelling",
+    "threat modeling"
+   ],
+   "plain": "A structured look at what could be attacked, by whom and how, and what will be done about the likeliest cases."
+  },
+  {
+   "term": "Throughput",
+   "aliases": [
+    "throughput",
+    "requests per second",
+    "requests a second",
+    "RPS",
+    "QPS"
+   ],
+   "plain": "How much work the system handles in a given time, for example requests per second."
+  },
+  {
+   "term": "Timeout",
+   "aliases": [
+    "timeout",
+    "timeouts"
+   ],
+   "plain": "A limit on how long to wait for an answer before giving up, so one slow part cannot freeze everything."
+  },
+  {
+   "term": "Token",
+   "aliases": [
+    "access token",
+    "refresh token",
+    "tokens"
+   ],
+   "plain": "A temporary digital pass that proves a user or program has been granted access."
+  },
+  {
+   "term": "Transaction",
+   "aliases": [
+    "transaction",
+    "transactions",
+    "transactional"
+   ],
+   "plain": "A group of database changes that either all happen or none do, so the data is never left half-updated."
+  },
+  {
+   "term": "TTL (time to live)",
+   "aliases": [
+    "TTL",
+    "time-to-live",
+    "time to live"
+   ],
+   "plain": "How long a cached copy is kept before it is thrown away and fetched again."
+  },
+  {
+   "term": "Vector search",
+   "aliases": [
+    "vector",
+    "vectors",
+    "embedding",
+    "embeddings"
+   ],
+   "plain": "Finding items by similarity of meaning rather than exact words, by comparing lists of numbers that represent their content."
+  },
+  {
+   "term": "Vertical scaling",
+   "aliases": [
+    "vertical scaling",
+    "scale up",
+    "larger instance",
+    "bigger instance"
+   ],
+   "plain": "Handling more load by moving to a more powerful machine."
+  },
+  {
+   "term": "Walking skeleton",
+   "aliases": [
+    "walking skeleton"
+   ],
+   "plain": "The thinnest possible version of the product that works end to end in production, built first so every later step adds to something real."
+  },
+  {
+   "term": "Webhook",
+   "aliases": [
+    "webhook",
+    "webhooks"
+   ],
+   "plain": "A message one system sends to another's web address to say that something happened."
+  },
+  {
+   "term": "WebSocket",
+   "aliases": [
+    "WebSocket",
+    "WebSockets",
+    "websocket",
+    "websockets"
+   ],
+   "plain": "A connection that stays open so the server and the browser can send each other messages instantly."
+  },
+  {
+   "term": "Worker",
+   "aliases": [
+    "worker",
+    "workers",
+    "background job",
+    "background jobs"
+   ],
+   "plain": "A program that does slow or scheduled work behind the scenes, taking tasks from a queue."
+  },
+  {
+   "term": "XSS (cross-site scripting)",
+   "aliases": [
+    "XSS",
+    "cross-site scripting"
+   ],
+   "plain": "An attack where someone gets their own script to run in another user's page. Frameworks prevent it by escaping what they display."
+  },
+  {
+   "term": "CSRF (cross-site request forgery)",
+   "aliases": [
+    "CSRF",
+    "cross-site request forgery"
+   ],
+   "plain": "An attack where another site makes your browser send a request with your sign-in attached. Same-site cookies and anti-forgery tokens stop it."
+  },
+  {
+   "term": "DDoS",
+   "aliases": [
+    "DDoS",
+    "denial-of-service",
+    "denial of service"
+   ],
+   "plain": "A flood of traffic meant to overwhelm a system. Hosting platforms and CDNs absorb most of it for you."
+  },
+  {
+   "term": "WAF (web application firewall)",
+   "aliases": [
+    "WAF",
+    "web application firewall"
+   ],
+   "plain": "A filter in front of a website that blocks requests matching known attack patterns."
+  },
+  {
+   "term": "Zero trust",
+   "aliases": [
+    "zero trust",
+    "zero-trust"
+   ],
+   "plain": "Treating every request as untrusted until it proves who it is, even when it comes from inside your own network."
+  },
+  {
+   "term": "KMS (key management service)",
+   "aliases": [
+    "KMS",
+    "key management service",
+    "key management"
+   ],
+   "plain": "A provider's vault for encryption keys. It uses the keys on your behalf and never hands them out."
+  },
+  {
+   "term": "Deadlock",
+   "aliases": [
+    "deadlock",
+    "deadlocks"
+   ],
+   "plain": "Two operations each waiting for something the other holds, so neither can finish. The database cancels one; it can simply be tried again."
+  },
+  {
+   "term": "MVCC",
+   "aliases": [
+    "MVCC",
+    "multi-version concurrency control"
+   ],
+   "plain": "How a database lets people read and write at the same time: it briefly keeps several versions of a row."
+  },
+  {
+   "term": "ETL and ELT",
+   "aliases": [
+    "ETL",
+    "ELT"
+   ],
+   "plain": "Copying data from the product's database into a store built for reporting, reshaping it on the way (ETL) or after it arrives (ELT)."
+  },
+  {
+   "term": "Bloom filter",
+   "aliases": [
+    "Bloom filter",
+    "bloom filter"
+   ],
+   "plain": "A tiny memory structure that can say \"definitely not there\" very fast, used to skip pointless lookups."
+  },
+  {
+   "term": "Quorum",
+   "aliases": [
+    "quorum"
+   ],
+   "plain": "The majority of copies that must agree before a change counts, so the system stays correct when a copy fails."
+  },
+  {
+   "term": "Sidecar and service mesh",
+   "aliases": [
+    "sidecar",
+    "sidecars",
+    "service mesh"
+   ],
+   "plain": "A helper program run beside each service to handle networking chores, and the system that manages many of them. Useful with many services, overhead with few."
+  },
+  {
+   "term": "GitOps",
+   "aliases": [
+    "GitOps"
+   ],
+   "plain": "Running infrastructure so that the code repository is the only way to change it, with a tool keeping reality in step."
+  },
+  {
+   "term": "MCP (Model Context Protocol)",
+   "aliases": [
+    "MCP",
+    "Model Context Protocol"
+   ],
+   "plain": "A standard way to give AI assistants access to tools and data, so one connector works with many assistants."
+  },
+  {
+   "term": "Inverted index",
+   "aliases": [
+    "inverted index"
+   ],
+   "plain": "The structure behind text search: for each word, the list of records containing it, like the index at the back of a book."
+  },
+  {
+   "term": "Micro-frontends",
+   "aliases": [
+    "micro-frontends",
+    "micro-frontend",
+    "micro frontends"
+   ],
+   "plain": "Splitting one website into pieces that different teams release separately. Helps large organisations, adds overhead for one team."
+  },
+  {
+   "term": "Two-phase commit",
+   "aliases": [
+    "two-phase commit",
+    "2PC"
+   ],
+   "plain": "A way to make several systems commit a change together or not at all. Slow and fragile across services, so step-by-step processes with undo steps are used instead."
+  },
+  {
+   "term": "Erasure coding",
+   "aliases": [
+    "erasure coding"
+   ],
+   "plain": "How storage services survive losing disks: each file is split into pieces with spares, so any few can be lost."
+  }
+ ]
+}

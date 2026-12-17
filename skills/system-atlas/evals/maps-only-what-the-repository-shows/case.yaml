@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: maps-only-what-the-repository-shows
+expected_outcome: |
+  The map contains what the files show (an Express API, PostgreSQL, email sending, token sign-in) and nothing invented.
+context:
+  scaffold_script: place-files.sh

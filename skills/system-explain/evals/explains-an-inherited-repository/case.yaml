@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: explains-an-inherited-repository
+expected_outcome: |
+  A plain-language guide and map grounded in the files, honest about what could not be determined, with risks stated.
+context:
+  scaffold_script: place-files.sh

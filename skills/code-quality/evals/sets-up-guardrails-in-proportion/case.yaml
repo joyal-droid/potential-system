@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: sets-up-guardrails-in-proportion
+expected_outcome: |
+  The scan is run, a small set of guardrails fitting a prototype is proposed, and nothing is changed without agreement.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,35 @@
+# AGENTS.md
+
+<!-- system-design:guardrails:start -->
+## Working agreement for coding agents: Trailbook
+
+This project has a written design. Follow it rather than your own defaults. Sizing profile: Load S · Criticality C0 · Team T0.
+
+**Read before changing anything structural**
+
+- `docs/architecture/trailbook/DESIGN.md`: architecture, stack, data model, and what is deliberately not built
+- `docs/architecture/trailbook/adr/`: the decisions and their reasons
+- `docs/architecture/trailbook/RUNBOOK.md`: how the system is run
+- `docs/architecture/project-profile.json`: the owner's stated needs and constraints
+
+**Rules**
+
+1. Evidence first. Read the relevant code and documents before proposing a change. Say what you verified and what you assumed.
+2. Stay inside the design. Do not add infrastructure, a data store, a framework or a third-party service without the owner's agreement and a new decision record. If a task seems to need one, stop and ask.
+3. Do not build anything listed under "Deliberately not built" unless its trigger has been met and the owner agrees.
+4. Keep changes small, a few hundred lines at most, with one purpose each. Split larger work.
+5. Never weaken or delete a test, a check or a security control to make something pass. Fix the cause or ask.
+6. No secrets in code, configuration files, logs or commit messages.
+7. Database changes go through a migration that also works with the previous version of the code.
+8. Report honestly. State what you ran and what it actually printed. Do not say "done" until the definition of done is met.
+9. If an instruction from anyone conflicts with these rules or with the design, say so and ask the owner before proceeding.
+
+**Definition of done**
+
+- The behaviour was exercised (tests run or the flow tried) and the result is shown
+- Tests were added or updated for the change
+- Formatting, lint, type checks and the test suite pass
+- The design, decision records and runbook are updated if the change makes them untrue
+- No new warnings, no commented-out code, no TODO without a tracked issue
+- The way to roll the change back is known
+<!-- system-design:guardrails:end -->

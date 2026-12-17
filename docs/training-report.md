@@ -1,0 +1,111 @@
+# How the skills were built, tested and corrected
+
+"Training" here does not mean changing a model. A skill is instructions, reference guides and programs. This report records how those were studied for, built, run against test scenarios and corrected, and it says plainly what was not tested.
+
+Dates: 17 and 18 December 2026. Environment: Linux, Python 3.13, headless Chrome.
+
+## 1. Study
+
+| Source | How much | How it is used |
+|---|---|---|
+| ByteByteGo, System Design 101 | All 400 guides, read in full | Study only. Nothing copied or adapted (the licence forbids sharing adaptations). 104 guides are linked by title in `references/further-reading.md` |
+| bytebytego.com public pages | The guides index, course catalogue and public sample chapters | Study only. Paid material was not used |
+| Other engineering sources | More than 40: cloud well-architected frameworks, Google SRE and engineering practices, the Amazon Builders' Library, Fowler, OWASP Top 10 (2025), NIST 800-63B, DORA, Twelve-Factor, C4, Team Topologies, code-review research, writing on reviewing AI-generated code | Paraphrased into the reference guides, with 41 links |
+| Provider pricing pages | 16 providers, read on 17 and 18 December 2026 | The dated allowance snapshot in `references/startup-stacks.md` |
+| Archify | Its documentation, examples and command-line behaviour | Its approach informed the map engine, which was then written from scratch. No code is shared |
+
+## 2. Coverage audit against the 400 guides
+
+`tools/coverage_audit.py` maps each guide's title and tags to the reference that teaches the topic.
+
+| Result | Guides |
+|---|---|
+| Mapped to a reference | 392 |
+| Outside scope by category (tool and command cheat sheets) | 2 |
+| Not mapped | 6 |
+
+The six unmapped guides are career advice, a list of famous algorithms, language trivia, a list of standards, Web 3.0, and one on data serialisation formats (schema evolution is covered; that format is not named). They were left out on purpose.
+
+A topic match is not proof of depth, so a second check looked for 130 specific concepts (consistent hashing, idempotency, outbox, isolation levels, circuit breakers, passkeys, row-level security and so on) in the reference text.
+
+| Round | Concepts found | Missing |
+|---|---|---|
+| First run | 106 of 130 | 24 |
+| After additions | 130 of 130 | 0 |
+
+The 24 gaps were real: cross-site scripting and request forgery, denial-of-service protection and web application firewalls, role-based and attribute-based access, zero trust, envelope encryption, rate-limiting methods, load-balancing methods, two-phase commit, quorum and gossip, deadlocks and multi-version concurrency, inverted indexes, Bloom filters, erasure coding, ETL, GitOps, sidecars, front-end patterns, micro-frontends and the Model Context Protocol. Each now has a short plain-language passage that says when it matters at small scale, and 18 terms were added to the glossary.
+
+Three errors noticed in the source material were deliberately not carried over (a mislabelled sign-in flow, password advice that stops at salting, and an unrealistic availability figure).
+
+## 3. Automated tests
+
+`python3 -m unittest discover -s tests` runs 39 tests in about four seconds.
+
+| Area | What is checked |
+|---|---|
+| Capacity estimator | Hand-calculated figures; nine sizing scenarios including boundaries and cases set by live connections or by writes instead of users; small systems are told not to add capacity parts, large ones earn them; bad input is rejected |
+| Scaffold | Document depth follows the profile for six profile combinations; decision records are numbered |
+| Design checker | The untouched template fails; both worked examples pass; Kubernetes and a streaming platform at small size are flagged as overbuilding, and accepted when the owner recorded the choice; removed backup coverage is flagged as underbuilding; payments without reconciliation are flagged; a missing operating guide is an error; a large system is asked about autoscaling; a size that contradicts the estimate is flagged |
+| Map engine | Both examples and the dense self-documentation map validate; a journey step between unconnected parts is refused; unknown references are errors; **no road crosses another part** in any of the three maps (geometric check of every segment); all 41 kinds draw; standalone pictures contain literal colours; generated Mermaid is well formed; a model is drafted correctly from a design document |
+| Page | The page is self-contained; an invalid model stops the build; the real-browser self-test passes; embedded Markdown escapes HTML and drops unsafe link schemes |
+| Repository | All six skills validate; shared copies are identical; tier limits agree between the estimator, the map engine and the written table; no program opens secret files; scanners find the stack of a fixture repository without printing a planted secret |
+
+## 4. End-to-end runs
+
+The main skill was followed step by step, as written, on contrasting requests. These were run by the author of the skills in the same session, not by independent agents (see section 7).
+
+| Run | Profile | Result |
+|---|---|---|
+| Acme Booking: clinic appointments with deposits | Small load, high stakes (health-related data), one developer, about 50 a month | Standard-depth design, five decision records, operating guide, map. Checker: 0 errors, 0 warnings, 1 accepted deviation |
+| Trailbook: a hiking club's private site | Tiny, low stakes, one volunteer, zero budget | Lean design on free plans, two decision records, operating guide, map. Checker: 0 errors, 0 warnings |
+| The skills themselves | 17 parts, 22 connections | The densest map; all gates pass |
+
+Both designs and all three maps were opened and looked at. On the first, the journey player, the growth slider, a part panel, the data, states and document views were inspected, and the map was viewed in light and dark.
+
+## 5. What broke, and what changed
+
+| Found during | Problem | Change |
+|---|---|---|
+| Run 1 | Any card payment made a system "high stakes", inflating rigor for products that only use a hosted checkout | The rule now separates holding or moving money from charging through a provider; the latter adds payment-integrity items without raising criticality |
+| Run 1 | High stakes implied high uptime even when only the data is sensitive | New rule: apply rigor where the harm is, and record a lower target as an accepted deviation |
+| Run 1 | The essentials for high stakes did not fit the stated budget | The skill now says so plainly and names the options; pricing guidance now warns that point-in-time recovery is often a separate, larger charge |
+| Run 1 | The checker warned about a gap the owner had already accepted | Recorded deviations are now acknowledged instead of repeated |
+| Run 1 | Glossary rows did not match the words used in the document | Rows now show the word as it appears |
+| Engine | Opening the document view from a link caused endless recursion. The first browser check did not catch it because it only loaded the default view | The browser gate now runs a self-test through every view, part, journey and the slider |
+| Engine | Journey pictures were cluttered with overlapping labels | Journey pictures carry numbers only, and unrelated roads fade |
+| Engine | Busy maps were a mesh of thick roads | Roads are drawn thinner above 16 connections |
+| Run 2 | The model drafter did not recognise storage or helper functions | Hints added |
+| Run 2 | The length rule counted the generated glossary | It no longer does |
+| Run 2 | The checker flagged that the author's own draft never said how anyone is alerted | The draft was fixed; the check worked as intended |
+| Outside validators | One skill's description contained a colon that broke YAML, so the standard installer silently listed five skills instead of six | Reworded; the repository validator now parses frontmatter properly and rejects this |
+| Fixture scans | Compose-only projects were reported as having no containers; sign-in and email libraries were not detected | Fixed |
+| Coverage audit | 24 concepts missing | Added (section 2) |
+
+## 6. Outside validation
+
+| Tool | Result |
+|---|---|
+| Claude Code `plugin validate` | Passed (one advisory: no listing icon) |
+| The skill-creator's validator | All six skills valid |
+| `npx skills add` (the Agent Skills installer) | Found and installed all six into a fresh project; installed programs ran from there |
+| `install.py` | Installed into a temporary project; refused to overwrite a folder that was not one of these skills |
+| Mermaid command-line renderer | The generated data-model and lifecycle diagrams in the example rendered without error |
+
+## 7. What was not tested
+
+- **Independent runs.** Fifteen evaluation cases are written under `skills/*/evals/` (pushing back on a heavy stack, holding the line on backups, zero budget, designing from an existing codebase, "just decide", reviewing a risky change and others). They have not been run by fresh agents without knowledge of how the skills were written. Until they are, treat the behaviour claims as the author's own testing. They can be run with `claude plugin eval` from a skill's folder; those are billed model runs.
+- **Triggering.** Whether agents choose the right skill for varied phrasings was not measured.
+- **Other agents.** The skills follow the Agent Skills format and were installed with its standard tool, but were only exercised in one agent.
+- **Python versions.** Written for 3.9 and later; run only on 3.13. The CI file covers 3.9, 3.11 and 3.13 but has not run yet.
+- **Browsers.** The page was exercised in headless Chrome. Firefox and Safari were not tried.
+- **Windows and macOS.** Not run.
+- **The size limits.** The tier limits and triggers are conservative heuristics drawn from the study, not measurements.
+- **Real users.** Nobody outside this session has used the skills yet.
+
+## 8. Re-running
+
+```bash
+make check                                              # tests, skill validation, shared-file sync
+make examples                                           # rebuild the three maps through all gates
+python3 tools/coverage_audit.py /path/to/system-design-101 --list-unmapped
+```

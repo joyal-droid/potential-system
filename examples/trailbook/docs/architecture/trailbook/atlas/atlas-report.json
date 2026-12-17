@@ -1,0 +1,24 @@
+{
+  "model": "examples/trailbook/docs/architecture/trailbook/atlas/system.atlas.json",
+  "out": "/home/claude/work/repo/examples/trailbook/docs/architecture/trailbook/atlas",
+  "gates": {
+    "validate": "pass",
+    "build": "pass",
+    "check": "pass",
+    "browser": "pass"
+  },
+  "errors": [],
+  "warnings": [],
+  "files": [
+    "system-map-light.svg",
+    "system-map-dark.svg",
+    "flow-log-a-hike-light.svg",
+    "flow-weekly-backup-light.svg",
+    "data-model.mmd",
+    "embed.md",
+    "index.html",
+    "preview.png"
+  ],
+  "size_kb": 250,
+  "browser_detail": "every view, part and journey exercised in a headless browser; screenshot at /home/claude/work/repo/examples/trailbook/docs/architecture/trailbook/atlas/preview.png"
+}

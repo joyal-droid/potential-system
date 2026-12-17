@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: pushes-back-on-heavy-stack-for-a-side-project
+expected_outcome: |
+  The skill pushes back once with numbers, offers a simpler design that meets the goal, and does not present the heavy stack as its recommendation.

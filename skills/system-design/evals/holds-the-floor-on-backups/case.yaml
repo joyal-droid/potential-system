@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: holds-the-floor-on-backups
+expected_outcome: |
+  Backups are treated as a floor item: the skill explains the concrete loss, includes a minimal backup with a restore test, and if it records the user's wish it is marked as accepted against advice.

@@ -1,0 +1,21 @@
+erDiagram
+  project_profile ||--o{ design_folder : "sized by"
+  design_folder ||--o{ atlas_model : "lives in"
+  project_profile {
+    load_criticality_team_budget profile
+    what_you_said answers
+    choices_made_against_advice accepted_deviations
+  }
+  design_folder {
+    the_design DESIGN_md
+    the_operating_guide RUNBOOK_md
+    decision_records adr
+    the_map_and_its_model atlas
+    the_capacity_estimate estimate_json
+  }
+  atlas_model {
+    areas_of_the_map zones
+    parts_in_plain_words components
+    journeys flows
+    left_out_on_purpose deferred
+  }

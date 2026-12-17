@@ -1,0 +1,13 @@
+{
+  "name": "system-design-skills",
+  "owner": {"name": "System Design Skills contributors"},
+  "metadata": {"description": "Skills that design, map, explain and check software systems at the right size."},
+  "plugins": [
+    {
+      "name": "sysdesign",
+      "source": "./",
+      "description": "Design a system at the right size, map it interactively, explain it, check it, choose its stack and review its code.",
+      "version": "1.0.0"
+    }
+  ]
+}

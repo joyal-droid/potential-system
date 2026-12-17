@@ -1,0 +1,31 @@
+{
+  "_note": "Files that companion skills carry as byte-identical copies from skills/system-design, so each skill works on its own. Edit the originals, then run tools/sync_shared.py. A trailing slash copies a folder.",
+  "source": "skills/system-design",
+  "targets": {
+    "system-atlas": {
+      "references": ["diagrams.md", "principles.md"],
+      "scripts": ["atlas.py", "atlaslib/", "scan_repo.py"],
+      "assets": ["atlas/", "glossary.json"]
+    },
+    "system-explain": {
+      "references": ["diagrams.md", "principles.md", "doc-writing.md"],
+      "scripts": ["atlas.py", "atlaslib/", "scan_repo.py", "glossary.py"],
+      "assets": ["atlas/", "glossary.json", "runbook-template.md"]
+    },
+    "system-checkup": {
+      "references": ["principles.md", "right-sizing.md", "review-rubric.md", "intake.md", "reliability-and-scaling.md", "security-and-compliance.md", "operations.md", "data-design.md", "caching-and-performance.md", "messaging-and-async.md", "architecture-styles.md", "startup-stacks.md"],
+      "scripts": ["scan_repo.py", "estimate.py", "check_design_doc.py"],
+      "assets": []
+    },
+    "stack-advisor": {
+      "references": ["principles.md", "intake.md", "right-sizing.md", "stack-selection.md", "startup-stacks.md", "architecture-styles.md", "archetypes.md", "further-reading.md"],
+      "scripts": ["scan_repo.py", "estimate.py"],
+      "assets": []
+    },
+    "code-quality": {
+      "references": ["principles.md"],
+      "scripts": [],
+      "assets": []
+    }
+  }
+}

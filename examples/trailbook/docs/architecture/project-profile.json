@@ -1,0 +1,47 @@
+{
+  "name": "Trailbook",
+  "summary": "A private site where a hiking club's members log hikes and share photos.",
+  "updated": "2026-12-17",
+  "profile": {
+    "load": "S",
+    "criticality": "C0",
+    "team": "T0",
+    "budget": "B0"
+  },
+  "answers": {
+    "what_it_does": "Members log hikes and add photos; only invited people can see anything",
+    "users_first_year": "about 80 members, 30 on a busy day",
+    "unusual_workload": "photos from phones",
+    "downtime_impact": "annoying, nothing lost; losing years of entries would not be acceptable",
+    "regulated_data": [
+      "names, email addresses and photos of people"
+    ],
+    "team": "one volunteer developer, knows JavaScript and some React, has never run a server",
+    "monthly_budget": "nothing",
+    "deadline": "none",
+    "already_decided": []
+  },
+  "designs": [
+    {
+      "path": "docs/architecture/trailbook/DESIGN.md",
+      "load": "S",
+      "criticality": "C0",
+      "team": "T0",
+      "depth": "lean"
+    }
+  ],
+  "accepted_deviations": [
+    {
+      "deviation": "Backups weekly instead of daily",
+      "decided_by": "owner",
+      "date": "2026-12-18",
+      "revisit_when": "the paid database plan is adopted"
+    }
+  ],
+  "stack_chosen": [
+    "React (static)",
+    "hosted PostgreSQL backend with sign-in (free plan)",
+    "object storage (free allowance)",
+    "scheduled pipeline for backups"
+  ]
+}

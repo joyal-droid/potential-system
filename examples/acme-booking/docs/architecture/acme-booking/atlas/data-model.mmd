@@ -1,0 +1,69 @@
+erDiagram
+  clinic ||--o{ practitioner : "works at"
+  clinic ||--o{ service : "offered by"
+  clinic ||--o{ patient : "known to"
+  practitioner ||--o{ booking : "with"
+  service ||--o{ booking : "for"
+  patient ||--o{ booking : "made by"
+  booking ||--o{ payment : "deposit for"
+  clinic ||--o{ staff_user : "works at"
+  staff_user ||--o{ audit_log : "done by"
+  clinic {
+    uuid id PK
+    text name
+    text slug UK
+    text time_zone
+    text payment_account
+    int retention_months
+  }
+  practitioner {
+    uuid id PK
+    uuid clinic_id FK
+    text name
+    jsonb weekly_hours
+    boolean active
+  }
+  service {
+    uuid id PK
+    uuid clinic_id FK
+    text name
+    int duration_min
+    int deposit_cents
+  }
+  patient {
+    uuid id PK
+    uuid clinic_id FK
+    text name
+    citext email
+    text phone
+  }
+  booking {
+    uuid id PK
+    uuid practitioner_id FK
+    uuid service_id FK
+    uuid patient_id FK
+    tstzrange during
+    text status
+    timestamptz hold_expires_at
+  }
+  payment {
+    uuid id PK
+    uuid booking_id FK
+    text provider_ref UK
+    int amount_cents
+    text status
+    timestamptz paid_at
+  }
+  staff_user {
+    uuid id PK
+    uuid clinic_id FK
+    text email UK
+    text role
+  }
+  audit_log {
+    uuid id PK
+    uuid staff_user_id FK
+    text action
+    text subject
+    timestamptz at
+  }

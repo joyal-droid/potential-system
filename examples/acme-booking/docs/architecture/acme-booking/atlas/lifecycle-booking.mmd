@@ -1,0 +1,11 @@
+stateDiagram-v2
+  [*] --> held
+  held --> confirmed: deposit paid
+  confirmed --> attended: staff marks attended
+  held --> expired: 30 minutes without payment
+  expired --> confirmed: late payment and the time is still free
+  confirmed --> cancelled: cancelled
+  confirmed --> no_show: staff marks no-show
+  attended --> [*]
+  cancelled --> [*]
+  no_show --> [*]

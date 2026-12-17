@@ -1,0 +1,483 @@
+{
+  "atlas_version": 1,
+  "name": "Trailbook",
+  "tagline": "Trailbook is a private website where the members of a hiking club log their hikes and share photos.",
+  "summary": "A set of web pages, a rented database that also handles sign-in, and a rented place for photos, all on free plans. The free plans have catches, so the design adds a weekly backup that also costs nothing.",
+  "profile": {
+    "load": "S",
+    "criticality": "C0",
+    "team": "T0",
+    "budget": "B0"
+  },
+  "zones": [
+    {
+      "id": "people",
+      "label": "The club",
+      "lane": 0,
+      "accent": "magenta",
+      "note": "About 80 members. Only invited email addresses can sign in."
+    },
+    {
+      "id": "pages",
+      "label": "Free static host",
+      "lane": 1,
+      "accent": "teal",
+      "note": "Serves the pages and runs one small function. Keeps every past version for one-click rollback."
+    },
+    {
+      "id": "data",
+      "label": "Rented services, free plans",
+      "lane": 2,
+      "accent": "blue",
+      "note": "Run by other companies. The catches of each free plan are written in the design."
+    },
+    {
+      "id": "care",
+      "label": "Safety net",
+      "lane": 3,
+      "accent": "orange",
+      "note": "The two things that run on their own so a volunteer does not have to remember."
+    }
+  ],
+  "components": [
+    {
+      "id": "member",
+      "zone": "people",
+      "kind": "people",
+      "label": "Members",
+      "sub": "on their phones",
+      "plain": "Club members logging hikes and sharing photos. They sign in with a link sent to their email.",
+      "why": "No passwords exist, so none can leak."
+    },
+    {
+      "id": "trailbook-pages",
+      "zone": "pages",
+      "kind": "browser",
+      "label": "Trailbook pages",
+      "plain": "Everything members see and do, running in their phone's browser.",
+      "sub": "what members see",
+      "why": "Pages for 80 people need no server. The host gives encryption, a worldwide network and rollback for free.",
+      "tech": "React, built to static files",
+      "check": "Open the site"
+    },
+    {
+      "id": "backend",
+      "zone": "data",
+      "kind": "database",
+      "label": "Backend",
+      "plain": "Keeps members and hikes, sends the sign-in emails, and enforces who may read and change what.",
+      "owns": "Members and hikes",
+      "external": true,
+      "sub": "database and sign-in",
+      "why": "The developer cannot run a database or write safe sign-in code. It is ordinary PostgreSQL, so it can be exported and moved.",
+      "tech": "Hosted PostgreSQL with sign-in, free plan",
+      "cost": "0; about 25 a month if it must never sleep",
+      "watch": "Under 400 MB of the free 500 MB",
+      "check": "Sign in. If it says \"waking up\", wait a minute",
+      "adr": "../adr/0001-use-a-hosted-backend-on-free-plans.md"
+    },
+    {
+      "id": "upload-helper",
+      "zone": "pages",
+      "kind": "function",
+      "label": "Upload helper",
+      "plain": "Hands a signed-in member a short-lived address for uploading one photo.",
+      "sub": "one small function",
+      "why": "Phones can upload straight to storage without ever holding the storage key.",
+      "check": "Add a photo to a test hike"
+    },
+    {
+      "id": "photo-storage",
+      "zone": "data",
+      "kind": "storage",
+      "label": "Photo storage",
+      "plain": "Keeps the photos and the weekly backup files.",
+      "external": true,
+      "sub": "photos and backups",
+      "why": "Photos are the only thing that grows: about 2 GB a year. The 10 GB free allowance lasts three to four years.",
+      "cost": "0; about 0.02 per GB a month beyond 10 GB",
+      "watch": "Under 8 GB",
+      "check": "Storage dashboard shows today's uploads",
+      "adr": "../adr/0002-keep-photos-in-object-storage-resized-before-upload.md"
+    },
+    {
+      "id": "backup-job",
+      "zone": "care",
+      "kind": "scheduler",
+      "label": "Backup job",
+      "plain": "Once a week, exports the whole database, encrypts the file and stores it with a different company from the database.",
+      "sub": "every week",
+      "why": "The free database plan keeps no backups, and backups are never skipped.",
+      "watch": "Newest backup under 9 days old",
+      "check": "The \"last backup\" page is green"
+    },
+    {
+      "id": "uptime-check",
+      "zone": "care",
+      "kind": "monitoring",
+      "label": "Uptime check",
+      "plain": "Looks at the site every few minutes and emails the developer if it stops answering.",
+      "sub": "emails the developer",
+      "why": "A volunteer will not notice an outage otherwise."
+    },
+    {
+      "id": "developer",
+      "zone": "people",
+      "kind": "user",
+      "label": "Volunteer developer",
+      "sub": "an evening a month",
+      "plain": "The one person who looks after Trailbook in spare time.",
+      "why": "Everything is chosen so that nothing needs regular attention."
+    }
+  ],
+  "connections": [
+    {
+      "from": "trailbook-pages",
+      "to": "backend",
+      "label": "sign-in, hikes",
+      "id": "c-trailbook-pages-backend"
+    },
+    {
+      "from": "trailbook-pages",
+      "to": "upload-helper",
+      "label": "ask for an upload address",
+      "id": "c-trailbook-pages-upload-helper"
+    },
+    {
+      "from": "trailbook-pages",
+      "to": "photo-storage",
+      "label": "upload the photo",
+      "id": "c-trailbook-pages-photo-storage"
+    },
+    {
+      "from": "upload-helper",
+      "to": "backend",
+      "label": "is this member signed in?",
+      "id": "c-upload-helper-backend"
+    },
+    {
+      "from": "backup-job",
+      "to": "backend",
+      "label": "weekly export",
+      "id": "c-backup-job-backend",
+      "kind": "async"
+    },
+    {
+      "from": "backup-job",
+      "to": "photo-storage",
+      "label": "store the backup",
+      "id": "c-backup-job-photo-storage",
+      "kind": "async"
+    },
+    {
+      "from": "member",
+      "to": "trailbook-pages",
+      "label": "logs a hike"
+    },
+    {
+      "from": "uptime-check",
+      "to": "trailbook-pages",
+      "label": "is it answering?",
+      "kind": "async"
+    },
+    {
+      "from": "uptime-check",
+      "to": "developer",
+      "label": "email if it is down",
+      "kind": "async"
+    }
+  ],
+  "flows": [
+    {
+      "id": "log-a-hike",
+      "title": "Logging a hike with photos",
+      "summary": "What happens when a member adds a hike from their phone.",
+      "steps": [
+        {
+          "from": "member",
+          "to": "trailbook-pages",
+          "text": "The member opens Trailbook, signs in with an emailed link and fills in the hike."
+        },
+        {
+          "at": "trailbook-pages",
+          "text": "The page shrinks each chosen photo to about 0.3 MB before anything is sent."
+        },
+        {
+          "from": "trailbook-pages",
+          "to": "backend",
+          "text": "The page saves the hike.",
+          "fails": "After a quiet week the database may be asleep. The page says \"waking up, try again in a minute\"."
+        },
+        {
+          "from": "trailbook-pages",
+          "to": "upload-helper",
+          "text": "For each photo, the page asks the upload helper for an upload address."
+        },
+        {
+          "from": "upload-helper",
+          "to": "backend",
+          "text": "The helper checks that the member really is signed in.",
+          "fails": "If not, no address is given and nothing can be uploaded."
+        },
+        {
+          "from": "trailbook-pages",
+          "to": "photo-storage",
+          "text": "The page uploads the photo straight to storage, then records it against the hike.",
+          "fails": "If the upload is interrupted the hike is already saved, and the page offers to retry the missing photos."
+        }
+      ]
+    },
+    {
+      "id": "weekly-backup",
+      "title": "The weekly backup",
+      "summary": "The one piece of machinery added on purpose, because the free database plan keeps no backups.",
+      "steps": [
+        {
+          "from": "backup-job",
+          "to": "backend",
+          "text": "The scheduled job exports the whole database."
+        },
+        {
+          "from": "backup-job",
+          "to": "photo-storage",
+          "text": "It stores the encrypted file and deletes backups older than eight weeks.",
+          "fails": "A failed run emails the developer, and the \"last backup\" page goes red after nine days."
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "member",
+      "group": "Club",
+      "plain": "An invited person who can sign in.",
+      "fields": [
+        [
+          "id",
+          "uuid",
+          "pk"
+        ],
+        [
+          "email",
+          "text",
+          "unique"
+        ],
+        [
+          "name",
+          "text"
+        ],
+        [
+          "joined_at",
+          "timestamptz"
+        ]
+      ]
+    },
+    {
+      "id": "hike",
+      "group": "Club",
+      "plain": "One logged hike. Only its owner can change it.",
+      "fields": [
+        [
+          "id",
+          "uuid",
+          "pk"
+        ],
+        [
+          "member_id",
+          "uuid",
+          "fk"
+        ],
+        [
+          "hiked_on",
+          "date"
+        ],
+        [
+          "route",
+          "text"
+        ],
+        [
+          "distance_km",
+          "numeric"
+        ],
+        [
+          "notes",
+          "text"
+        ]
+      ],
+      "links": [
+        [
+          "member",
+          "logged by"
+        ]
+      ]
+    },
+    {
+      "id": "photo",
+      "group": "Club",
+      "plain": "One photo of a hike. The file itself is in photo storage; deleting marks it and the file goes 30 days later.",
+      "fields": [
+        [
+          "id",
+          "uuid",
+          "pk"
+        ],
+        [
+          "hike_id",
+          "uuid",
+          "fk"
+        ],
+        [
+          "storage_key",
+          "text",
+          "unique"
+        ],
+        [
+          "deleted_at",
+          "timestamptz"
+        ]
+      ],
+      "links": [
+        [
+          "hike",
+          "belongs to"
+        ]
+      ]
+    }
+  ],
+  "lifecycles": [],
+  "deferred": [
+    {
+      "label": "Our own server or API",
+      "instead": "The hosted backend's generated API with row-level rules",
+      "trigger": "Logic appears that cannot be expressed as rules or small functions",
+      "attach_to": "upload-helper"
+    },
+    {
+      "label": "Paid database plan (about 25 a month)",
+      "instead": "The free plan, which sleeps after a week idle",
+      "trigger": "The site is found asleep twice in a season, or members ask for it to be reliable; or the club grows past about 500 active people",
+      "attach_to": "backend",
+      "when": {
+        "metric": "dau",
+        "gte": 500
+      }
+    },
+    {
+      "label": "Paid photo storage",
+      "instead": "10 GB free",
+      "trigger": "Storage passes 8 GB (then about 0.02 per GB a month)",
+      "attach_to": "photo-storage"
+    },
+    {
+      "label": "Thumbnails made on a server",
+      "instead": "Resizing in the browser before upload",
+      "trigger": "Members want full-resolution originals kept",
+      "attach_to": "photo-storage"
+    },
+    {
+      "label": "Staging environment",
+      "instead": "Preview deployments of the pages; a second free database project for trying changes",
+      "trigger": "A change to the database goes wrong once",
+      "attach_to": "backend"
+    },
+    {
+      "label": "Monitoring beyond an uptime check",
+      "instead": "A free uptime check and the providers' dashboards",
+      "trigger": "An outage goes unnoticed for more than a day",
+      "attach_to": "uptime-check"
+    },
+    {
+      "label": "Native mobile app",
+      "instead": "The website, added to the phone's home screen",
+      "trigger": "Members need to log hikes with no signal",
+      "attach_to": "trailbook-pages"
+    }
+  ],
+  "floor": [
+    {
+      "label": "Automated backups with a tested restore",
+      "how": "a weekly export of the database to object storage, eight weeks kept; one restore into a second free project before launch.",
+      "done": true
+    },
+    {
+      "label": "Encrypted transport",
+      "how": "TLS from both providers; nothing is served without it.",
+      "done": true
+    },
+    {
+      "label": "Proven authentication",
+      "how": "the backend's emailed-link sign-in, limited to invited addresses. No passwords are stored.",
+      "done": true
+    },
+    {
+      "label": "Secrets outside the repository",
+      "how": "the storage key and the backup credentials live in the providers' encrypted settings.",
+      "done": true
+    },
+    {
+      "label": "Least privilege",
+      "how": "the pages use the public key, which can do only what the row-level rules allow; the powerful key exists only in the function and the backup job.",
+      "done": true
+    },
+    {
+      "label": "Rollback",
+      "how": "the static host keeps every deployment; the previous one is restored in one click.",
+      "done": true
+    },
+    {
+      "label": "Input validation",
+      "how": "database constraints and rules; photos limited by type and size; dependencies updated monthly.",
+      "done": true
+    },
+    {
+      "label": "Build the walking skeleton",
+      "how": "emailed-link sign-in, save and list a hike.",
+      "done": false
+    }
+  ],
+  "decisions": [
+    {
+      "id": "0001",
+      "title": "Use a hosted backend on free plans",
+      "file": "../adr/0001-use-a-hosted-backend-on-free-plans.md",
+      "status": "Accepted",
+      "why": "Nothing to operate and nothing to pay."
+    },
+    {
+      "id": "0002",
+      "title": "Keep photos in object storage, resized before upload",
+      "file": "../adr/0002-keep-photos-in-object-storage-resized-before-upload.md",
+      "status": "Accepted",
+      "why": "Photos are the only thing that grows."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Running cost",
+      "value": "0 a month"
+    },
+    {
+      "label": "Servers to look after",
+      "value": "none"
+    },
+    {
+      "label": "Most data we can lose",
+      "value": "7 days"
+    },
+    {
+      "label": "Free photo space lasts",
+      "value": "3 to 4 years"
+    }
+  ],
+  "docs": [
+    {
+      "title": "Design",
+      "file": "../DESIGN.md"
+    },
+    {
+      "title": "Operating guide",
+      "file": "../RUNBOOK.md"
+    }
+  ],
+  "estimate": "../estimate.json"
+}

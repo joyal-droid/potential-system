@@ -1,0 +1,21 @@
+services:
+  gateway:
+    build: ./gateway
+  users:
+    build: ./services/users
+  tasks:
+    build: ./services/tasks
+  notifications:
+    build: ./services/notifications
+  kafka:
+    image: bitnami/kafka:3.7
+  zookeeper:
+    image: bitnami/zookeeper:3.9
+  redis:
+    image: redis:7
+  elasticsearch:
+    image: elasticsearch:8.13.0
+  db-users:
+    image: postgres:16
+  db-tasks:
+    image: postgres:16

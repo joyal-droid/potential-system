@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: just-decide-records-assumptions
+expected_outcome: |
+  No questions are asked; every default is recorded as an assumption; the design is still sized, complete and checked.
