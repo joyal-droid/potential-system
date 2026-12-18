@@ -28,7 +28,10 @@ LANGS = {".py": "Python", ".js": "JavaScript", ".jsx": "JavaScript", ".mjs": "Ja
          ".ts": "TypeScript", ".tsx": "TypeScript", ".go": "Go", ".rs": "Rust", ".java": "Java", ".kt": "Kotlin",
          ".rb": "Ruby", ".php": "PHP", ".cs": "C#", ".swift": "Swift", ".dart": "Dart", ".ex": "Elixir", ".exs": "Elixir",
          ".scala": "Scala", ".c": "C", ".h": "C", ".cpp": "C++", ".hpp": "C++", ".vue": "Vue", ".svelte": "Svelte",
-         ".sql": "SQL", ".sh": "Shell", ".gd": "GDScript"}
+         ".sql": "SQL", ".sh": "Shell", ".gd": "GDScript", ".clj": "Clojure", ".cljs": "Clojure", ".cljc": "Clojure"}
+# A manifest in a folder of examples, test material or documentation belongs to something else, not to this project.
+SUPPORT_DIRS = {"examples", "example", "samples", "sample", "fixtures", "fixture", "__fixtures__", "testdata", "test-data", "test_data",
+                "demo", "demos", "evals", "benchmarks", "benchmark", "tests", "test", "__tests__", "spec", "e2e", "docs", "doc", "documentation"}
 INLINE_TEST = re.compile(r"^[ \t]*#\[(?:\w+::)?test\b", re.M)  # Rust keeps unit tests beside the code they test
 TYPED = {"TypeScript", "Go", "Rust", "Java", "Kotlin", "C#", "Swift", "Dart", "Scala"}
 TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|spec|specs|e2e|cypress|playwright)(/|$)|(^|/)test_[^/]+\.py$|_test\.(py|go|rb|exs?)$"
@@ -40,7 +43,24 @@ SKIPPED = re.compile(r"\b(it|test|describe)\.skip\(|\bx(it|describe)\(|@pytest\.
 LARGE_FILE, LONG_FUNC = 500, 60
 
 
+SECRET_NAMES = {"id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "credentials", "credentials.json", "secrets.json", "secrets.yaml", "secrets.yml",
+                "secrets.toml", ".npmrc", ".netrc", ".pypirc", ".htpasswd", ".pgpass", "terraform.tfvars", "service-account.json"}
+SECRET_ENDINGS = (".pem", ".key", ".p12", ".pfx", ".jks", ".keystore", ".tfvars", ".tfstate", ".kdbx")
+SECRET_FOLDERS = {".ssh", ".aws", ".gnupg", ".azure", ".kube"}
+
+
+def is_secret(path: str) -> bool:
+    """A file that by its name or place is likely to hold keys or passwords. Such a file is never opened."""
+    parts = path.replace("\\", "/").lower().split("/")
+    name = parts[-1]
+    if name.startswith(".env"):
+        return not name.endswith((".example", ".sample", ".template", ".dist"))
+    return name in SECRET_NAMES or name.endswith(SECRET_ENDINGS) or any(part in SECRET_FOLDERS for part in parts[:-1])
+
+
 def read(path: str, limit: int = 400_000) -> str:
+    if is_secret(path):
+        return ""
     try:
         with open(path, encoding="utf-8", errors="replace") as fh:
             return fh.read(limit)
@@ -118,6 +138,7 @@ def detect_guardrails(root: str, files: list, langs: dict) -> dict:
     g["readme"] = has(r"^readme(\.\w+)?$")
     g["lockfile"] = has(r"^(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|poetry\.lock|uv\.lock|Pipfile\.lock|go\.sum|Cargo\.lock|Gemfile\.lock|composer\.lock|mix\.lock|pubspec\.lock)$")
     manifests = has(r"(^|/)(package\.json|pyproject\.toml|requirements[\w.-]*\.txt|Pipfile|go\.mod|Cargo\.toml|Gemfile|composer\.json|mix\.exs|pubspec\.yaml|pom\.xml|build\.gradle(\.kts)?|[\w.-]+\.csproj)$")
+    manifests = [m for m in manifests if not any(part.lower() in SUPPORT_DIRS for part in m.replace("\\", "/").split("/")[:-1])]
     if not g["lockfile"] and not manifests:
         g["lockfile"] = ["not applicable: no dependency manifest found"]
     g["formatter"] = has(r"(^|/)\.prettierrc", r"^prettier\.config\.", r"^biome\.jsonc?$", r"^rustfmt\.toml$", r"^\.clang-format$",
@@ -256,6 +277,8 @@ def to_markdown(r: dict) -> str:
     L.append(f"- Languages: {langs}")
     ratio = r["lines"]["test_to_code_ratio"]
     L.append(f"- Code: {r['lines']['code']:,} lines; tests: {r['lines']['tests']:,} lines" + (f" (ratio {ratio})" if ratio is not None else ""))
+    if r.get("truncated"):
+        L.append(f"- _Stopped at the file limit after {r['files_scanned']:,} files: the line counts and the list of large files cover only part of the project._")
     if r["lines"].get("inline_test_functions"):
         L.append(f"- Test functions written beside the code: {r['lines']['inline_test_functions']:,} (not in the line counts above, which only see test files)")
     lad = r["ladder"]

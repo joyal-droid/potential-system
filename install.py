@@ -61,6 +61,8 @@ def install(name: str, dest_root: str, link: bool) -> tuple:
                 shutil.rmtree(dest)
         elif os.path.exists(dest):
             return False, f"skipped {name}: {dest} exists and is not a folder"
+        if os.path.islink(dest_root) and not os.path.isdir(dest_root):
+            return False, f"skipped {name}: {dest_root} is a link to {os.readlink(dest_root)}, which does not exist. Create that folder, or remove the link, and run this again."
         os.makedirs(dest_root, exist_ok=True)
         if link:
             try:

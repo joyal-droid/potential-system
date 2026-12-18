@@ -266,6 +266,8 @@ def ensure_import(root: str) -> str:
     for rel in ("CLAUDE.md", ".claude/CLAUDE.md"):
         path = os.path.join(root, *rel.split("/"))
         if os.path.isfile(path):
+            if os.path.realpath(path) == os.path.realpath(os.path.join(root, "AGENTS.md")):
+                return f"{rel} is a link to AGENTS.md, so there is nothing to import"
             old = _read(path)
             prefix = "" if rel == "CLAUDE.md" else "../"
             if re.search(r"(?m)^\s*(?:[-*]\s+)?[^`\n]*@(?:\.\./)?AGENTS\.md\b", re.sub(r"```.*?```", "", old.replace("\r\n", "\n"), flags=re.S)):
@@ -309,6 +311,13 @@ def read_only(root: str) -> list:
 
 def cmd_init(args) -> int:
     root, done = args.root, []
+    agents = os.path.join(root, "AGENTS.md")
+    target = os.path.basename(os.path.realpath(agents)).lower()
+    if os.path.islink(agents) and not any(word in target for word in ("agent", "claude", "instruction", "rules", "copilot", "gemini", "cursor")):
+        # a link to a shared instructions file is written through; a link to a general document such as a README is not
+        print(f"memory.py: AGENTS.md is a link to {os.readlink(agents)}, so the working agreement and the memory would be written into that file. "
+              "Nothing was changed. Replace the link with a file of its own and run this again.", file=sys.stderr)
+        return 1
     locked = read_only(root)
     if locked:
         print(f"memory.py: {', '.join(locked)} cannot be written (read-only). Nothing was changed. "
@@ -322,6 +331,7 @@ def cmd_init(args) -> int:
     agents = os.path.join(root, "AGENTS.md")
     if "system-design:guardrails:start" not in (_read(agents) if os.path.isfile(agents) else ""):
         try:
+            sys.dont_write_bytecode = True  # leave no __pycache__ folder in the project this skill is installed in
             sys.path.insert(0, HERE)
             import agent_guardrails
             cwd = os.getcwd()
@@ -399,6 +409,8 @@ def check(root: str, budget: int = BUDGET) -> list:
         add("warning", f"AGENTS.md is larger than {SIZE_LIMIT // 1024} KiB; Codex stops reading instruction files at that size unless its limit is raised")
     for rel in ("CLAUDE.md", ".claude/CLAUDE.md"):
         path = os.path.join(root, *rel.split("/"))
+        if os.path.isfile(path) and os.path.realpath(path) == os.path.realpath(os.path.join(root, "AGENTS.md")):
+            continue  # a link to AGENTS.md: the same file, nothing to import
         if os.path.isfile(path) and not re.search(r"@(?:\.\./)?AGENTS\.md\b", re.sub(r"`[^`\n]*`", "", _read(path))):
             add("error", f"{rel} does not import AGENTS.md, so Claude Code will not load the memory: run 'memory.py init'")
     for rel in (MEMORY, LOG):

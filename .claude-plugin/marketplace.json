@@ -7,7 +7,7 @@
       "name": "sysdesign",
       "source": "./",
       "description": "Design a system at the right size, map it interactively, explain it, check it, choose its stack and review its code.",
-      "version": "1.2.2"
+      "version": "1.2.3"
     }
   ]
 }

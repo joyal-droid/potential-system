@@ -123,6 +123,58 @@ class Scanner(unittest.TestCase):
             self.assertNotIn("ANOTHER_REAL_KEY", result["env_keys"])
             self.assertNotIn("do-not-read", json.dumps(result))
 
+    def test_examples_and_test_material_are_not_the_system(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {
+                "pyproject.toml": '[project]\nname = "Flask"\ndependencies = ["click>=8"]\n',
+                "src/flask/app.py": "x = 1\n",
+                "examples/shop/requirements.txt": "flask\nredis\ncelery\n",
+                "tests/fixtures/app/package.json": json.dumps({"dependencies": {"express": "^5", "electron": "^40"}}),
+            })
+            result = scan(tmp)
+            self.assertEqual(result["summary"]["kinds"], [])  # a library, and not a web application because of its own name or its examples
+            self.assertEqual(result["summary"]["datastores"], [])
+            self.assertEqual(result["summary"]["component_count"], 0)
+            self.assertIn("Redis/Valkey", [item["name"] for item in result["support_only"]])
+            self.assertIn("Found only in example, test or documentation folders", scan(tmp, "--format", "md"))
+
+    def test_a_project_that_is_only_examples_is_still_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"examples/api/package.json": json.dumps({"dependencies": {"express": "^5"}}), "examples/api/index.js": "x\n"})
+            result = scan(tmp)
+            self.assertEqual(result["summary"]["kinds"], ["web application"])
+            self.assertEqual(result["support_only"], [])
+
+    def test_code_in_a_folder_called_decisions_is_not_a_decision_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"Gemfile": 'gem "railties", "~> 8.1"\ngem "pg"\n', "lib/decisions/client.rb": "class Client; end\n"})
+            result = scan(tmp)
+            self.assertNotIn("docs", result["detected"])
+            self.assertEqual(result["summary"]["kinds"], ["web application"])  # a Rails application that names the parts of Rails one by one
+            tree(tmp, {"docs/decisions/0001-use-postgres.md": "# Use Postgres\n"})
+            self.assertIn("docs", scan(tmp)["detected"])
+
+    def test_more_kinds_of_project_are_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {
+                "term/Cargo.toml": '[package]\nname = "term"\n\n[dependencies]\nwinit = { version = "0.30" }\n',
+                "term/src/main.rs": "fn main() {}\n",
+                "phone/app/src/main/AndroidManifest.xml": '<manifest><application><activity><intent-filter><category android:name="android.intent.category.LAUNCHER" /></intent-filter></activity></application></manifest>\n',
+                "phone/app/build.gradle.kts": "plugins { alias(libs.plugins.android.application) }\nandroid { }\n",
+                "phone/lib/src/main/AndroidManifest.xml": "<manifest />\n",
+                "stats/mix.exs": 'defp deps do\n  [{:phoenix, "~> 1.8"}, {:postgrex, "~> 0.22"}, {:ecto_ch, "~> 0.11"}]\nend\n',
+                "media/Media.csproj": '<Project><ItemGroup><PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" /></ItemGroup></Project>\n',
+                "bi/src/core.clj": "(ns core)\n",
+            })
+            result = scan(tmp)
+            found = technologies(result)
+            self.assertIn(("desktop", "native window (winit)"), found)
+            self.assertIn(("mobile", "Android app"), found)
+            self.assertIn("phone/app", [c["path"] for c in result["components"]])
+            self.assertNotIn("phone/lib", [c["path"] for c in result["components"]])
+            self.assertEqual(result["summary"]["datastores"], ["ClickHouse", "PostgreSQL", "SQLite"])
+            self.assertIn("Clojure", [l["name"] for l in result["languages"]])
+
 
 class QualityScan(unittest.TestCase):
     def quality(self, tmp):
@@ -137,6 +189,12 @@ class QualityScan(unittest.TestCase):
             self.assertEqual(list(data["languages"]), ["GDScript"])
             self.assertEqual(data["lines"]["code"], 3)
             self.assertEqual(data["lines"]["tests"], 1)
+
+    def test_a_scan_that_stops_early_says_so(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {f"src/m{i}.py": "x = 1\n" for i in range(30)})
+            code, out, err = run("quality_scan.py", tmp, "--format", "md", "--max-files", "10", skill="code-quality")
+            self.assertIn("Stopped at the file limit after 10 files", out)
 
     def test_rust_tests_written_beside_the_code_are_seen(self):
         with tempfile.TemporaryDirectory() as tmp:

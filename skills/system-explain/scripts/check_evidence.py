@@ -59,7 +59,6 @@ SPECIFICS = [
 ]
 PATH_EXT = (".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".json", ".yml", ".yaml", ".toml", ".md", ".sql", ".go", ".rs", ".rb", ".java", ".kt",
             ".cs", ".php", ".html", ".css", ".scss", ".sh", ".tf", ".prisma", ".graphql", ".proto", ".xml", ".ini", ".cfg", ".lock", ".txt", ".csv", ".svelte", ".vue")
-SECRET_NAMES = {"id_rsa", "id_ed25519", "credentials.json", "secrets.json", "secrets.yaml", "secrets.yml"}
 
 
 def _utf8_console() -> None:
@@ -71,11 +70,19 @@ def _utf8_console() -> None:
             pass
 
 
+SECRET_NAMES = {"id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "credentials", "credentials.json", "secrets.json", "secrets.yaml", "secrets.yml",
+                "secrets.toml", ".npmrc", ".netrc", ".pypirc", ".htpasswd", ".pgpass", "terraform.tfvars", "service-account.json"}
+SECRET_ENDINGS = (".pem", ".key", ".p12", ".pfx", ".jks", ".keystore", ".tfvars", ".tfstate", ".kdbx")
+SECRET_FOLDERS = {".ssh", ".aws", ".gnupg", ".azure", ".kube"}
+
+
 def is_secret(path: str) -> bool:
-    name = os.path.basename(path).lower()
+    """A file that by its name or place is likely to hold keys or passwords. Such a file is never opened."""
+    parts = path.replace("\\", "/").lower().split("/")
+    name = parts[-1]
     if name.startswith(".env"):
         return not name.endswith((".example", ".sample", ".template", ".dist"))
-    return name in SECRET_NAMES or name.endswith((".pem", ".key", ".p12", ".pfx"))
+    return name in SECRET_NAMES or name.endswith(SECRET_ENDINGS) or any(part in SECRET_FOLDERS for part in parts[:-1])
 
 
 def find_root(start: str) -> str:

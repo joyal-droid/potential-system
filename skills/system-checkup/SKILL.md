@@ -4,7 +4,7 @@ description: Check whether an existing system or design is the right size for wh
 license: MIT
 compatibility: Needs Python 3.9+ for the bundled scripts (standard library only).
 metadata:
-  version: "1.2.2"
+  version: "1.2.3"
 ---
 
 # System checkup: is it the right size, and what comes next?

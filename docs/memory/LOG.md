@@ -2,6 +2,17 @@
 
 What was done, what comes next and what is still open, newest first.
 
+## 2026-12-18: Release 1.2.3 prepared: field test on 72 public projects, secrets rule in every program
+
+- Done: Ran the scans, the evidence checker and connect on 72 public projects with pass marks fixed beforehand; 16 more faults fixed, each with a test
+- Done: No program opens a file that looks like a secrets file; a test records every file opened and proves it
+- Done: Examples, fixtures, tests and documentation no longer count as the system
+- Next: Push 1.2.2 and 1.2.3 when the owner agrees
+- Next: Give the scan a notion of a library, so a framework's own repository is not given the kinds of its tools
+- Next: Run the evaluation cases with independent agents
+- Next: Write sizing guidance for desktop programs and games from sources, if the owner wants it
+- Open: Whether a linked skill folder loads natively: three well-known projects keep theirs behind a link
+
 ## 2026-12-18: Release 1.2.2 prepared: eleven faults fixed in the scanners, the connect step and the evidence checker
 
 - Done: The stack scan reads Rust and Godot projects, reports version control and names other repositories kept inside a folder

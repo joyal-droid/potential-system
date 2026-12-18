@@ -111,6 +111,45 @@ class Connect(unittest.TestCase):
             self.assertEqual(code, 0, err)
             self.assertIn("Keep it simple.", read(tmp, "AGENTS.md"))
 
+    def test_a_second_file_that_is_a_link_to_the_first_is_left_alone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project(tmp)
+            write(tmp, "AGENTS.md", "# Our rules\n")
+            try:
+                os.symlink("AGENTS.md", os.path.join(tmp, "CLAUDE.md"))
+            except (OSError, NotImplementedError):
+                self.skipTest("links cannot be made here")
+            code, out, err = run(tmp, "init")
+            self.assertEqual(code, 0, err)
+            self.assertTrue(os.path.islink(os.path.join(tmp, "CLAUDE.md")))
+            self.assertNotIn("@AGENTS.md", read(tmp, "AGENTS.md"))  # the shared file must not import itself
+            code, out, err = run(tmp, "check")
+            self.assertEqual(code, 0, out + err)
+
+    def test_instructions_that_are_a_link_to_another_document_are_not_written_through(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project(tmp)
+            write(tmp, "README", "The project.\n")
+            try:
+                os.symlink("README", os.path.join(tmp, "AGENTS.md"))
+            except (OSError, NotImplementedError):
+                self.skipTest("links cannot be made here")
+            code, out, err = run(tmp, "init")
+            self.assertEqual(code, 1)
+            self.assertIn("AGENTS.md is a link to README", err)
+            self.assertEqual(read(tmp, "README"), "The project.\n")
+            self.assertFalse(os.path.exists(os.path.join(tmp, "docs", "memory")))
+            os.remove(os.path.join(tmp, "AGENTS.md"))
+            write(tmp, "AI-AGENTS.md", "# Shared rules\n")  # both names linked to one shared instructions file: written through
+            os.symlink("AI-AGENTS.md", os.path.join(tmp, "AGENTS.md"))
+            os.symlink("AI-AGENTS.md", os.path.join(tmp, "CLAUDE.md"))
+            code, out, err = run(tmp, "init")
+            self.assertEqual(code, 0, err)
+            self.assertIn("# Shared rules", read(tmp, "AI-AGENTS.md"))
+            self.assertIn("Project memory", read(tmp, "AI-AGENTS.md"))
+            self.assertNotIn("@AGENTS.md", read(tmp, "AI-AGENTS.md"))
+            self.assertEqual(run(tmp, "check")[0], 0)
+
     def test_the_installer_can_connect_a_project_in_one_command(self):
         with tempfile.TemporaryDirectory() as tmp:
             done = subprocess.run([sys.executable, os.path.join(ROOT, "install.py"), "--project", tmp, "--connect", "--name", "Demo"], capture_output=True, encoding="utf-8", errors="replace")

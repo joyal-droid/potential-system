@@ -33,7 +33,7 @@ EXT_LANG = {
     ".php": "PHP", ".rs": "Rust", ".cs": "C#", ".swift": "Swift", ".dart": "Dart", ".ex": "Elixir",
     ".exs": "Elixir", ".scala": "Scala", ".c": "C", ".h": "C", ".cpp": "C++", ".cc": "C++", ".hpp": "C++",
     ".sql": "SQL", ".vue": "Vue", ".svelte": "Svelte", ".sh": "Shell", ".tf": "HCL", ".m": "Objective-C",
-    ".gd": "GDScript", ".gdshader": "Godot shader",
+    ".gd": "GDScript", ".gdshader": "Godot shader", ".clj": "Clojure", ".cljs": "Clojure", ".cljc": "Clojure",
 }
 
 # (category, technology) keyed by dependency name. Matched against exact names and,
@@ -46,13 +46,16 @@ DEPS = {
     "solid-js": ("frontend", "SolidJS"), "react-native": ("mobile", "React Native"), "expo": ("mobile", "Expo"),
     "wry": ("desktop", "WebView window (wry)"), "tao": ("desktop", "native window (tao)"), "tauri": ("desktop", "Tauri"),
     "rusqlite": ("datastore", "SQLite"), "cedar-policy": ("auth", "Cedar policy engine"),
+    "winit": ("desktop", "native window (winit)"), "gpui": ("desktop", "GPUI"), "iced": ("desktop", "Iced"), "gtk4": ("desktop", "GTK 4"),
+    "postgrex": ("datastore", "PostgreSQL"), "ecto_ch": ("datastore", "ClickHouse"),
+    "microsoft.entityframeworkcore.sqlite*": ("datastore", "SQLite"), "microsoft.data.sqlite*": ("datastore", "SQLite"),
     "electron": ("desktop", "Electron"), "tailwindcss": ("frontend", "Tailwind CSS"), "htmx.org": ("frontend", "htmx"),
     "flutter": ("mobile", "Flutter"),
     # back-end frameworks
     "express": ("backend", "Express"), "fastify": ("backend", "Fastify"), "@nestjs/core": ("backend", "NestJS"),
     "hono": ("backend", "Hono"), "koa": ("backend", "Koa"), "django": ("backend", "Django"),
     "flask": ("backend", "Flask"), "fastapi": ("backend", "FastAPI"), "starlette": ("backend", "Starlette"),
-    "litestar": ("backend", "Litestar"), "rails": ("backend", "Ruby on Rails"), "sinatra": ("backend", "Sinatra"),
+    "litestar": ("backend", "Litestar"), "rails": ("backend", "Ruby on Rails"), "railties": ("backend", "Ruby on Rails"), "sinatra": ("backend", "Sinatra"),
     "laravel/framework": ("backend", "Laravel"), "symfony/framework-bundle": ("backend", "Symfony"),
     "github.com/gin-gonic/gin": ("backend", "Gin"), "github.com/labstack/echo*": ("backend", "Echo"),
     "github.com/gofiber/fiber*": ("backend", "Fiber"), "github.com/go-chi/chi*": ("backend", "chi"),
@@ -195,12 +198,39 @@ TF_PROVIDERS = {"aws": "AWS", "google": "Google Cloud", "azurerm": "Azure", "clo
                 "vercel": "Vercel", "fly": "Fly.io", "datadog": "Datadog", "helm": "Helm"}
 
 
+SECRET_NAMES = {"id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "credentials", "credentials.json", "secrets.json", "secrets.yaml", "secrets.yml",
+                "secrets.toml", ".npmrc", ".netrc", ".pypirc", ".htpasswd", ".pgpass", "terraform.tfvars", "service-account.json"}
+SECRET_ENDINGS = (".pem", ".key", ".p12", ".pfx", ".jks", ".keystore", ".tfvars", ".tfstate", ".kdbx")
+SECRET_FOLDERS = {".ssh", ".aws", ".gnupg", ".azure", ".kube"}
+
+
+def is_secret(path: str) -> bool:
+    """A file that by its name or place is likely to hold keys or passwords. Such a file is never opened."""
+    parts = path.replace("\\", "/").lower().split("/")
+    name = parts[-1]
+    if name.startswith(".env"):
+        return not name.endswith((".example", ".sample", ".template", ".dist"))
+    return name in SECRET_NAMES or name.endswith(SECRET_ENDINGS) or any(part in SECRET_FOLDERS for part in parts[:-1])
+
+
 def _read(path: str) -> str:
+    if is_secret(path):
+        return ""
     try:
         with open(path, "rb") as fh:
             return fh.read(MAX_READ_BYTES).decode("utf-8", errors="replace")
     except OSError:
         return ""
+
+
+# Folders that hold examples, test material or documentation: what is found only there describes something else, not this system.
+SUPPORT_DIRS = {"examples", "example", "samples", "sample", "fixtures", "fixture", "__fixtures__", "testdata", "test-data", "test_data",
+                "demo", "demos", "evals", "benchmarks", "benchmark", "tests", "test", "__tests__", "spec", "e2e", "docs", "doc", "documentation"}
+FOUND_WHERE_IT_BELONGS = {"docs", "agents", "ci"}
+
+
+def in_support(rel: str) -> bool:
+    return any(part.lower() in SUPPORT_DIRS for part in rel.split("/")[:-1])
 
 
 class Scan:
@@ -215,6 +245,7 @@ class Scan:
         self.truncated = False
         self.depth_reached = 0
         self.embedded = []
+        self.own_code_files = 0
 
     def rel(self, path: str) -> str:
         return os.path.relpath(path, self.root).replace(os.sep, "/")
@@ -229,11 +260,10 @@ class Scan:
             if not name:
                 continue
             hit = DEPS.get(name)
-            if hit is None:
-                for key, value in DEPS.items():
-                    if key.endswith("*") and name.startswith(key[:-1]):
-                        hit = value
-                        break
+            if hit is None:  # the longest pattern that fits is the most specific one
+                keys = [key for key in DEPS if key.endswith("*") and name.startswith(key[:-1])]
+                if keys:
+                    hit = DEPS[max(keys, key=len)]
             if hit:
                 self.add(hit[0], hit[1], path)
                 matched.append(hit[1])
@@ -270,6 +300,8 @@ class Scan:
         text = _read(path)
         names = re.findall(r"[\"']([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*(?:[=<>!~^;@ ][^\"']*)?[\"']", text)
         names += re.findall(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*=", text, re.M)
+        own = {n.lower().replace("_", "-") for n in re.findall(r"^\s*name\s*=\s*[\"']([^\"']+)[\"']", text, re.M)}
+        names = [n for n in names if n.lower().replace("_", "-") not in own]  # a package is not its own dependency
         self.match_deps(names, path)
 
     def generic_names(self, path, pattern):
@@ -337,6 +369,19 @@ class Scan:
             is_library = os.path.isfile(os.path.join(folder, "src", "lib.rs")) and not os.path.isfile(os.path.join(folder, "src", "main.rs"))
             self.component(path, "Cargo.toml", "Rust", library=is_library)
 
+    def android_manifest(self, path):
+        if "android.intent.category.LAUNCHER" not in _read(path):  # only an app has an icon on the home screen
+            return
+        self.add("mobile", "Android app", path)
+        module = os.path.dirname(path)
+        for tail in ("main", "src"):  # app/src/main/AndroidManifest.xml belongs to the module app
+            if os.path.basename(module) == tail:
+                module = os.path.dirname(module)
+        comp = self.components.setdefault(self.rel(module) or ".", {"manifests": [], "stack": set()})
+        if "AndroidManifest.xml" not in comp["manifests"]:
+            comp["manifests"].append("AndroidManifest.xml")
+        comp["stack"].add("Android app")
+
     def godot(self, path):
         version = re.search(r'config/features=PackedStringArray\("([0-9][0-9.]*)"', _read(path))
         self.add("engine", "Godot" + (f" {version.group(1)}" if version else ""), path)
@@ -380,6 +425,8 @@ class Scan:
                 ext = os.path.splitext(entry.name)[1].lower()
                 if ext in EXT_LANG:
                     self.languages[EXT_LANG[ext]] += 1
+                    if not in_support(self.rel(entry.path)):
+                        self.own_code_files += 1
                 self.inspect(entry.path, entry.name, ext, rel_dir)
 
     def inspect(self, path, name, ext, rel_dir):
@@ -414,6 +461,8 @@ class Scan:
             self.cargo(path)
         elif name == "project.godot":
             self.godot(path)
+        elif name == "AndroidManifest.xml":
+            self.android_manifest(path)
         elif name == "export_presets.cfg":
             platforms = sorted(set(re.findall(r'^platform="([^"]+)"', _read(path), re.M)))
             if platforms:
@@ -454,12 +503,32 @@ class Scan:
             self.add("mobile", "iOS / Swift", path)
         if name in ("AGENTS.md", "CLAUDE.md") or (rel_dir + "/").startswith(".cursor/rules/"):
             self.add("agents", "instructions for coding agents", path)
-        if low in ("architecture.md", "design.md", "system-design.md") or re.search(r"(^|/)(adr|adrs|decisions)(/|$)", rel_dir + "/"):
+        if low in ("architecture.md", "design.md", "system-design.md") or (
+                ext in (".md", ".mdx", ".adoc", ".rst", ".txt") and re.search(r"(^|/)(adr|adrs|decisions)(/|$)", rel_dir + "/")):  # documents, not code in a folder of that name
             self.add("docs", "existing architecture docs / ADRs", path)
         if re.search(r"(^|/)(migrations|migrate)(/|$)", rel_dir + "/") and ext in (".sql", ".py", ".rb", ".ts", ".js"):
             self.add("data", "schema migrations", os.path.dirname(path))
 
+    def set_support_material_aside(self) -> list:
+        kept, aside = defaultdict(lambda: defaultdict(set)), []
+        for category, techs in self.found.items():
+            for tech, paths in techs.items():
+                real = {p for p in paths if category in FOUND_WHERE_IT_BELONGS or not in_support(p)}
+                if real:
+                    kept[category][tech] = real
+                else:
+                    aside.append({"category": category, "name": tech, "evidence": sorted(paths)[:3]})
+        components = {path: c for path, c in self.components.items() if not in_support(path + "/x")}
+        if not aside:
+            return []
+        if not kept and not components and not self.own_code_files:
+            self.notes.append("Everything found is in example, test or documentation folders. It is reported as the project because nothing else was found.")
+            return []
+        self.found, self.components = kept, components
+        return sorted(aside, key=lambda item: (item["category"], item["name"]))
+
     def result(self) -> dict:
+        support_only = self.set_support_material_aside()
         if "Supabase" in self.found.get("platform", {}):  # its database is Postgres; the migrations are the evidence
             migrations = sorted(p for p in self.found.get("data", {}).get("schema migrations", ()) if "supabase" in p.split("/"))
             if migrations:
@@ -506,6 +575,7 @@ class Scan:
             "truncated": self.truncated,
             "depth_reached": self.depth_reached,
             "embedded_repositories": sorted(self.embedded),
+            "support_only": support_only,
             "summary": summary,
             "languages": [{"name": n, "files": c} for n, c in self.languages.most_common(12)],
             "components": components,
@@ -538,6 +608,11 @@ def to_markdown(r: dict) -> str:
         L.append("")
         L.append(f"Other repositories kept inside this folder ({len(embedded)}), not read and not counted as part of this system: "
                  + ", ".join(f"`{e}`" for e in embedded[:8]) + (f" and {len(embedded) - 8} more" if len(embedded) > 8 else ""))
+    support = r.get("support_only") or []
+    if support:
+        L.append("")
+        L.append("Found only in example, test or documentation folders, so not counted as part of this system: "
+                 + ", ".join(f"{s['name']} (`{s['evidence'][0]}`)" for s in support[:8]) + (f" and {len(support) - 8} more" if len(support) > 8 else ""))
     if r.get("notes"):
         L.append("")
         L += [f"- {note}" for note in r["notes"][:8]]

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.3 (2026-12-18)
+
+Faults found by running the programs on 72 public projects, from small libraries to the largest codebases, with pass marks fixed beforehand.
+
+- **Secrets.** One rule for files that by name or place are likely to hold keys or passwords now guards every read in the stack scan, the quality scan and the evidence checker. Before, the stack scan could open a file such as `config/secrets.yml` (it printed nothing from it). A new test plants secrets in a project, records every file each program opens, and fails if one is opened or a secret is printed.
+- **Examples, fixtures, tests and documentation are not the system.** What is found only in such folders is listed apart and no longer decides the kind, the data stores or whether a lockfile is expected. A project that is nothing but examples is still reported.
+- **A package is not its own dependency**, so a framework's own repository is not reported as an application built with it.
+- **More projects are read correctly:** Android apps (by their launcher entry, whatever the build files look like), Rust desktop programs on `winit`, GPUI, Iced or GTK 4, Elixir projects' databases (`postgrex`, `ecto_ch`), a specific .NET database package behind a broader pattern, Rails applications that list the parts of Rails one by one, and Clojure as a language.
+- **Code in a folder named `decisions` is not a decision record.**
+- **The quality scan says when it stopped at the file limit.**
+- **Connecting a project.** A second instruction file that is a link to the first is left alone, and the shared file no longer imports itself. Instruction files that are links to one shared instructions file are written through; a link to a general document such as a README is refused in plain words. A skills folder that is a link to a missing folder gets a plain message. The programs no longer leave `__pycache__` folders in the project.
+- 114 tests in total.
+
 ## 1.2.2 (2026-12-18)
 
 Faults found by running the programs on projects of kinds the examples did not cover.
