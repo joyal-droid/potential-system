@@ -76,7 +76,8 @@ def _utf8_console() -> None:
 
 
 SECRET_NAMES = {"id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "credentials", "credentials.json", "secrets.json", "secrets.yaml", "secrets.yml",
-                "secrets.toml", ".npmrc", ".netrc", ".pypirc", ".htpasswd", ".pgpass", "terraform.tfvars", "service-account.json", "export_credentials.cfg"}
+                "secrets.toml", ".npmrc", ".netrc", ".pypirc", ".htpasswd", ".pgpass", "terraform.tfvars", "service-account.json", "export_credentials.cfg",
+                "wp-config.php", "local_settings.py", "database.yml", "master.key", "keystore.properties"}
 SECRET_ENDINGS = (".pem", ".key", ".p12", ".pfx", ".jks", ".keystore", ".tfvars", ".tfstate", ".kdbx")
 SECRET_FOLDERS = {".ssh", ".aws", ".gnupg", ".azure", ".kube"}
 
@@ -87,7 +88,35 @@ def is_secret(path: str) -> bool:
     name = parts[-1]
     if name.startswith(".env"):
         return not name.endswith((".example", ".sample", ".template", ".dist"))
+    if ("secret" in name or "credential" in name) and not name.endswith((".md", ".rst", ".txt", ".adoc", ".html", ".example", ".sample", ".template")):
+        return True
+    if (re.match(r"(?:application|appsettings|config|settings|values|database|db|env|environment|secrets?)[._-](?:[\w.-]*[._-])?(?:prod|production|staging|live)(?:[._-]|$)", name)
+            and name.endswith((".yml", ".yaml", ".properties", ".json", ".toml", ".ini", ".conf", ".cfg", ".xml"))):
+        return True  # settings for a real environment, which tend to carry its passwords
     return name in SECRET_NAMES or name.endswith(SECRET_ENDINGS) or any(part in SECRET_FOLDERS for part in parts[:-1])
+
+
+def git_ignored(root: str):
+    """Paths that git is told to ignore: not part of the shared project, and often local settings with keys in them.
+    Returns (files, folders) relative to root, or two empty sets when root is not in a git repository."""
+    import subprocess
+    try:
+        done = subprocess.run(["git", "-C", root, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z"],
+                              capture_output=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return set(), set()
+    if done.returncode != 0:
+        return set(), set()
+    names = [n.decode("utf-8", "replace") for n in done.stdout.split(b"\0") if n]
+    return {n for n in names if not n.endswith("/")}, {n.rstrip("/") for n in names if n.endswith("/")}
+
+
+def is_ignored(rel: str, ignored) -> bool:
+    files, folders = ignored
+    if rel in files:
+        return True
+    parts = rel.split("/")
+    return any("/".join(parts[:i]) in folders for i in range(1, len(parts) + 1))
 
 
 def find_root(start: str) -> str:
@@ -172,6 +201,7 @@ class Document:
         self.claims = {"auto": "error" if policy == "refuse" else "warn"}.get(claims, claims)
         self.folder = os.path.dirname(os.path.abspath(path))
         self.findings, self.rows, self.table_lines = [], {}, set()
+        self.ignored = None
         self.counts = {"confirmed": 0, "practice": 0, "judgment": 0, "from_memory": 0, "assumptions": 0, "not_confirmed": 0}
         try:
             self.top_level = set(os.listdir(root))
@@ -242,6 +272,12 @@ class Document:
         if is_secret(full):
             if quotes:
                 self.add("error", code, f"{row} quotes from `{rel}`, which looks like a secrets file: cite its name only, never its contents", line)
+            return
+        if self.ignored is None:
+            self.ignored = git_ignored(self.root)
+        if is_ignored(os.path.relpath(full, self.root).replace(os.sep, "/"), self.ignored):
+            if quotes:  # git ignores it, so it is local to one machine and may hold keys: never opened
+                self.add("error", code, f"{row} quotes from `{rel}`, which git ignores: it is not part of the shared project and may hold local secrets. Cite a tracked file", line)
             return
         try:
             with open(full, encoding="utf-8", errors="replace") as fh:

@@ -45,7 +45,8 @@ LARGE_FILE, LONG_FUNC = 500, 60
 
 
 SECRET_NAMES = {"id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "credentials", "credentials.json", "secrets.json", "secrets.yaml", "secrets.yml",
-                "secrets.toml", ".npmrc", ".netrc", ".pypirc", ".htpasswd", ".pgpass", "terraform.tfvars", "service-account.json", "export_credentials.cfg"}
+                "secrets.toml", ".npmrc", ".netrc", ".pypirc", ".htpasswd", ".pgpass", "terraform.tfvars", "service-account.json", "export_credentials.cfg",
+                "wp-config.php", "local_settings.py", "database.yml", "master.key", "keystore.properties"}
 SECRET_ENDINGS = (".pem", ".key", ".p12", ".pfx", ".jks", ".keystore", ".tfvars", ".tfstate", ".kdbx")
 SECRET_FOLDERS = {".ssh", ".aws", ".gnupg", ".azure", ".kube"}
 
@@ -56,7 +57,35 @@ def is_secret(path: str) -> bool:
     name = parts[-1]
     if name.startswith(".env"):
         return not name.endswith((".example", ".sample", ".template", ".dist"))
+    if ("secret" in name or "credential" in name) and not name.endswith((".md", ".rst", ".txt", ".adoc", ".html", ".example", ".sample", ".template")):
+        return True
+    if (re.match(r"(?:application|appsettings|config|settings|values|database|db|env|environment|secrets?)[._-](?:[\w.-]*[._-])?(?:prod|production|staging|live)(?:[._-]|$)", name)
+            and name.endswith((".yml", ".yaml", ".properties", ".json", ".toml", ".ini", ".conf", ".cfg", ".xml"))):
+        return True  # settings for a real environment, which tend to carry its passwords
     return name in SECRET_NAMES or name.endswith(SECRET_ENDINGS) or any(part in SECRET_FOLDERS for part in parts[:-1])
+
+
+def git_ignored(root: str):
+    """Paths that git is told to ignore: not part of the shared project, and often local settings with keys in them.
+    Returns (files, folders) relative to root, or two empty sets when root is not in a git repository."""
+    import subprocess
+    try:
+        done = subprocess.run(["git", "-C", root, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z"],
+                              capture_output=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return set(), set()
+    if done.returncode != 0:
+        return set(), set()
+    names = [n.decode("utf-8", "replace") for n in done.stdout.split(b"\0") if n]
+    return {n for n in names if not n.endswith("/")}, {n.rstrip("/") for n in names if n.endswith("/")}
+
+
+def is_ignored(rel: str, ignored) -> bool:
+    files, folders = ignored
+    if rel in files:
+        return True
+    parts = rel.split("/")
+    return any("/".join(parts[:i]) in folders for i in range(1, len(parts) + 1))
 
 
 def read(path: str, limit: int = 400_000) -> str:
@@ -79,13 +108,17 @@ def git(root: str, *args: str) -> str:
 
 def walk(root: str, max_files: int):
     files, truncated = [], False
+    ignored = git_ignored(root)  # files git ignores are local, not shared, and often hold keys: never read
     for base, dirs, names in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.endswith(".egg-info"))
+        rel_base = os.path.relpath(base, root).replace(os.sep, "/")
+        rel_base = "" if rel_base == "." else rel_base + "/"
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.endswith(".egg-info") and not is_ignored(rel_base + d, ignored))
         for name in sorted(names):
             if len(files) >= max_files:
                 truncated = True
                 return files, truncated
-            files.append(os.path.relpath(os.path.join(base, name), root).replace(os.sep, "/"))
+            if not is_ignored(rel_base + name, ignored):
+                files.append(rel_base + name)
     return files, truncated
 
 

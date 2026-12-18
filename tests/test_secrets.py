@@ -13,7 +13,9 @@ SECRET_FILES = {
     ".env": "API_KEY=%s\n", ".env.local": "TOKEN=%s\n", ".env.production": "DB_PASSWORD=%s\n", "config/.env.staging": "K=%s\n",
     "id_rsa": "-----BEGIN OPENSSH PRIVATE KEY-----\n%s\n", "deploy/server.pem": "%s\n", "certs/site.key": "%s\n",
     "credentials.json": '{"private_key": "%s"}\n', "config/secrets.yml": "key: %s\n", ".npmrc": "//registry.npmjs.org/:_authToken=%s\n",
-    ".aws/credentials": "[default]\naws_secret_access_key = %s\n", "terraform.tfvars": 'db_password = "%s"\n', ".netrc": "password %s\n", ".godot/export_credentials.cfg": "password=%s\n",
+    ".aws/credentials": "[default]\naws_secret_access_key = %s\n", "wp-config.php": "define('DB_PASSWORD', '%s');\n",
+    "config/database.yml": "production:\n  password: %s\n", "app/local_settings.py": "SECRET_KEY = '%s'\n", "client_secret.json": '{"k": "%s"}\n',
+    "notes/ignored-by-git.yml": "token: %s\n", "src/main/resources/application-prod.yml": "spring.datasource.password: %s\n", "terraform.tfvars": 'db_password = "%s"\n', ".netrc": "password %s\n", ".godot/export_credentials.cfg": "password=%s\n",
 }
 OTHER_FILES = {
     "package.json": '{"name": "shop", "dependencies": {"next": "16.0.0", "pg": "^8"}}',
@@ -76,6 +78,8 @@ class Secrets(unittest.TestCase):
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "w", encoding="utf-8", newline="\n") as fh:
                     fh.write(content % CANARY if "%s" in content else content)
+            with open(os.path.join(tmp, ".gitignore"), "w", encoding="utf-8") as fh:
+                fh.write("notes/ignored-by-git.yml\n")
             subprocess.run(["git", "init", "-q", tmp], capture_output=True)
             with open(os.path.join(spy, "sitecustomize.py"), "w", encoding="utf-8") as fh:
                 fh.write(SPY)
