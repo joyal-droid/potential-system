@@ -150,6 +150,16 @@ class Connect(unittest.TestCase):
             self.assertNotIn("@AGENTS.md", read(tmp, "AI-AGENTS.md"))
             self.assertEqual(run(tmp, "check")[0], 0)
 
+    def test_two_copies_of_the_skill_agree_on_the_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            done = subprocess.run([sys.executable, os.path.join(ROOT, "install.py"), "--project", tmp, "--target", "all", "--only", "project-memory", "--connect"],
+                                  capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(done.returncode, 0, done.stderr)
+            for folder in (".claude", ".agents"):
+                script = os.path.join(tmp, folder, "skills", "project-memory", "scripts", "memory.py")
+                check = subprocess.run([sys.executable, script, "check", "--root", tmp], capture_output=True, text=True, encoding="utf-8")
+                self.assertEqual(check.returncode, 0, folder + ": " + check.stdout)
+
     def test_the_installer_can_connect_a_project_in_one_command(self):
         with tempfile.TemporaryDirectory() as tmp:
             done = subprocess.run([sys.executable, os.path.join(ROOT, "install.py"), "--project", tmp, "--connect", "--name", "Demo"], capture_output=True, encoding="utf-8", errors="replace")

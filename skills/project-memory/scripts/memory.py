@@ -127,6 +127,10 @@ def skills(root: str) -> list:
 
 def script_path(root: str):
     """This script's path relative to the project, with forward slashes, or None when it lives outside the project."""
+    for folder in (".claude/skills", ".agents/skills", "skills"):  # one answer whichever copy is running, so two agents never disagree
+        rel = f"{folder}/project-memory/scripts/memory.py"
+        if os.path.isfile(os.path.join(root, *rel.split("/"))):
+            return rel
     try:  # real paths on both sides: a project reached through a link (as macOS temporary folders are) is still the same project
         rel = os.path.relpath(os.path.realpath(__file__), os.path.realpath(root))
     except ValueError:  # a different drive on Windows
