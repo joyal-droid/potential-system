@@ -158,7 +158,17 @@ def load_guides(clone):
     return guides
 
 
+def _utf8_console() -> None:
+    """Print UTF-8 everywhere: piped output on Windows otherwise uses a legacy code page and fails on some characters."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 def main():
+    _utf8_console()
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     guides = load_guides(sys.argv[1])
@@ -193,7 +203,7 @@ def main():
         lines.append("")
     if missing:
         sys.exit("Titles not found in the clone: " + "; ".join(missing))
-    with open(OUT, "w", encoding="utf-8") as fh:
+    with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(lines).rstrip() + "\n")
     print(f"wrote {OUT}: {count} ByteByteGo links, {sum(len(i) for _, i in OTHER)} other links")
 

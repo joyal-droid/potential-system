@@ -411,7 +411,7 @@ class Doc:
                 with open(src, "w", encoding="utf-8") as fh:
                     fh.write(body + "\n")
                 try:
-                    proc = subprocess.run([mmdc, "-i", src, "-o", out, "-q"], capture_output=True, text=True, timeout=90)
+                    proc = subprocess.run([mmdc, "-i", src, "-o", out, "-q"], capture_output=True, encoding="utf-8", errors="replace", timeout=90)
                 except (OSError, subprocess.TimeoutExpired) as exc:
                     self.add("warning", "mermaid", f"could not run mmdc: {exc}", start)
                     return
@@ -612,7 +612,17 @@ class Doc:
         return self.findings
 
 
+def _utf8_console() -> None:
+    """Print UTF-8 everywhere: piped output on Windows otherwise uses a legacy code page and fails on some characters."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 def main(argv=None) -> int:
+    _utf8_console()
     ap = argparse.ArgumentParser(description="Lint a system design document, including over- and under-building checks.")
     ap.add_argument("doc")
     ap.add_argument("--json", action="store_true")

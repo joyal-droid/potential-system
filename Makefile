@@ -1,6 +1,6 @@
-.PHONY: check test validate sync examples package
+.PHONY: check test validate sync examples examples-check package
 
-check: test validate
+check: test validate examples-check
 
 test:
 	python3 -m unittest discover -s tests
@@ -12,9 +12,10 @@ sync:
 	python3 tools/sync_shared.py
 
 examples:
-	python3 skills/system-design/scripts/atlas.py build examples/acme-booking/docs/architecture/acme-booking/atlas/system.atlas.json
-	python3 skills/system-design/scripts/atlas.py build examples/trailbook/docs/architecture/trailbook/atlas/system.atlas.json
-	python3 skills/system-design/scripts/atlas.py build docs/how-it-works/atlas/system.atlas.json
+	python3 tools/build_examples.py
+
+examples-check:
+	python3 tools/build_examples.py --check
 
 package: validate
 	python3 tools/package_skills.py

@@ -14,7 +14,17 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def _utf8_console() -> None:
+    """Print UTF-8 everywhere: piped output on Windows otherwise uses a legacy code page and fails on some characters."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 def main() -> int:
+    _utf8_console()
     out = os.path.join(ROOT, sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else os.path.join(ROOT, "dist")
     os.makedirs(out, exist_ok=True)
     skills_dir = os.path.join(ROOT, "skills")

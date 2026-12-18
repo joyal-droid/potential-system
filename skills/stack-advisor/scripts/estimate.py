@@ -624,7 +624,17 @@ def _raw_from_args(args) -> dict:
     return raw
 
 
+def _utf8_console() -> None:
+    """Print UTF-8 everywhere: piped output on Windows otherwise uses a legacy code page and fails on some characters."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 def main(argv=None) -> int:
+    _utf8_console()
     args = _parse_args(sys.argv[1:] if argv is None else argv)
     if args.example:
         print(json.dumps(EXAMPLE, indent=2))
@@ -643,10 +653,10 @@ def main(argv=None) -> int:
     md = to_markdown(result)
     js = json.dumps(result, indent=2)
     if args.out_md:
-        with open(args.out_md, "w", encoding="utf-8") as fh:
+        with open(args.out_md, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(md + "\n")
     if args.out_json:
-        with open(args.out_json, "w", encoding="utf-8") as fh:
+        with open(args.out_json, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(js + "\n")
     if args.format == "md":
         print(md)

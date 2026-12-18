@@ -98,7 +98,7 @@ def _read(path: str) -> str:
 
 def _write(path: str, text: str) -> None:
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    with open(path, "w", encoding="utf-8") as fh:
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:  # the same bytes on every operating system
         fh.write(text)
 
 
@@ -183,7 +183,17 @@ def cmd_adr(args) -> dict:
     return {"adr": path, "number": number, "link": f"adr/{name}"}
 
 
+def _utf8_console() -> None:
+    """Print UTF-8 everywhere: piped output on Windows otherwise uses a legacy code page and fails on some characters."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 def main(argv=None) -> int:
+    _utf8_console()
     ap = argparse.ArgumentParser(description="Scaffold a system design folder or add an ADR.")
     sub = ap.add_subparsers(dest="command", required=True)
     init = sub.add_parser("init", help="create DESIGN.md, RUNBOOK.md, design-inputs.json and adr/")

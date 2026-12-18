@@ -229,7 +229,11 @@ The server is a development aid bound to the local machine. For sharing, send or
 | validate | The model is consistent: every reference resolves, every journey step follows a real connection |
 | build | The page, pictures and Mermaid text were written |
 | check | The page is self-contained, and part names agree with the design's component table (differences are warnings) |
-| browser | The page was opened in a real headless browser and ran a self-test through every view, part, journey and the growth slider without a script error. Skipped when no Chrome, Chromium or Edge is installed |
+| browser | The page was opened in a real headless browser and ran a self-test through every view, part, journey and the growth slider without a script error. Skipped, with the reason, when no Chrome, Chromium or Edge is found or the browser returns nothing |
+
+The browser check starts the browser with an empty profile of its own, so a browser the developer has open is left alone, and with background network calls turned off. It looks in the usual places on Linux, macOS and Windows; set the `ATLAS_BROWSER` environment variable to a browser's path when it is installed somewhere else. A skipped check is not a pass: say that the page was not opened in a browser.
+
+`atlas-report.json` is meant to be committed with the rest of the folder. It holds results only, never the paths of the machine it was built on. The same model and documents always produce the same page, pictures and Mermaid text on every operating system, so a rebuild that changes nothing shows no difference. Only the screenshot depends on the browser that took it.
 
 A non-zero exit is never success. And a pass is not the same as having looked: say "the map passed its automated checks" unless you opened `preview.png` or the page yourself, and say which.
 

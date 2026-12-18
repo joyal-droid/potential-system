@@ -187,13 +187,18 @@ def _arrow(screen, size: float = 7.0) -> str:
     return iso.pts((x2 + ux, y2 + uy), (bx - uy * size * 0.7, by + ux * size * 0.7), (bx + uy * size * 0.7, by - ux * size * 0.7))
 
 
+def _length(a, b) -> float:
+    """Segment length, rounded so that the last-digit differences between Python versions never change an ordering."""
+    return round(math.hypot(b[0] - a[0], b[1] - a[1]), 3)
+
+
 def _mids(screen):
     """Candidate label spots along the path: the middle of the longest segment first."""
-    segs = sorted(zip(screen, screen[1:]), key=lambda s: -math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]))
+    segs = sorted(zip(screen, screen[1:]), key=lambda s: -_length(s[0], s[1]))
     spots = []
     for t in (0.5, 0.3, 0.7):
         for a, b in segs:
-            if math.hypot(b[0] - a[0], b[1] - a[1]) >= (30 if t == 0.5 else 90):
+            if _length(a, b) >= (30 if t == 0.5 else 90):
                 spots.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
     return spots or [((screen[0][0] + screen[-1][0]) / 2, (screen[0][1] + screen[-1][1]) / 2)]
 

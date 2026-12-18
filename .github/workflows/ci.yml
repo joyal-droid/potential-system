@@ -1,24 +1,43 @@
 name: checks
+
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   test:
-    runs-on: ubuntu-latest
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
+      fail-fast: false
       matrix:
-        python: ["3.9", "3.11", "3.13"]
+        # The oldest supported Python and the newest stable one, on each operating system.
+        # GitHub's newest Ubuntu image no longer offers 3.9, so that job names an image that does.
+        include:
+          - { os: ubuntu-24.04, python: "3.9" }
+          - { os: ubuntu-latest, python: "3.15" }
+          - { os: windows-latest, python: "3.9" }
+          - { os: windows-latest, python: "3.15" }
+          - { os: macos-latest, python: "3.9" }
+          - { os: macos-latest, python: "3.15" }
+    defaults:
+      run:
+        shell: bash   # the same shell everywhere, so a failing line stops the step on Windows too
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - name: Tests
-        run: python -m unittest discover -s tests
+        run: python -m unittest discover -s tests -v
       - name: Validate skills and shared files
         run: python tools/validate_skills.py
-      - name: Build the example maps
-        run: |
-          python skills/system-design/scripts/atlas.py build examples/acme-booking/docs/architecture/acme-booking/atlas/system.atlas.json --no-screenshot
-          python skills/system-design/scripts/atlas.py build examples/trailbook/docs/architecture/trailbook/atlas/system.atlas.json --no-screenshot
-          python skills/system-design/scripts/atlas.py build docs/how-it-works/atlas/system.atlas.json --no-screenshot
+      - name: Committed examples match a fresh build
+        run: python tools/build_examples.py --check
+      - name: Build the example maps and open them in a headless browser
+        run: python tools/build_examples.py --no-screenshot --require-browser

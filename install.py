@@ -11,8 +11,12 @@
     python3 install.py --only system-design,system-atlas
     python3 install.py --list                   show the skills and exit
 
+On Windows, type `python` or `py` where these lines say `python3`. Windows creates links only in
+Developer Mode or from an administrator prompt; without that, --link copies and says so.
+
 Nothing else is installed or changed. An existing folder is replaced only when it is one of
-these skills (it contains a SKILL.md with the same name); anything else is left alone.
+these skills (it contains a SKILL.md with the same name); anything else is left alone, and the
+exit code is 1 if any skill could not be installed.
 """
 from __future__ import annotations
 
@@ -38,25 +42,44 @@ def is_same_skill(folder: str, name: str) -> bool:
         return bool(re.search(rf"^name:\s*{re.escape(name)}\s*$", fh.read(2000), re.M))
 
 
-def install(name: str, dest_root: str, link: bool) -> str:
+def install(name: str, dest_root: str, link: bool) -> tuple:
+    """Install one skill and return (ok, message). Nothing that is not this skill is ever removed."""
     source, dest = os.path.join(SKILLS, name), os.path.join(dest_root, name)
-    if os.path.islink(dest):
-        os.unlink(dest)
-    elif os.path.isdir(dest):
-        if not is_same_skill(dest, name):
-            return f"skipped {name}: {dest} exists and is not this skill"
-        shutil.rmtree(dest)
-    elif os.path.exists(dest):
-        return f"skipped {name}: {dest} exists and is not a folder"
-    os.makedirs(dest_root, exist_ok=True)
-    if link:
-        os.symlink(source, dest, target_is_directory=True)
-    else:
+    note = ""
+    try:
+        if os.path.islink(dest) or os.path.isdir(dest):
+            if not is_same_skill(dest, name):
+                return False, f"skipped {name}: {dest} exists and is not this skill"
+            if os.path.islink(dest):
+                os.unlink(dest)  # removes the link only, never what it points to
+            else:
+                shutil.rmtree(dest)
+        elif os.path.exists(dest):
+            return False, f"skipped {name}: {dest} exists and is not a folder"
+        os.makedirs(dest_root, exist_ok=True)
+        if link:
+            try:
+                os.symlink(source, dest, target_is_directory=True)
+                return True, f"linked {name} -> {dest}"
+            except (OSError, NotImplementedError) as exc:  # Windows allows links only in Developer Mode or as an administrator
+                note = f"  (copied instead: this system refused to create a link: {getattr(exc, 'strerror', None) or exc})"
         shutil.copytree(source, dest, ignore=shutil.ignore_patterns("evals", "__pycache__", "*.pyc", ".DS_Store"))
-    return f"installed {name} -> {dest}"
+        return True, f"installed {name} -> {dest}{note}"
+    except OSError as exc:
+        return False, f"failed {name}: {exc}"
+
+
+def _utf8_console() -> None:
+    """Print UTF-8 everywhere: piped output on Windows otherwise uses a legacy code page and fails on some characters."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
 
 
 def main(argv=None) -> int:
+    _utf8_console()
     ap = argparse.ArgumentParser(description="Install the system design skills.")
     ap.add_argument("--project", default=os.getcwd(), help="project folder (default: the current directory)")
     ap.add_argument("--target", choices=["claude", "agents", "all"], default="claude")
@@ -88,9 +111,15 @@ def main(argv=None) -> int:
             return 2
         folders = {"claude": [".claude"], "agents": [".agents"], "all": [".claude", ".agents"]}[args.target]
         roots = [os.path.join(project, f, "skills") for f in folders]
+    problems = 0
     for root in roots:
         for name in names:
-            print(install(name, root, args.link))
+            ok, message = install(name, root, args.link)
+            problems += 0 if ok else 1
+            print(message)
+    if problems:
+        print(f"install.py: {problems} skill folder(s) were not installed; see the lines above.", file=sys.stderr)
+        return 1
     print("Done. Ask your coding agent to design, map, explain or check a system.")
     return 0
 

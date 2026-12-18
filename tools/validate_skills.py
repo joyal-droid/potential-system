@@ -141,7 +141,17 @@ def check_manifests():
             fail("plugin name must be kebab-case and must not start with claude- or anthropic-")
 
 
+def _utf8_console() -> None:
+    """Print UTF-8 everywhere: piped output on Windows otherwise uses a legacy code page and fails on some characters."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 def main() -> int:
+    _utf8_console()
     skills_dir = os.path.join(ROOT, "skills")
     rows = []
     for name in sorted(os.listdir(skills_dir)):
@@ -150,7 +160,7 @@ def main() -> int:
             result = check_skill(name, folder)
             if result:
                 rows.append((name, *result))
-    sync = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "sync_shared.py"), "--check"], capture_output=True, text=True)
+    sync = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "sync_shared.py"), "--check"], capture_output=True, encoding="utf-8", errors="replace")
     if sync.returncode != 0:
         fail("shared copies are out of sync: run tools/sync_shared.py\n    " + sync.stdout.strip().replace("\n", "\n    "))
     check_tiers()

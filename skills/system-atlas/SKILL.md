@@ -13,7 +13,7 @@ Turn a description, a design document or a codebase into one offline page: an is
 
 ## Before anything else
 
-1. Set `SKILL` to this skill's directory (the folder containing this file) and run scripts as `python3 "$SKILL/scripts/<name>.py"` from the project root.
+1. Set `SKILL` to this skill's directory (the folder containing this file) and run scripts as `python3 "$SKILL/scripts/<name>.py"` from the project root. On Windows, where `python3` is often missing, use `python` or `py -3` in its place.
 2. Read `references/diagrams.md`. It holds the model format, the kinds of object, and the rules for layout, journeys and growth triggers.
 3. Read `references/principles.md` when the request involves judging the system, not only drawing it.
 

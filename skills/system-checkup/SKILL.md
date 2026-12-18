@@ -13,7 +13,7 @@ A checkup answers three questions for someone who is not a systems expert: is an
 
 ## Before anything else
 
-1. Set `SKILL` to this skill's directory (the folder containing this file). Run scripts as `python3 "$SKILL/scripts/<name>.py"` from the project root.
+1. Set `SKILL` to this skill's directory (the folder containing this file). Run scripts as `python3 "$SKILL/scripts/<name>.py"` from the project root. On Windows, where `python3` is often missing, use `python` or `py -3` in its place.
 2. Read `references/principles.md` (evidence before advice, independent judgment, how to push back) and `references/right-sizing.md` (the sizing profile, the earn-it table, the floor per criticality, the smells in both directions).
 
 ## Workflow

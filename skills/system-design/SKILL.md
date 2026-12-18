@@ -19,7 +19,7 @@ The people using this are often one developer or a small team with no system des
 
 ## Before anything else
 
-1. Set `SKILL` to this skill's directory (the folder containing this file). Run scripts as `python3 "$SKILL/scripts/<name>.py"` from the **project root**. Script paths written as `scripts/...` inside the reference files mean the same scripts.
+1. Set `SKILL` to this skill's directory (the folder containing this file). Run scripts as `python3 "$SKILL/scripts/<name>.py"` from the **project root**. On Windows, where `python3` is often missing, use `python` or `py -3` in its place. Script paths written as `scripts/...` inside the reference files mean the same scripts.
 2. Read `references/principles.md`. It is short, and it governs the rest: evidence before advice, independent judgment, how to push back, and how to keep the developer in control.
 
 ## Which job is this?

@@ -1,0 +1,10 @@
+# Keep one set of line endings on every operating system. Without this, Git on Windows rewrites text
+# files with CRLF on checkout, and generated files stop matching the committed ones.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.skill binary

@@ -1,12 +1,14 @@
 """Build the interactive page, the standalone pictures and the Mermaid text from a system model."""
 from __future__ import annotations
 
-import datetime
 import json
 import os
+import pathlib
 import re
 import shutil
 import subprocess
+import sys
+import tempfile
 from html import escape
 
 from . import md, model as model_mod, scene
@@ -141,7 +143,6 @@ def render_page(model: dict, base_dir: str, live: bool = False, sc: dict | None 
     data["docKeys"] = {ref: d["key"] for d in docs for ref in d["refs"]}
     data["pos"] = {cid: [round(v, 1) for v in P(cx, cy, 0)] for cid, (cx, cy) in sc["layout"]["centres"].items()}
     data["live"] = bool(live)
-    data["built"] = datetime.date.today().isoformat()
     x, y, w, h = sc["viewbox"]
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     tabs = "".join(f'<button role="tab" data-view="{v}" aria-selected="{"true" if v == "map" else "false"}">{escape(t)}</button>' for v, t in VIEWS)
@@ -216,37 +217,77 @@ def check_against_design(model: dict, base_dir: str) -> list:
     return notes
 
 
-def find_browser():
-    for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "microsoft-edge", "msedge"):
+BROWSER_NAMES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "microsoft-edge", "microsoft-edge-stable", "msedge")
+MAC_BROWSERS = ("Google Chrome.app/Contents/MacOS/Google Chrome", "Chromium.app/Contents/MacOS/Chromium", "Microsoft Edge.app/Contents/MacOS/Microsoft Edge")
+WINDOWS_BROWSERS = (("Google", "Chrome", "Application", "chrome.exe"), ("Chromium", "Application", "chrome.exe"), ("Microsoft", "Edge", "Application", "msedge.exe"))
+
+
+def find_browser(env=None):
+    """Path of a Chrome, Chromium or Edge to run headless, or None. ATLAS_BROWSER (a path or a command name) overrides the search."""
+    env = os.environ if env is None else env
+    override = (env.get("ATLAS_BROWSER") or "").strip()
+    if override:
+        return override if os.path.isfile(override) else shutil.which(override)
+    for name in BROWSER_NAMES:
         path = shutil.which(name)
         if path:
             return path
-    for path in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium",
-                 "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge", r"C:\Program Files\Google\Chrome\Application\chrome.exe"):
-        if os.path.exists(path):
-            return path
-    return None
+    candidates = [os.path.join(root, app) for root in ("/Applications", os.path.join(os.path.expanduser("~"), "Applications")) for app in MAC_BROWSERS]
+    for var in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):  # Windows installs browsers here and keeps them off the PATH
+        if env.get(var):
+            candidates += [os.path.join(env[var], *parts) for parts in WINDOWS_BROWSERS]
+    return next((path for path in candidates if os.path.isfile(path)), None)
 
 
-def browser_check(html_path: str, screenshot: str | None = None, timeout: int = 60) -> dict:
-    """Open the page in a real headless browser and confirm that it started without errors."""
+def browser_check(html_path: str, screenshot: str | None = None, timeout: int = 90) -> dict:
+    """Open the page in a real headless browser and confirm that it started and passed its self-test."""
     browser = find_browser()
     if not browser:
-        return {"status": "skipped", "detail": "no Chrome, Chromium or Edge found"}
-    url = "file://" + os.path.abspath(html_path)
-    common = [browser, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--window-size=1440,900"]
+        return {"status": "skipped", "detail": "no Chrome, Chromium or Edge found (set ATLAS_BROWSER to a browser's path to use one elsewhere)"}
+    url = pathlib.Path(html_path).resolve().as_uri()  # a real file address: right for Windows drives and for names with spaces or '#'
+    profile = tempfile.mkdtemp(prefix="atlas-browser-")  # an empty profile of its own, so a browser the person has open is left alone
+    common = [browser, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=1440,900", f"--user-data-dir={profile}",
+              "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-sync",
+              "--disable-background-networking", "--disable-component-update", "--virtual-time-budget=5000"]
+    if sys.platform.startswith("linux"):
+        common.insert(2, "--no-sandbox")  # containers and CI runners on Linux cannot start the browser's sandbox
+    options = {"capture_output": True, "encoding": "utf-8", "errors": "replace", "timeout": timeout}
     try:
-        dom = subprocess.run(common + ["--virtual-time-budget=5000", "--dump-dom", url + "#selftest"], capture_output=True, text=True, timeout=timeout).stdout
+        if screenshot and os.path.exists(screenshot):
+            os.remove(screenshot)  # so a picture found afterwards is this run's
+        done = subprocess.run(common + ["--dump-dom", url + "#selftest"], **options)
         if screenshot:
-            subprocess.run(common + ["--virtual-time-budget=5000", f"--screenshot={os.path.abspath(screenshot)}", url], capture_output=True, text=True, timeout=timeout)
-    except (OSError, subprocess.SubprocessError) as exc:
-        return {"status": "skipped", "detail": f"the browser could not be run: {exc}"}
+            subprocess.run(common + [f"--screenshot={os.path.abspath(screenshot)}", url], **options)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        return {"status": "skipped", "detail": f"the browser could not be run: {type(exc).__name__}: {str(exc)[:200]}"}
+    finally:
+        shutil.rmtree(profile, ignore_errors=True)
+    dom = done.stdout or ""
+    if "data-atlas-" not in dom and "<html" not in dom.lower():
+        reason = " ".join((done.stderr or "").split())[-200:] or f"exit code {done.returncode}"
+        return {"status": "skipped", "detail": f"the browser started but returned no page ({reason})"}
     error = re.search(r'data-atlas-error="([^"]*)"', dom)
     if error:
         return {"status": "fail", "detail": "script error: " + error.group(1)}
     if 'data-atlas-ready="1"' not in dom or 'data-atlas-selftest="ok"' not in dom:
         return {"status": "fail", "detail": "the page did not finish its self-test (every view, part, journey and the simulator are exercised)"}
-    return {"status": "pass", "detail": "every view, part and journey exercised in a headless browser" + (f"; screenshot at {screenshot}" if screenshot else "")}
+    detail = "every view, part and journey exercised in a headless browser"
+    if screenshot:
+        detail += ("; screenshot in " + os.path.basename(screenshot)) if os.path.isfile(screenshot) else "; the browser did not write a screenshot"
+    return {"status": "pass", "detail": detail}
+
+
+def _portable(path: str, start: str) -> str:
+    """A path relative to a folder, with forward slashes, so saved reports carry no machine-specific locations."""
+    try:
+        return os.path.relpath(os.path.abspath(path), os.path.abspath(start)).replace(os.sep, "/")
+    except ValueError:  # different drives on Windows
+        return os.path.basename(path)
+
+
+def _write_text(path: str, content: str) -> None:
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:  # the same bytes on every operating system
+        fh.write(content)
 
 
 def build(model_path: str, out_dir: str | None = None, live: bool = False, browser: bool = True, screenshot: bool = True) -> dict:
@@ -292,8 +333,7 @@ def build(model_path: str, out_dir: str | None = None, live: bool = False, brows
     files["embed.md"] = "\n".join(embed)
 
     def write(name, content):
-        with open(os.path.join(out_dir, name), "w", encoding="utf-8") as fh:
-            fh.write(content)
+        _write_text(os.path.join(out_dir, name), content)
         report["files"].append(name)
     for name, content in files.items():
         write(name, content)
@@ -314,8 +354,8 @@ def build(model_path: str, out_dir: str | None = None, live: bool = False, brows
         report["browser_detail"] = result["detail"]
         if result["status"] == "fail":
             report["errors"].append(result["detail"])
-        elif shot and result["status"] == "pass":
+        elif shot and result["status"] == "pass" and os.path.isfile(shot):
             report["files"].append("preview.png")
-    with open(os.path.join(out_dir, "atlas-report.json"), "w", encoding="utf-8") as fh:
-        json.dump(report, fh, indent=2)
+    saved = dict(report, model=_portable(model_path, out_dir), out=".")  # the saved copy is committed, so it holds no absolute paths
+    _write_text(os.path.join(out_dir, "atlas-report.json"), json.dumps(saved, indent=2) + "\n")
     return report

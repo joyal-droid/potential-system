@@ -13,7 +13,7 @@ Three jobs, one attitude: evidence over assertion. The developer may be working 
 
 ## Before anything else
 
-1. Set `SKILL` to this skill's directory (the folder containing this file). Run scripts as `python3 "$SKILL/scripts/<name>.py"` from the project root.
+1. Set `SKILL` to this skill's directory (the folder containing this file). Run scripts as `python3 "$SKILL/scripts/<name>.py"` from the project root. On Windows, where `python3` is often missing, use `python` or `py -3` in its place.
 2. Read `references/principles.md`: evidence before advice, independent judgment, how to push back, and the routine that gives one developer a team's safety net.
 3. Learn the project's own rules before judging anything: `AGENTS.md`, `docs/architecture/` (design document, decision records, `project-profile.json`), contribution notes and the existing checks. They are the specification. If none exist, say so; that is a finding.
 

@@ -37,7 +37,17 @@ def tree_files(folder: str):
                 yield os.path.relpath(os.path.join(base, name), folder)
 
 
+def _utf8_console() -> None:
+    """Print UTF-8 everywhere: piped output on Windows otherwise uses a legacy code page and fails on some characters."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 def main() -> int:
+    _utf8_console()
     check = "--check" in sys.argv[1:]
     with open(os.path.join(ROOT, "tools", "shared-manifest.json"), encoding="utf-8") as fh:
         manifest = json.load(fh)

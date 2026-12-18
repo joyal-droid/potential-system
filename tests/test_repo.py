@@ -10,7 +10,7 @@ from helpers import ROOT, run
 
 class Repository(unittest.TestCase):
     def test_every_skill_is_valid_and_shared_files_are_in_sync(self):
-        done = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "validate_skills.py")], capture_output=True, text=True)
+        done = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "validate_skills.py")], capture_output=True, encoding="utf-8", errors="replace")
         self.assertEqual(done.returncode, 0, done.stdout)
 
     def test_glossary_terms_are_unique_and_plain(self):

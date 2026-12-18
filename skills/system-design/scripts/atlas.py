@@ -32,7 +32,7 @@ def cmd_init(args) -> int:
         print(f"atlas.py: {exc}", file=sys.stderr)
         return 2
     os.makedirs(out_dir, exist_ok=True)
-    with open(out, "w", encoding="utf-8") as fh:
+    with open(out, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(draft, fh, indent=2)
         fh.write("\n")
     print(json.dumps({"model": out, "components": len(draft["components"]), "connections": len(draft["connections"]),
@@ -87,7 +87,17 @@ def cmd_kinds(_args) -> int:
     return 0
 
 
+def _utf8_console() -> None:
+    """Print UTF-8 everywhere: piped output on Windows otherwise uses a legacy code page and fails on some characters."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 def main(argv=None) -> int:
+    _utf8_console()
     ap = argparse.ArgumentParser(description="Build an interactive isometric system map from a model file.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("init", help="draft a model from a design document")

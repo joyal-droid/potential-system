@@ -49,7 +49,7 @@ def read(path: str, limit: int = 400_000) -> str:
 
 def git(root: str, *args: str) -> str:
     try:
-        out = subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, timeout=60)
+        out = subprocess.run(["git", "-C", root, *args], capture_output=True, encoding="utf-8", errors="replace", timeout=60)
         return out.stdout if out.returncode == 0 else ""
     except (OSError, subprocess.SubprocessError):
         return ""
@@ -280,7 +280,17 @@ def to_markdown(r: dict) -> str:
     return "\n".join(L)
 
 
+def _utf8_console() -> None:
+    """Print UTF-8 everywhere: piped output on Windows otherwise uses a legacy code page and fails on some characters."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 def main(argv=None) -> int:
+    _utf8_console()
     ap = argparse.ArgumentParser(description="Read-only scan of quality guardrails and codebase health signals.")
     ap.add_argument("path", nargs="?", default=".")
     ap.add_argument("--format", choices=["md", "json"], default="md")

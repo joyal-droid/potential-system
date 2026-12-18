@@ -470,7 +470,17 @@ def to_markdown(r: dict) -> str:
     return "\n".join(L) + "\n"
 
 
+def _utf8_console() -> None:
+    """Print UTF-8 everywhere: piped output on Windows otherwise uses a legacy code page and fails on some characters."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 def main(argv=None) -> int:
+    _utf8_console()
     ap = argparse.ArgumentParser(description="Detect a repository's existing stack from manifests and config files.")
     ap.add_argument("path", nargs="?", default=".")
     ap.add_argument("--format", choices=["json", "md"], default="json")

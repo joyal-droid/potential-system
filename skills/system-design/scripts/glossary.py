@@ -77,7 +77,17 @@ def insert(doc: str, block: str) -> str:
     return doc.rstrip() + "\n\n## Appendix: Glossary\n\n" + block + "\n"
 
 
+def _utf8_console() -> None:
+    """Print UTF-8 everywhere: piped output on Windows otherwise uses a legacy code page and fails on some characters."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 def main(argv=None) -> int:
+    _utf8_console()
     ap = argparse.ArgumentParser(description="Generate a plain-language glossary for a design document.")
     ap.add_argument("doc", help="the design document (DESIGN.md)")
     ap.add_argument("--also", nargs="*", default=[], help="other files whose terms should be included")
@@ -86,12 +96,14 @@ def main(argv=None) -> int:
     ap.add_argument("--list", action="store_true", help="list matched terms with counts")
     args = ap.parse_args(sys.argv[1:] if argv is None else argv)
     try:
-        with open(args.doc, encoding="utf-8") as fh:
-            doc = fh.read()
+        with open(args.doc, encoding="utf-8", newline="") as fh:
+            raw = fh.read()
         terms = load_terms(args.glossary)
     except (OSError, ValueError, KeyError) as exc:
         print(f"glossary.py: {exc}", file=sys.stderr)
         return 2
+    newline = "\r\n" if "\r\n" in raw else "\n"  # the document keeps its own line endings when it is written back
+    doc = raw.replace("\r\n", "\n")
     extra = list(args.also)
     sibling = os.path.join(os.path.dirname(os.path.abspath(args.doc)), "RUNBOOK.md")
     if os.path.exists(sibling) and os.path.abspath(sibling) != os.path.abspath(args.doc):
@@ -109,7 +121,7 @@ def main(argv=None) -> int:
             print(f"{count:4d}  {entry['term']}")
     block = render(found)
     if args.write:
-        with open(args.doc, "w", encoding="utf-8") as fh:
+        with open(args.doc, "w", encoding="utf-8", newline=newline) as fh:
             fh.write(insert(doc, block))
         print(f"glossary.py: wrote {len(found)} term(s) to {args.doc}")
     elif not args.list:

@@ -13,7 +13,7 @@ Most stack advice is either "use what the big companies use" or "use what I like
 
 ## Before anything else
 
-1. Set `SKILL` to this skill's directory (the folder containing this file). Run scripts as `python3 "$SKILL/scripts/<name>.py"` from the project root.
+1. Set `SKILL` to this skill's directory (the folder containing this file). Run scripts as `python3 "$SKILL/scripts/<name>.py"` from the project root. On Windows, where `python3` is often missing, use `python` or `py -3` in its place.
 2. Read `references/principles.md` (how to judge and push back) and `references/startup-stacks.md` (the lean kits and their catches).
 
 ## Workflow

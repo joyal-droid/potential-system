@@ -56,7 +56,17 @@ def build_block(template: str, info: dict, design_dir: str, profile_path: str) -
     return f"{START}\n{text}\n{END}"
 
 
+def _utf8_console() -> None:
+    """Print UTF-8 everywhere: piped output on Windows otherwise uses a legacy code page and fails on some characters."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 def main(argv=None) -> int:
+    _utf8_console()
     ap = argparse.ArgumentParser(description="Insert or refresh the coding-agent working agreement in AGENTS.md.")
     ap.add_argument("--design-dir", required=True, help="folder containing DESIGN.md, relative to the project root")
     ap.add_argument("--file", default="AGENTS.md", help="file to write (default: AGENTS.md in the current directory)")
@@ -74,10 +84,12 @@ def main(argv=None) -> int:
     if args.show:
         print(block)
         return 0
-    existing = ""
+    existing, newline = "", "\n"
     if os.path.exists(args.file):
-        with open(args.file, encoding="utf-8") as fh:
-            existing = fh.read()
+        with open(args.file, encoding="utf-8", newline="") as fh:
+            raw = fh.read()
+        newline = "\r\n" if "\r\n" in raw else "\n"  # the file keeps its own line endings
+        existing = raw.replace("\r\n", "\n")
     if START in existing and END in existing:
         updated = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda _: block, existing, count=1, flags=re.S)
         action = "unchanged" if updated == existing else "updated"
@@ -86,7 +98,7 @@ def main(argv=None) -> int:
     else:
         updated, action = "# AGENTS.md\n\n" + block + "\n", "created"
     if action != "unchanged":
-        with open(args.file, "w", encoding="utf-8") as fh:
+        with open(args.file, "w", encoding="utf-8", newline=newline) as fh:
             fh.write(updated)
     print(json.dumps({"file": args.file, "action": action, "profile": info}, indent=2))
     return 0
