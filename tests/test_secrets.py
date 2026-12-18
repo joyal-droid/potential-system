@@ -50,6 +50,25 @@ PROGRAMS = [
 
 
 class Secrets(unittest.TestCase):
+    def test_an_old_godot_projects_export_settings_are_not_opened(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as spy:
+            for rel, text in (("game/project.godot", 'config/features=PackedStringArray("4.0")\n'), ("game/export_presets.cfg", 'platform="Android"\nkeystore/release_password="%s"\n' % CANARY),
+                              ("new/project.godot", 'config/features=PackedStringArray("4.3")\n'), ("new/export_presets.cfg", 'platform="Windows Desktop"\n')):
+                os.makedirs(os.path.dirname(os.path.join(tmp, rel)), exist_ok=True)
+                with open(os.path.join(tmp, rel), "w", encoding="utf-8") as fh:
+                    fh.write(text)
+            with open(os.path.join(spy, "sitecustomize.py"), "w", encoding="utf-8") as fh:
+                fh.write(SPY)
+            log = os.path.join(spy, "opened.txt")
+            done = subprocess.run([sys.executable, os.path.join(ROOT, "skills", "system-design", "scripts", "scan_repo.py"), tmp, "--format", "md"],
+                                  capture_output=True, text=True, env=dict(os.environ, PYTHONPATH=spy, OPEN_LOG=log))
+            self.assertNotIn(CANARY, done.stdout + done.stderr)
+            with open(log, encoding="utf-8") as fh:
+                opened = {os.path.relpath(os.path.realpath(p), os.path.realpath(tmp)).replace(os.sep, "/") for p in fh.read().splitlines()}
+            self.assertNotIn("game/export_presets.cfg", opened)
+            self.assertIn("new/export_presets.cfg", opened)  # Godot 4.1 and later keep no secrets there
+            self.assertIn("exports for Windows Desktop", done.stdout)
+
     def test_no_program_opens_a_secrets_file_or_prints_a_secret(self):
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as spy:
             for rel, content in list(SECRET_FILES.items()) + list(OTHER_FILES.items()):

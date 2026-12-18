@@ -68,7 +68,9 @@ systems have none. Each rule carries the ID of its source; the sources are in
 - Exporting can be run from the command line, which lets a release be built
   the same way every time. [W5]
 - The engine keeps export passwords and encryption keys in a file of their
-  own. Treat that file as a secret. [W5]
+  own, which should not be committed or shared. Treat that file as a secret. [W5]
+- In the engine's versions 3.x and 4.0 the main export settings file may
+  hold credentials too, so treat it as a secret in those versions. [W6]
 - Leave the engine's cache folder out of version control, and set up a
   store for large files before the first commit. [W6]
 

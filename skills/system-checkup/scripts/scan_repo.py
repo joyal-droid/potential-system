@@ -512,6 +512,10 @@ class Scan:
             comp["manifests"].append("ProjectSettings/ProjectVersion.txt")
             comp["stack"].add("Unity")
         elif name == "export_presets.cfg":
+            # Godot 3.x and 4.0 may keep passwords in this file; open it only when the project says it is Godot 4.1 or later
+            version = re.search(r'config/features=PackedStringArray\("(\d+)\.(\d+)', _read(os.path.join(os.path.dirname(path), "project.godot")))
+            if not version or (int(version.group(1)), int(version.group(2))) < (4, 1):
+                return
             platforms = sorted(set(re.findall(r'^platform="([^"]+)"', _read(path), re.M)))
             if platforms:
                 self.notes.append(f"{self.rel(path)}: exports for {', '.join(platforms)}")

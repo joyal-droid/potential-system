@@ -194,7 +194,7 @@ The same checks run on GitHub for every push, on Linux and Windows, with the old
 - Size limits and triggers are planning heuristics. A load test beats any table.
 - Only five guides carry a source on every rule: confirmed facts, decisions, provider checks, the product method and project memory. The older guides (sizing, stacks, architecture and the topic guides) were written from the sources in `docs/sources-and-method.md` and contain the author's planning heuristics.
 - The evidence check confirms that evidence exists and is well formed. It cannot tell whether a page really says what a document claims. No technique here removes invented facts entirely; for anything expensive to get wrong, a person checks the evidence.
-- Sixteen of the 59 sources were read only as extracts, such as a paper's abstract. The ledger marks them, and the source check reports how many rules rest on those alone.
+- Thirteen of the 59 sources were read only as extracts, such as a paper's abstract. The ledger marks them, and the source check reports how many rules rest on those alone.
 - The provider checks name Indian registers because those were the ones read. Elsewhere, use the equivalent official register.
 - Prices and free allowances were checked on 17 and 18 December 2026. They change; the skills say so and ask the agent to re-check.
 - The security and compliance guidance maps requirements to design decisions. It is not legal advice.

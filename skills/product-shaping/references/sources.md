@@ -347,20 +347,20 @@ what is recorded here.
 ### W4 SmartScreen reputation for Windows app developers
 - By: Microsoft, Microsoft Learn, read 18 December 2026
 - Address: https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation
-- Read: Extracts
+- Read: Full
 - Gives: an unsigned app gets a warning the user must click past and policy can block it; a signed app is flagged until reputation accumulates; extended-validation certificates no longer bypass this
 
 ### W5 Exporting projects
-- By: Godot Engine contributors, documentation, read 19 December 2026
-- Address: https://docs.godotengine.org/en/4.8/tutorials/export/exporting_projects.html
-- Read: Extracts
-- Gives: export templates must be installed to export; export can be run from the command line; confidential export options such as passwords and encryption keys are kept in their own file
+- By: Godot Engine contributors, documentation, read 19 December 2026 from its source file tutorials/export/exporting_projects.rst in github.com/godotengine/godot-docs
+- Address: https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html
+- Read: Full
+- Gives: export templates must be installed to export; export can be run from the command line; confidential export options such as passwords and encryption keys are kept in their own file, which should generally not be committed or shared
 
 ### W6 Version control systems
-- By: Godot Engine contributors, documentation, read 18 December 2026
+- By: Godot Engine contributors, documentation, read 19 December 2026 from its source file tutorials/best_practices/version_control_systems.rst in github.com/godotengine/godot-docs
 - Address: https://docs.godotengine.org/en/stable/tutorials/best_practices/version_control_systems.html
-- Read: Extracts
-- Gives: the engine's cache folder is generated data to leave out of version control; a large-file store should be set up before files are committed
+- Read: Full
+- Gives: the engine's cache folder is generated data to leave out of version control; a large-file store should be set up before files are committed; in versions 3.x and 4.0 the export presets file may hold credentials
 
 ### W7 Best practices for profiling game performance
 - By: Unity Technologies, 2026
