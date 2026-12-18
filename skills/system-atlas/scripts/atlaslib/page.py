@@ -236,7 +236,7 @@ def find_browser(env=None):
     for var in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):  # Windows installs browsers here and keeps them off the PATH
         if env.get(var):
             candidates += [os.path.join(env[var], *parts) for parts in WINDOWS_BROWSERS]
-    return next((path for path in candidates if os.path.isfile(path)), None)
+    return next((os.path.normpath(path) for path in candidates if os.path.isfile(path)), None)
 
 
 def browser_check(html_path: str, screenshot: str | None = None, timeout: int = 90) -> dict:

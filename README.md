@@ -68,18 +68,18 @@ It opens offline, works in light and dark, and also writes small pictures and Me
 
 ## Install
 
-Python 3.9 or later is the only requirement. Replace `OWNER/REPO` with where you host this repository.
+Python 3.9 or later is the only requirement, on Linux, macOS or Windows. On Windows, type `python` or `py` wherever a command below says `python3`.
 
 **Any agent that supports Agent Skills** (Claude Code, Cursor, Codex and others):
 
 ```bash
-npx skills add OWNER/REPO          # or a local path to this folder
+npx skills add joyal-droid/potential-system          # or a local path to this folder
 ```
 
 **Claude Code plugin:**
 
 ```
-/plugin marketplace add OWNER/REPO
+/plugin marketplace add joyal-droid/potential-system
 /plugin install sysdesign@system-design-skills
 ```
 
@@ -89,6 +89,7 @@ npx skills add OWNER/REPO          # or a local path to this folder
 python3 install.py --project ~/code/my-app          # into .claude/skills
 python3 install.py --project ~/code/my-app --target agents   # into .agents/skills
 python3 install.py --global --link                  # for every project, following this checkout
+                                                    # (Windows links only in Developer Mode; otherwise it copies and says so)
 ```
 
 **Claude apps:** package the skills with `python3 tools/package_skills.py` and upload the `.skill` files from `dist/` where you manage skills.
@@ -132,7 +133,7 @@ skills/<name>/evals/        evaluation cases
 examples/                   complete worked examples
 docs/                       how it works, sources and method, the test report
 tests/                      the test suite
-tools/                      validate, sync shared files, package, coverage audit
+tools/                      validate, sync shared files, rebuild or check the examples, package, coverage audit
 ```
 
 Companion skills carry copies of the shared files they need so each installs alone; `tools/sync_shared.py` keeps the copies identical.
@@ -142,8 +143,13 @@ Companion skills carry copies of the shared files they need so each installs alo
 The guides were written after reading all 400 guides of ByteByteGo's System Design 101 and a wide set of other engineering sources, then audited against those topics. The skills were run end to end on contrasting scenarios and the failures fed back into the instructions and programs. [`docs/training-report.md`](docs/training-report.md) records what was tested, what broke and what was not tested. [`docs/sources-and-method.md`](docs/sources-and-method.md) lists the sources.
 
 ```bash
-make check          # 39 tests, skill validation, shared-file sync
+make check          # 53 tests, skill validation, shared-file sync, examples match a fresh build
 ```
+
+Without `make` (for example on Windows): `python -m unittest discover -s tests`, `python tools/validate_skills.py` and `python tools/build_examples.py --check`.
+
+[![checks](https://github.com/joyal-droid/potential-system/actions/workflows/ci.yml/badge.svg)](https://github.com/joyal-droid/potential-system/actions/workflows/ci.yml)
+The same checks run on GitHub for every push, on Linux, Windows and macOS, with the oldest supported Python (3.9) and the newest stable one (3.15). Each run also opens the three example maps in a headless browser.
 
 ## Honest limits
 

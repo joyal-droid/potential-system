@@ -13,12 +13,23 @@ Thank you for improving these skills. A few rules keep them trustworthy.
 ## Checks
 
 ```bash
-make check        # tests, skill validation, shared-file sync
+make check        # tests, skill validation, shared-file sync, examples match a fresh build
 make examples     # rebuild the example maps
 make package      # dist/<skill>.skill
 ```
 
-Or without make: `python3 -m unittest discover -s tests`, `python3 tools/validate_skills.py`.
+Or without make (on Windows, `python` or `py` in place of `python3`): `python3 -m unittest discover -s tests`, `python3 tools/validate_skills.py`, `python3 tools/build_examples.py --check`, and `python3 tools/build_examples.py` to rebuild.
+
+The same checks run on GitHub for every push and pull request, on Linux, Windows and macOS, with Python 3.9 and the newest stable Python.
+
+## Working on every operating system
+
+The programs run wherever Python does, and four habits keep it that way. The tests in `tests/test_portability.py` hold each one.
+
+- **Say the encoding.** Open text files with `encoding="utf-8"`, and decode another program's output the same way. The default differs between systems.
+- **Write the same bytes everywhere.** New files are written with `newline="\n"`. A file that is edited in place keeps the line endings it had.
+- **Build paths, do not type them.** Use `os.path.join`, and turn a path into forward slashes before it is compared, printed in a document or saved.
+- **Save nothing about the machine.** No absolute paths, user names or dates in generated files. The same inputs must give the same output, which is what lets `build_examples.py --check` work.
 
 ## Changing behaviour
 
