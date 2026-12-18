@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.4 (2026-12-19)
+
+A second day of field testing: 449 public projects in all, hostile projects built to break tools, damaged map models, and false details planted in true evidence.
+
+- **The evidence checker could be blinded.** A comment mark inside a quoted citation hid that row and every row after it. Closed, with a test. Of 1,008 false details planted in 126 real evidence tables, all are now caught.
+- **More unconfirmed figures are noticed in prose:** time limits, count limits, short rates such as 60/min, and product versions without dots.
+- **No program answers with a traceback.** A file that is not text, a folder where a file belongs, a link loop, a package.json that holds a list, or a map model with values of the wrong type all get a plain message. The map program names wrong types before anything relies on them.
+- **Two installed copies of the memory skill agree on the summary,** so installing for several agents no longer makes one call the other's summary out of date.
+- **Instruction files that are links.** Links to one shared instructions file are written through. A link to a missing file gets a plain message.
+- **More projects are read correctly:** Unity projects, apps built by an Xcode project (a Swift package alone is not a mobile app), Qt programs that declare Qt in CMake, servers written with Go's own library, plain PHP applications, Pyramid and Tornado, requirement files kept in a `requirements` folder, and two dozen more languages. Page libraries inside a desktop or mobile app do not add a second kind.
+- 124 tests in total.
+
 ## 1.2.3 (2026-12-18)
 
 Faults found by running the programs on 72 public projects, from small libraries to the largest codebases, with pass marks fixed beforehand.

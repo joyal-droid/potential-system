@@ -57,16 +57,16 @@ Generated from `docs/memory/MEMORY.md`, `docs/memory/LOG.md` and the documents l
 - 2026-12-18: Ask the owner a few questions about what they expect before building a new feature
 - 2026-12-18: Push to main, and only after every check passes locally. Never rewrite published history without the owner's explicit agreement
 
-**Where the work stands** (2026-12-18: Release 1.2.3 prepared: field test on 72 public projects, secrets rule in every program)
-- Done: Ran the scans, the evidence checker and connect on 72 public projects with pass marks fixed beforehand; 16 more faults fixed, each with a test
-- Done: No program opens a file that looks like a secrets file; a test records every file opened and proves it
-- Done: Examples, fixtures, tests and documentation no longer count as the system
-- Next: Push 1.2.2 and 1.2.3 when the owner agrees
-- Next: Give the scan a notion of a library, so a framework's own repository is not given the kinds of its tools
+**Where the work stands** (2026-12-18: Release 1.2.4 prepared: second day of field testing, 449 public projects in all)
+- Done: Evidence checker: a comment mark can no longer hide rows; more kinds of unconfirmed figure are noticed
+- Done: No program answers a hostile project or a damaged map model with a traceback
+- Done: Two installed copies of the memory skill agree; linked instruction files handled
+- Next: Push 1.2.2 to 1.2.4 when the owner agrees
+- Next: Decide with the owner whether the scan should know what a library is
 - Next: Run the evaluation cases with independent agents
 - Next: Write sizing guidance for desktop programs and games from sources, if the owner wants it
-- Open: Whether a linked skill folder loads natively: three well-known projects keep theirs behind a link
-Before that: 2026-12-18 Release 1.2.2 prepared: eleven faults fixed in the scanners, the connect step and the evidence checker; 2026-12-18 Released the project memory; fixed linked folders found by the macOS checks. Full log: `docs/memory/LOG.md`.
+- Open: Whether a linked skill folder loads natively: five well-known projects keep theirs behind a link
+Before that: 2026-12-18 Release 1.2.3 prepared: field test on 72 public projects, secrets rule in every program; 2026-12-18 Release 1.2.2 prepared: eleven faults fixed in the scanners, the connect step and the evidence checker. Full log: `docs/memory/LOG.md`.
 
 **Lessons**
 - 2026-12-18: Ask the owner before publishing anything that traces back to their private work, however general it looks.

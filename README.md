@@ -181,7 +181,7 @@ Companion skills carry copies of the shared files they need so each installs alo
 The guides were written after reading all 400 guides of ByteByteGo's System Design 101 and a wide set of other engineering sources, then audited against those topics. The skills were run end to end on contrasting scenarios and the failures fed back into the instructions and programs. [`docs/training-report.md`](docs/training-report.md) records what was tested, what broke and what was not tested. [`docs/sources-and-method.md`](docs/sources-and-method.md) lists the sources.
 
 ```bash
-make check          # 114 tests, skill validation, shared-file sync, a source on every rule, examples match a fresh build
+make check          # 124 tests, skill validation, shared-file sync, a source on every rule, examples match a fresh build
 ```
 
 Without `make` (for example on Windows): `python -m unittest discover -s tests`, `python tools/validate_skills.py`, `python tools/check_sources.py` and `python tools/build_examples.py --check`.
