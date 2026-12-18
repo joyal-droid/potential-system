@@ -199,6 +199,17 @@ class Scanner(unittest.TestCase):
             tree(tmp, {"requirements/main.txt": "pyramid>=2.0\n", "app.py": "x = 1\n"})
             self.assertEqual(scan(tmp)["summary"]["kinds"], ["web application"])
 
+    def test_a_dotnet_program_with_a_window_and_a_dropwizard_server(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"App/App.csproj": "<Project><PropertyGroup><OutputType>WinExe</OutputType><UseWPF>true</UseWPF></PropertyGroup></Project>\n",
+                       "Lib/Lib.csproj": "<Project><PropertyGroup><OutputType>Library</OutputType></PropertyGroup></Project>\n", "App/Main.cs": "class P {}\n"})
+            result = scan(tmp)
+            self.assertEqual(result["summary"]["kinds"], ["desktop application"])
+            self.assertEqual([c["path"] for c in result["components"]], ["App"])
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"pom.xml": "<project><dependencies><dependency><groupId>io.dropwizard</groupId><artifactId>dropwizard-core</artifactId></dependency></dependencies></project>\n"})
+            self.assertEqual(scan(tmp)["summary"]["kinds"], ["web application"])
+
     def test_more_kinds_of_project_are_read(self):
         with tempfile.TemporaryDirectory() as tmp:
             tree(tmp, {

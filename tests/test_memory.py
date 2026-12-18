@@ -160,6 +160,15 @@ class Connect(unittest.TestCase):
                 check = subprocess.run([sys.executable, script, "check", "--root", tmp], capture_output=True, text=True, encoding="utf-8")
                 self.assertEqual(check.returncode, 0, folder + ": " + check.stdout)
 
+    def test_one_importing_file_is_enough_when_a_project_has_two(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project(tmp)
+            write(tmp, "CLAUDE.md", "# Notes for Claude\n")
+            write(tmp, ".claude/CLAUDE.md", "# More notes\n")
+            self.assertEqual(run(tmp, "init")[0], 0)
+            code, out, err = run(tmp, "check")
+            self.assertEqual(code, 0, out + err)
+
     def test_the_installer_can_connect_a_project_in_one_command(self):
         with tempfile.TemporaryDirectory() as tmp:
             done = subprocess.run([sys.executable, os.path.join(ROOT, "install.py"), "--project", tmp, "--connect", "--name", "Demo"], capture_output=True, encoding="utf-8", errors="replace")

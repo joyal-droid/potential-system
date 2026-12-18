@@ -47,6 +47,7 @@ DEPS = {
     "solid-js": ("frontend", "SolidJS"), "react-native": ("mobile", "React Native"), "expo": ("mobile", "Expo"),
     "wry": ("desktop", "WebView window (wry)"), "tao": ("desktop", "native window (tao)"), "tauri": ("desktop", "Tauri"),
     "rusqlite": ("datastore", "SQLite"), "cedar-policy": ("auth", "Cedar policy engine"),
+    "io.dropwizard*": ("backend", "Dropwizard"),
     "pyramid": ("backend", "Pyramid"), "tornado": ("backend", "Tornado"),
     "winit": ("desktop", "native window (winit)"), "gpui": ("desktop", "GPUI"), "iced": ("desktop", "Iced"), "gtk4": ("desktop", "GTK 4"),
     "postgrex": ("datastore", "PostgreSQL"), "ecto_ch": ("datastore", "ClickHouse"),
@@ -410,6 +411,9 @@ class Scan:
         if "Microsoft.NET.Sdk.Web" in text:
             names.append("microsoft.aspnetcore")
         self.match_deps(names, path)
+        if re.search(r"<OutputType>\s*WinExe|<Use(?:WPF|WindowsForms|WinUI)>\s*true", text, re.I):  # a program with a window, not a console tool or a library
+            self.add("desktop", "Windows program (.NET)", path)
+            self.component(path, os.path.basename(path), ".NET")
 
     # ---- walk
     def run(self, max_files: int):

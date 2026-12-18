@@ -415,12 +415,16 @@ def check(root: str, budget: int = BUDGET) -> list:
         add("warning", f"AGENTS.md is {total} lines; agents follow a file under {FILE_TARGET} lines more reliably")
     if len(text.encode("utf-8")) > SIZE_LIMIT:
         add("warning", f"AGENTS.md is larger than {SIZE_LIMIT // 1024} KiB; Codex stops reading instruction files at that size unless its limit is raised")
+    present, loads = [], False
     for rel in ("CLAUDE.md", ".claude/CLAUDE.md"):
         path = os.path.join(root, *rel.split("/"))
-        if os.path.isfile(path) and os.path.realpath(path) == os.path.realpath(os.path.join(root, "AGENTS.md")):
-            continue  # a link to AGENTS.md: the same file, nothing to import
-        if os.path.isfile(path) and not re.search(r"@(?:\.\./)?AGENTS\.md\b", re.sub(r"`[^`\n]*`", "", _read(path))):
-            add("error", f"{rel} does not import AGENTS.md, so Claude Code will not load the memory: run 'memory.py init'")
+        if not os.path.isfile(path):
+            continue
+        present.append(rel)
+        same_file = os.path.realpath(path) == os.path.realpath(os.path.join(root, "AGENTS.md"))  # a link to AGENTS.md
+        loads = loads or same_file or bool(re.search(r"@(?:\.\./)?AGENTS\.md\b", re.sub(r"`[^`\n]*`", "", _read(path))))
+    if present and not loads:  # one of them importing is enough: Claude Code reads both
+        add("error", f"{present[0]} does not import AGENTS.md, so Claude Code will not load the memory: run 'memory.py init'")
     for rel in (MEMORY, LOG):
         for number, line in enumerate(_text(root, rel).split("\n"), 1):
             if SECRET.search(line):
