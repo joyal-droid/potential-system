@@ -170,6 +170,14 @@ class Scanner(unittest.TestCase):
             tree(tmp, {"site/package.json": json.dumps({"dependencies": {"next": "16.0.0"}})})
             self.assertEqual(scan(tmp)["summary"]["kinds"], ["desktop application", "web application"])
 
+    def test_a_swift_package_is_not_a_mobile_app_and_an_xcode_app_is(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"Package.swift": "// swift-tools-version:6.0\n", "Sources/Lib/Lib.swift": "struct Lib {}\n",
+                       "Lib.xcodeproj/project.pbxproj": "productType = \"com.apple.product-type.framework\"; SDKROOT = iphoneos;\n"})
+            self.assertEqual(scan(tmp)["summary"]["kinds"], [])
+            tree(tmp, {"App.xcodeproj/project.pbxproj": "productType = \"com.apple.product-type.application\"; SDKROOT = iphoneos;\n"})
+            self.assertEqual(scan(tmp)["summary"]["kinds"], ["mobile app"])
+
     def test_more_kinds_of_project_are_read(self):
         with tempfile.TemporaryDirectory() as tmp:
             tree(tmp, {

@@ -52,10 +52,15 @@ SPECIFICS = [
     ("price", re.compile(r"[$\u20ac\u00a3\u20b9\u00a5]\s?\d|\b\d[\d,]*(?:\.\d+)?\s?(?:USD|EUR|GBP|INR|dollars?|euros?|pounds?|rupees?|cents?)\b"
                          r"|\b\d[\d,]*(?:\.\d+)?\s?(?:a|per|/)\s?(?:month|mo|year|yr|seat)\b", re.I)),
     ("percentage", re.compile(r"\b\d+(?:\.\d+)?\s?(?:%|percent\b)", re.I)),
-    ("version", re.compile(r"\bv\d+(?:\.\d+)+\b|\b\d+\.\d+\.\d+\b|\bversion\s+\d", re.I)),
+    ("version", re.compile(r"\bv\d+(?:\.\d+)+\b|\b\d+\.\d+\.\d+\b|\bversion\s+\d"
+                           r"|\b(?:PostgreSQL|Postgres|MySQL|MariaDB|SQLite|MongoDB|Redis|Node(?:\.js)?|Python|Java|Ruby|PHP|Rust|Next\.js|React|Django|Rails|Laravel"
+                           r"|Ubuntu|Debian|Godot|Unity|Kubernetes|Docker|Android|iOS|Windows|macOS)\s+v?\d+(?:\.\d+)*\b|\bGo\s+\d+\.\d+", re.I)),
     ("size or quota", re.compile(r"\b\d[\d,]*(?:\.\d+)?\s?(?:KB|MB|GB|TB|MiB|GiB)\b")),
     ("rate", re.compile(r"\b\d[\d,]*(?:\.\d+)?\s?(?:requests?|reqs?|calls?|queries|writes|reads|messages|emails|tokens)\s?(?:/|per|a)\s?(?:s|sec|second|min|minute|hour|day|month)\b"
-                        r"|\b\d[\d,]*\s?(?:rps|qps|tps)\b", re.I)),
+                        r"|\b\d[\d,]*\s?(?:rps|qps|tps)\b|\b\d[\d,]*\s?/\s?(?:s|sec|min|minute|hour|hr|day|month)\b", re.I)),
+    ("time limit", re.compile(r"\b\d[\d,]*(?:\.\d+)?\s?(?:ms|milliseconds?)\b"
+                              r"|\b(?:after|within|under|over|every|for|is|of|than|to|lasts?|expires?(?:\s+(?:after|in))?|timeout(?:\s+of)?|retention(?:\s+(?:is|of))?)\s+\d[\d,]*(?:\.\d+)?\s?(?:seconds?|secs?|minutes?|mins?|hours?|days?)\b", re.I)),
+    ("count limit", re.compile(r"\b\d{2}[\d,]*\s?(?:concurrent\s+)?(?:users|connections|seats|instances|nodes|replicas|devices|tenants)\b", re.I)),
 ]
 PATH_EXT = (".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".json", ".yml", ".yaml", ".toml", ".md", ".sql", ".go", ".rs", ".rb", ".java", ".kt",
             ".cs", ".php", ".html", ".css", ".scss", ".sh", ".tf", ".prisma", ".graphql", ".proto", ".xml", ".ini", ".cfg", ".lock", ".txt", ".csv", ".svelte", ".vue")
@@ -198,8 +203,10 @@ class Document:
                     continue
                 text, comment = text.split("-->", 1)[1], False
             text = re.sub(r"<!--.*?-->", " ", text)
-            if "<!--" in text:
-                text, comment = text.split("<!--", 1)[0], True
+            # a comment mark inside backticks or quotes is text being cited, not the start of a comment that would hide what follows
+            masked = re.sub(r"`[^`]*`|\"[^\"]*\"", lambda m: "x" * len(m.group(0)), text)
+            if "<!--" in masked:
+                text, comment = text[:masked.index("<!--")], True
             out.append((number, text))
         return out
 

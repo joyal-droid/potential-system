@@ -369,6 +369,20 @@ class Scan:
             is_library = os.path.isfile(os.path.join(folder, "src", "lib.rs")) and not os.path.isfile(os.path.join(folder, "src", "main.rs"))
             self.component(path, "Cargo.toml", "Rust", library=is_library)
 
+    def xcode(self, path):
+        """An Xcode project is an app only when it builds one; a Swift package or a framework is a library."""
+        try:
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                text = fh.read(8_000_000)
+        except OSError:
+            return
+        if "com.apple.product-type.application" not in text:
+            return
+        if re.search(r"SDKROOT = iphoneos|IPHONEOS_DEPLOYMENT_TARGET", text):
+            self.add("mobile", "iOS app", path)
+        elif re.search(r"SDKROOT = macosx|MACOSX_DEPLOYMENT_TARGET", text):
+            self.add("desktop", "macOS app", path)
+
     def android_manifest(self, path):
         if "android.intent.category.LAUNCHER" not in _read(path):  # only an app has an icon on the home screen
             return
@@ -506,8 +520,8 @@ class Scan:
                 self.yaml_kind(path)
         elif name in ENV_EXAMPLE_NAMES or (low.startswith(".env") and low.endswith((".example", ".sample", ".template", ".dist"))):
             self.env_example(path)  # a file of key names for others to copy; a real .env is never opened
-        elif ext == ".xcodeproj" or name == "Package.swift":
-            self.add("mobile", "iOS / Swift", path)
+        elif name == "project.pbxproj":
+            self.xcode(path)
         if name in ("AGENTS.md", "CLAUDE.md") or (rel_dir + "/").startswith(".cursor/rules/"):
             self.add("agents", "instructions for coding agents", path)
         if low in ("architecture.md", "design.md", "system-design.md") or (

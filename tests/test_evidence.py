@@ -32,6 +32,26 @@ def codes(report, level="error"):
 
 
 class Evidence(unittest.TestCase):
+    def test_limits_and_versions_in_plain_sentences_are_noticed_and_ordinary_numbers_are_not(self):
+        flagged = ["Latency stays under 200 ms.", "It handles 10,000 users.", "Rate limit is 60/min.", "Retention is 30 days.",
+                   "The token expires after 15 minutes.", "PostgreSQL 17 is required.", "Up to 100 connections are allowed.", "Runs on Node 22.",
+                   "Built with Go 1.24.", "Backups are kept for 7 days."]
+        ordinary = ["We aim for 200 ms (our target).", "We will revisit at 1,000 users (our trigger).", "Chapter 3 explains this.", "See step 2 below.",
+                    "It takes 3 people to review.", "It took 2 days to build.", "Go 2 steps back.", "There are 4 options."]
+        for sentence in flagged:
+            self.assertEqual(codes(check("# Note\n\n" + sentence + "\n")[1]), ["claim"], sentence)
+        for sentence in ordinary:
+            self.assertEqual(codes(check("# Note\n\n" + sentence + "\n")[1]), [], sentence)
+
+    def test_a_comment_mark_inside_a_quote_cannot_hide_the_rows_after_it(self):
+        files = {"NOTICE.md": "<!-- licence header\nreal text\n", "a.py": "x = 1\n"}
+        text = ("## What we know\n\n" + HEAD +
+                '| E1 | The notice starts with a comment | Seen | `NOTICE.md:1` "<!-- licence header" | |\n'
+                '| E2 | A value is set | Seen | `a.py:1` "x = 1" | |\n')
+        self.assertEqual(codes(check(text, files)[1]), [])
+        self.assertEqual(codes(check(text.replace("x = 1\" |", "x = 2\" |"), files)[1]), ["quote"])  # the row after the mark is still checked
+        self.assertEqual(codes(check(text.replace("licence header\"", "other words\""), files)[1]), ["quote"])
+
     def test_a_file_with_no_extension_or_with_a_space_in_its_name_can_be_cited(self):
         files = {"LICENSE": "MIT License\n\nCopyright (c) someone\n", "Play Game.bat": "@echo off\nrem Opens the newest build.\n"}
         text = ("## What we know\n\n" + HEAD +
