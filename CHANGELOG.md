@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.7 (2026-12-19)
+
+- **A third signal for what a project is.** The scan checks whether the top of the project declares a package that others install: a gemspec, a composer.json of type library with no entry page, a package.json that is not private and exports something, or a library crate. Beside an application kind it makes the report say "uncertain"; with no kind it names the project a building block. On 320 public projects with expectations written beforehand, 283 kinds are right, and 24 of the 37 wrong ones carry a warning.
+- **A hyphenated adjective is not the project's noun:** "a database-based queue" does not make it a database.
+- **iOS apps whose Xcode project is generated from `project.yml`** (XcodeGen) are recognised, as are **Haskell web servers** on Warp, Servant, Scotty, Yesod or Snap.
+- **A WordPress theme is noted** as something that runs inside a WordPress site.
+- 138 tests.
+
 ## 1.2.6 (2026-12-19)
 
 Confidential data is read less, and the scan's "how sure" line is more honest.

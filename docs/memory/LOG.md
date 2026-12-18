@@ -2,6 +2,13 @@
 
 What was done, what comes next and what is still open, newest first.
 
+## 2026-12-18: Release 1.2.7 prepared: a third signal for what a project is
+
+- Done: Published-package signal; XcodeGen iOS apps; Haskell servers; 320 projects measured
+- Next: Push 1.2.2 to 1.2.7 when the owner agrees
+- Next: Run the evaluation cases with independent agents
+- Open: Whether a linked skill folder loads natively: five well-known projects keep theirs behind a link
+
 ## 2026-12-18: Release 1.2.6 prepared: files git ignores are never read; the scan says more honestly how sure it is
 
 - Done: No program reads a file git ignores, or a settings file for a real environment

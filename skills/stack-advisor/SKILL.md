@@ -4,7 +4,7 @@ description: Recommend the right technology stack for a product at its real size
 license: MIT
 compatibility: Needs Python 3.9+ for the bundled scripts (standard library only). Web search is used to confirm current prices and versions when available.
 metadata:
-  version: "1.2.6"
+  version: "1.2.7"
 ---
 
 # Stack advisor: the right stack for this size and this budget
