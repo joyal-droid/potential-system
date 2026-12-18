@@ -76,7 +76,7 @@ The estimator computes request rates, storage, bandwidth, a growth projection an
 
 ### 4. Right-size
 
-Read `references/right-sizing.md`. Fix the four axes (Load, Criticality, Team, Budget), then draw up the **complexity budget**, which becomes section 4.3 of the document and is the heart of the design:
+Read `references/right-sizing.md`. For a desktop program or a game, read `references/desktop-and-games.md` first: there is no load tier. Fix the four axes (Load, Criticality, Team, Budget), then draw up the **complexity budget**, which becomes section 4.3 of the document and is the heart of the design:
 
 - **Built now**: each non-trivial component and what earns it at this size.
 - **Deliberately not built**: each tempting component left out, the cheaper thing used instead, and a measurable trigger for adding it. This is what stops overbuilding without leaving the developer stranded later.
@@ -231,6 +231,7 @@ If the run is unattended or questions go unanswered: use the defaults in `refere
 | `references/sources.md` | Someone asks where a rule in the three guides above comes from |
 | `references/intake.md` | Before asking anything |
 | `references/right-sizing.md` | Setting the profile and the complexity budget |
+| `references/desktop-and-games.md` | The system is a desktop program or a game: what replaces the load tier, signing, updates, frame budget |
 | `references/requirements-and-estimation.md` | Turning answers into targets and numbers |
 | `references/architecture-styles.md`, `references/archetypes.md` | Choosing the shape |
 | `references/stack-selection.md`, `references/startup-stacks.md` | Choosing the stack; the second for small budgets |

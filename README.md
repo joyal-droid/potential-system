@@ -78,7 +78,7 @@ An assistant can state something false in the same confident voice as something 
 - **A program checks the evidence.** `check_evidence.py` fails a document when a cited file or line does not exist, when quoted words are not in the file, when a checked fact has no address and date, or when a figure points at no evidence.
 - **Agents stop only where it matters.** A choice that is easy to undo is made and listed afterwards. A choice that is hard or costly to undo stops the agent, which sets out the options and asks you.
 - **Providers are checked before they are recommended.** Is the company real (official registers, not its own claims), is it safe enough for what it will hold, and what happens at your size: limits, cost at the next size, how hard it is to leave.
-- **The newer guides name a source for every rule.** [`sources.md`](skills/system-design/references/sources.md) lists 52 sources with how much of each was read, and `tools/check_sources.py` fails when a rule has none.
+- **The newer guides name a source for every rule.** [`sources.md`](skills/system-design/references/sources.md) lists 59 sources with how much of each was read, and `tools/check_sources.py` fails when a rule has none.
 
 ## A memory that every session starts with
 
@@ -194,7 +194,7 @@ The same checks run on GitHub for every push, on Linux and Windows, with the old
 - Size limits and triggers are planning heuristics. A load test beats any table.
 - Only five guides carry a source on every rule: confirmed facts, decisions, provider checks, the product method and project memory. The older guides (sizing, stacks, architecture and the topic guides) were written from the sources in `docs/sources-and-method.md` and contain the author's planning heuristics.
 - The evidence check confirms that evidence exists and is well formed. It cannot tell whether a page really says what a document claims. No technique here removes invented facts entirely; for anything expensive to get wrong, a person checks the evidence.
-- Thirteen of the 52 sources were read only as extracts, such as a paper's abstract. The ledger marks them, and the source check reports how many rules rest on those alone.
+- Sixteen of the 59 sources were read only as extracts, such as a paper's abstract. The ledger marks them, and the source check reports how many rules rest on those alone.
 - The provider checks name Indian registers because those were the ones read. Elsewhere, use the equivalent official register.
 - Prices and free allowances were checked on 17 and 18 December 2026. They change; the skills say so and ask the agent to re-check.
 - The security and compliance guidance maps requirements to design decisions. It is not legal advice.

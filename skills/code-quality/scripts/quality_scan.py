@@ -45,7 +45,7 @@ LARGE_FILE, LONG_FUNC = 500, 60
 
 
 SECRET_NAMES = {"id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "credentials", "credentials.json", "secrets.json", "secrets.yaml", "secrets.yml",
-                "secrets.toml", ".npmrc", ".netrc", ".pypirc", ".htpasswd", ".pgpass", "terraform.tfvars", "service-account.json"}
+                "secrets.toml", ".npmrc", ".netrc", ".pypirc", ".htpasswd", ".pgpass", "terraform.tfvars", "service-account.json", "export_credentials.cfg"}
 SECRET_ENDINGS = (".pem", ".key", ".p12", ".pfx", ".jks", ".keystore", ".tfvars", ".tfstate", ".kdbx")
 SECRET_FOLDERS = {".ssh", ".aws", ".gnupg", ".azure", ".kube"}
 

@@ -202,7 +202,7 @@ TF_PROVIDERS = {"aws": "AWS", "google": "Google Cloud", "azurerm": "Azure", "clo
 
 
 SECRET_NAMES = {"id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "credentials", "credentials.json", "secrets.json", "secrets.yaml", "secrets.yml",
-                "secrets.toml", ".npmrc", ".netrc", ".pypirc", ".htpasswd", ".pgpass", "terraform.tfvars", "service-account.json"}
+                "secrets.toml", ".npmrc", ".netrc", ".pypirc", ".htpasswd", ".pgpass", "terraform.tfvars", "service-account.json", "export_credentials.cfg"}
 SECRET_ENDINGS = (".pem", ".key", ".p12", ".pfx", ".jks", ".keystore", ".tfvars", ".tfstate", ".kdbx")
 SECRET_FOLDERS = {".ssh", ".aws", ".gnupg", ".azure", ".kube"}
 
@@ -656,6 +656,10 @@ class Scan:
             kinds = [k for k in kinds if k not in small]
         if not kinds and self.serves and not says_block:
             kinds = ["network service"]
+        stores = {}
+        for tech, paths in self.found.get("datastore", {}).items():  # which part uses which store
+            folders = sorted({self.part_folder(p) for p in paths})
+            stores[tech] = {"folders": folders[:3], "side_part_only": bool(also) and all(any(f == a["where"] or f.startswith(a["where"] + "/") for a in also) for f in folders)}
         nature = None
         if not kinds and says_block:
             nature = "a building block or tool, by its own description"
@@ -689,6 +693,7 @@ class Scan:
             "kind_parts": {k: parts[k] for k in kinds if k in parts},
             "files_and_readme_disagree": disagree,
             "serves": self.serves[:3],
+            "datastore_parts": stores,
             "version_control": version_control,
             "is_monorepo": "monorepo" in self.found or len(deployables) >= 2,
             "component_count": len(components),
@@ -732,11 +737,20 @@ def to_markdown(r: dict) -> str:
     said = s.get("self_description") or {}
     if said:
         L.append(f"- It describes itself as: \"{said['line'][:160]}\" (`{said['file']}`)")
+    if s.get("nature"):
+        L.append("  - Treat it as a library or tool: the sizing tiers and the checks for a running product do not apply as they stand. Say so, and use the parts that still apply.")
+    if (s.get("kinds") or []) == ["network service"]:
+        L.append("  - Ask the owner what it serves and to whom before choosing a tier.")
+    if s.get("also_contains"):
+        L.append("  - Size and check the main part. Mention a side part only where a finding is about it.")
     if s.get("files_and_readme_disagree"):
         L.append("- The files and the README do not agree on what this is. Ask the owner before relying on the kind.")
     L.append(f"- Languages: {', '.join(s['primary_languages']) or 'none detected'}")
     L.append(f"- Components with their own manifest: {s['component_count']}{' (monorepo)' if s['is_monorepo'] else ''}")
-    L.append(f"- Data stores: {', '.join(s['datastores']) or 'none detected'}")
+    parts = s.get("datastore_parts") or {}
+    shown = [name + (f" (in `{parts[name]['folders'][0]}`" + (", a side part only)" if parts[name]["side_part_only"] else ")") if name in parts and (len(parts) > 1 or parts[name]["side_part_only"]) else "")
+             for name in s["datastores"]]
+    L.append(f"- Data stores: {', '.join(shown) or 'none detected'}")
     L.append(f"- Version control: {s.get('version_control') or 'none found in this folder or above it'}")
     L.append(f"- CI: {'yes' if s['has_ci'] else 'no'}; IaC: {'yes' if s['has_iac'] else 'no'}; containers: {'yes' if s['has_containers'] else 'no'}; Kubernetes: {'yes' if s['has_kubernetes'] else 'no'}")
     L.append("")
@@ -766,7 +780,7 @@ def to_markdown(r: dict) -> str:
         L.append(f"_Scan stopped at the file limit while reading folders {r.get('depth_reached', 0)} levels down. Everything nearer the top was read; deeper folders are partial._")
     if set(s.get("kinds") or []) & {"game", "desktop application"} and "web application" not in (s.get("kinds") or []):
         L.append("")
-        L.append("_The sizing tiers in these skills were written for systems that serve requests over a network. For this kind of system, do not force a tier: use the parts that still apply (confirmed facts, decisions, code quality, memory, the map) and say so._")
+        L.append("_The sizing tiers in these skills were written for systems that serve requests over a network. For this kind of system, do not force a tier: use `references/desktop-and-games.md` in the system-design skill for what to size and check, and the parts that still apply (confirmed facts, decisions, code quality, memory, the map)._")
     return "\n".join(L) + "\n"
 
 

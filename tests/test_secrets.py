@@ -13,7 +13,7 @@ SECRET_FILES = {
     ".env": "API_KEY=%s\n", ".env.local": "TOKEN=%s\n", ".env.production": "DB_PASSWORD=%s\n", "config/.env.staging": "K=%s\n",
     "id_rsa": "-----BEGIN OPENSSH PRIVATE KEY-----\n%s\n", "deploy/server.pem": "%s\n", "certs/site.key": "%s\n",
     "credentials.json": '{"private_key": "%s"}\n', "config/secrets.yml": "key: %s\n", ".npmrc": "//registry.npmjs.org/:_authToken=%s\n",
-    ".aws/credentials": "[default]\naws_secret_access_key = %s\n", "terraform.tfvars": 'db_password = "%s"\n', ".netrc": "password %s\n",
+    ".aws/credentials": "[default]\naws_secret_access_key = %s\n", "terraform.tfvars": 'db_password = "%s"\n', ".netrc": "password %s\n", ".godot/export_credentials.cfg": "password=%s\n",
 }
 OTHER_FILES = {
     "package.json": '{"name": "shop", "dependencies": {"next": "16.0.0", "pg": "^8"}}',

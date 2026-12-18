@@ -2,6 +2,15 @@
 
 What was done, what comes next and what is still open, newest first.
 
+## 2026-12-18: Countered the scan's limits and wrote sourced guidance for desktop programs and games
+
+- Done: The scan breaks kinds and data stores into parts and checks the files against the README
+- Done: A sourced guide says what replaces the load tier for a desktop program or a game
+- Next: Push 1.2.2 to 1.2.4 and the later commits when the owner agrees
+- Next: Run the evaluation cases with independent agents
+- Next: Read the seven desktop and game sources in full where only part was read
+- Open: Whether a linked skill folder loads natively: five well-known projects keep theirs behind a link
+
 ## 2026-12-18: Release 1.2.4 prepared: second day of field testing, 449 public projects in all
 
 - Done: Evidence checker: a comment mark can no longer hide rows; more kinds of unconfirmed figure are noticed

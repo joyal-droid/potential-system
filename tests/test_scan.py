@@ -225,6 +225,8 @@ class Scanner(unittest.TestCase):
             text = scan(tmp, "--format", "md")
             self.assertIn("a building block or tool, by its own description", text)
             self.assertIn("Also contains a mobile app in `sample-app`", text)
+            self.assertIn("Treat it as a library or tool", text)
+            self.assertIn("Size and check the main part", text)
 
     def test_the_readme_is_a_second_opinion_and_a_disagreement_is_said(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -252,6 +254,15 @@ class Scanner(unittest.TestCase):
             result = scan(tmp, "--max-files", "10")
             self.assertTrue(result["truncated"])
             self.assertEqual(result["languages"][0], {"name": "Rust", "files": 80})
+
+    def test_each_data_store_is_shown_with_the_part_that_uses_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"api/package.json": json.dumps({"dependencies": {"express": "^5", "pg": "^8"}}),
+                       "worker/requirements.txt": "redis\ncelery\n", "api/index.js": "1\n", "worker/main.py": "x = 1\n"})
+            result = scan(tmp)
+            self.assertEqual(result["summary"]["datastore_parts"]["PostgreSQL"]["folders"], ["api"])
+            self.assertEqual(result["summary"]["datastore_parts"]["Redis/Valkey"]["folders"], ["worker"])
+            self.assertIn("PostgreSQL (in `api`)", scan(tmp, "--format", "md"))
 
     def test_more_kinds_of_project_are_read(self):
         with tempfile.TemporaryDirectory() as tmp:

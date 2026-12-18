@@ -326,6 +326,48 @@ what is recorded here.
 
 ## M: memory that lasts between sessions
 
+### W1 Code Signing
+- By: Electron project (OpenJS Foundation), documentation, read 19 December 2026
+- Address: https://www.electronjs.org/docs/latest/tutorial/code-signing
+- Read: Part
+- Gives: an app that is packaged and distributed should be code signed; on macOS a missing or inconsistent signature can make the keychain ask again after every update
+
+### W2 Distribution Overview
+- By: Electron project (OpenJS Foundation), documentation, read 19 December 2026
+- Address: https://electronjs.org/docs/latest/tutorial/distribution-overview
+- Read: Part
+- Gives: code signing certifies that an app was created by its publisher and avoids the operating system's security checks; an auto-updater delivers updates without a manual download
+
+### W3 Notarizing macOS software before distribution
+- By: Apple, developer documentation, read 19 December 2026
+- Address: https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution
+- Read: Full
+- Gives: software distributed with Developer ID must be notarized to run from macOS 10.15; notarization is an automated check for malicious components and is not App Review
+
+### W4 SmartScreen reputation for Windows app developers
+- By: Microsoft, Microsoft Learn, read 18 December 2026
+- Address: https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation
+- Read: Extracts
+- Gives: an unsigned app gets a warning the user must click past and policy can block it; a signed app is flagged until reputation accumulates; extended-validation certificates no longer bypass this
+
+### W5 Exporting projects
+- By: Godot Engine contributors, documentation, read 19 December 2026
+- Address: https://docs.godotengine.org/en/4.8/tutorials/export/exporting_projects.html
+- Read: Extracts
+- Gives: export templates must be installed to export; export can be run from the command line; confidential export options such as passwords and encryption keys are kept in their own file
+
+### W6 Version control systems
+- By: Godot Engine contributors, documentation, read 18 December 2026
+- Address: https://docs.godotengine.org/en/stable/tutorials/best_practices/version_control_systems.html
+- Read: Extracts
+- Gives: the engine's cache folder is generated data to leave out of version control; a large-file store should be set up before files are committed
+
+### W7 Best practices for profiling game performance
+- By: Unity Technologies, 2026
+- Address: https://unity.com/how-to/best-practices-for-profiling-game-performance
+- Read: Part
+- Gives: use frame time in milliseconds, not frames per second; 30 fps leaves 33.33 ms and 60 fps leaves 16.66 ms per frame; a single frame over budget causes a hitch during gameplay; menus and loading may exceed it
+
 ### M1 How Claude remembers your project
 - By: Anthropic, Claude Code documentation
 - Address: https://code.claude.com/docs/en/memory.md

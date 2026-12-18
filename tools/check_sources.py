@@ -22,6 +22,7 @@ LEDGER = "skills/system-design/references/sources.md"
 GUIDES = (
     "skills/system-design/references/grounding.md",
     "skills/system-design/references/major-decisions.md",
+    "skills/system-design/references/desktop-and-games.md",
     "skills/system-design/references/provider-checks.md",
     "skills/product-shaping/references/product-method.md",
     "skills/project-memory/references/project-memory.md",

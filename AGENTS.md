@@ -57,16 +57,14 @@ Generated from `docs/memory/MEMORY.md`, `docs/memory/LOG.md` and the documents l
 - 2026-12-18: Ask the owner a few questions about what they expect before building a new feature
 - 2026-12-18: Push to main, and only after every check passes locally. Never rewrite published history without the owner's explicit agreement
 
-**Where the work stands** (2026-12-18: Release 1.2.4 prepared: second day of field testing, 449 public projects in all)
-- Done: Evidence checker: a comment mark can no longer hide rows; more kinds of unconfirmed figure are noticed
-- Done: No program answers a hostile project or a damaged map model with a traceback
-- Done: Two installed copies of the memory skill agree; linked instruction files handled
-- Next: Push 1.2.2 to 1.2.4 when the owner agrees
-- Next: Decide with the owner whether the scan should know what a library is
+**Where the work stands** (2026-12-18: Countered the scan's limits and wrote sourced guidance for desktop programs and games)
+- Done: The scan breaks kinds and data stores into parts and checks the files against the README
+- Done: A sourced guide says what replaces the load tier for a desktop program or a game
+- Next: Push 1.2.2 to 1.2.4 and the later commits when the owner agrees
 - Next: Run the evaluation cases with independent agents
-- Next: Write sizing guidance for desktop programs and games from sources, if the owner wants it
+- Next: Read the seven desktop and game sources in full where only part was read
 - Open: Whether a linked skill folder loads natively: five well-known projects keep theirs behind a link
-Before that: 2026-12-18 Release 1.2.3 prepared: field test on 72 public projects, secrets rule in every program; 2026-12-18 Release 1.2.2 prepared: eleven faults fixed in the scanners, the connect step and the evidence checker. Full log: `docs/memory/LOG.md`.
+Before that: 2026-12-18 Release 1.2.4 prepared: second day of field testing, 449 public projects in all; 2026-12-18 Release 1.2.3 prepared: field test on 72 public projects, secrets rule in every program. Full log: `docs/memory/LOG.md`.
 
 **Lessons**
 - 2026-12-18: Ask the owner before publishing anything that traces back to their private work, however general it looks.
