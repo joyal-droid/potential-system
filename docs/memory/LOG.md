@@ -2,6 +2,14 @@
 
 What was done, what comes next and what is still open, newest first.
 
+## 2026-12-18: Release 1.2.6 prepared: files git ignores are never read; the scan says more honestly how sure it is
+
+- Done: No program reads a file git ignores, or a settings file for a real environment
+- Done: Agreement between files and description needs a product word; 325 projects measured
+- Next: Push 1.2.2 to 1.2.6 when the owner agrees
+- Next: Run the evaluation cases with independent agents
+- Open: Whether a linked skill folder loads natively: five well-known projects keep theirs behind a link
+
 ## 2026-12-18: Countered the scan's limits and wrote sourced guidance for desktop programs and games
 
 - Done: The scan breaks kinds and data stores into parts and checks the files against the README

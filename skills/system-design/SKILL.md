@@ -4,7 +4,7 @@ description: Design a software system or architecture at the right size. Asks a 
 license: MIT
 compatibility: Needs Python 3.9+ for the bundled scripts (standard library only). The system map's browser check and screenshot use Chrome, Chromium or Edge when one is installed.
 metadata:
-  version: "1.2.5"
+  version: "1.2.6"
 ---
 
 # System design at the right size

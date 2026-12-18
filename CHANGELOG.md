@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.6 (2026-12-19)
+
+Confidential data is read less, and the scan's "how sure" line is more honest.
+
+- **Files git ignores are never read** by any program. They are local to one machine, are not part of the shared project, and often hold keys. The evidence checker refuses to quote one.
+- **More secret-looking names are never opened:** `wp-config.php`, `local_settings.py`, `database.yml`, `master.key`, `keystore.properties`, any file whose name says secret or credential, and settings files for production, staging or a live environment.
+- **An older Godot project's export settings are not opened.** In Godot 3.x and 4.0 that file may hold passwords; it is read only when the project says Godot 4.1 or later.
+- **"How sure" is more honest.** The files and the project's own description count as agreeing only when the project calls itself a product (an app, a website, a store); a word that fits a tool as well, such as engine or tool, gives "uncertain". The description is read from the noun of the sentence that says what the project is. On 325 public projects with expectations written beforehand, 281 kinds are right and 2 of the 44 wrong ones are stated with confidence.
+- **Dart packages with no app of their own** are not mobile apps. **libGDX games** are recognised.
+- **Connect follows a skills link to a shared folder the project has not made yet**, inside the project only.
+- The desktop and game guide gains a rule from the full Godot documentation; three of its sources are now read in full.
+- 136 tests; 59 sources, 6 sourced guides, 292 rules.
+
 ## 1.2.5 (2026-12-19)
 
 What the stack scan cannot know for certain, it now breaks into parts and checks against a second signal, and it says how sure it is.
