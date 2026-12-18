@@ -62,7 +62,12 @@ def install(name: str, dest_root: str, link: bool) -> tuple:
         elif os.path.exists(dest):
             return False, f"skipped {name}: {dest} exists and is not a folder"
         if os.path.islink(dest_root) and not os.path.isdir(dest_root):
-            return False, f"skipped {name}: {dest_root} is a link to {os.readlink(dest_root)}, which does not exist. Create that folder, or remove the link, and run this again."
+            target = os.path.realpath(dest_root)
+            project = os.path.realpath(os.path.dirname(os.path.dirname(dest_root)))
+            inside = os.path.commonpath([target, project]) == project and not os.path.lexists(target)
+            if not inside:  # a link that leads out of the project, or to a file: not ours to create
+                return False, f"skipped {name}: {dest_root} is a link to {os.readlink(dest_root)}, which does not exist. Create that folder, or remove the link, and run this again."
+            os.makedirs(target)  # the project keeps its skills in a shared folder that its setup has not made yet
         os.makedirs(dest_root, exist_ok=True)
         if link:
             try:

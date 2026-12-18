@@ -169,6 +169,26 @@ class Connect(unittest.TestCase):
             code, out, err = run(tmp, "check")
             self.assertEqual(code, 0, out + err)
 
+    def test_a_skills_link_to_a_shared_folder_not_made_yet_is_followed_inside_the_project_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, ".claude"))
+            try:
+                os.symlink(os.path.join("..", ".agents", "skills"), os.path.join(tmp, ".claude", "skills"))
+            except (OSError, NotImplementedError):
+                self.skipTest("links cannot be made here")
+            done = subprocess.run([sys.executable, os.path.join(ROOT, "install.py"), "--project", tmp, "--only", "project-memory", "--connect"],
+                                  capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertTrue(os.path.isfile(os.path.join(tmp, ".agents", "skills", "project-memory", "SKILL.md")))
+            self.assertTrue(os.path.islink(os.path.join(tmp, ".claude", "skills")))
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as elsewhere:
+            os.makedirs(os.path.join(tmp, ".claude"))
+            os.symlink(os.path.join(elsewhere, "missing"), os.path.join(tmp, ".claude", "skills"))
+            done = subprocess.run([sys.executable, os.path.join(ROOT, "install.py"), "--project", tmp, "--only", "project-memory"],
+                                  capture_output=True, text=True, encoding="utf-8")
+            self.assertNotEqual(done.returncode, 0)
+            self.assertFalse(os.path.exists(os.path.join(elsewhere, "missing")))  # nothing is made outside the project
+
     def test_the_installer_can_connect_a_project_in_one_command(self):
         with tempfile.TemporaryDirectory() as tmp:
             done = subprocess.run([sys.executable, os.path.join(ROOT, "install.py"), "--project", tmp, "--connect", "--name", "Demo"], capture_output=True, encoding="utf-8", errors="replace")

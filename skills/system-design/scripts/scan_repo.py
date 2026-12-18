@@ -237,7 +237,7 @@ BUILDING_BLOCKS = {"library", "framework", "toolkit", "sdk", "plugin", "extensio
                    "book", "course", "handbook", "curriculum"}
 # Words that fit a tool as well as a product: they name the project when no application was found, and never contradict one that was.
 LOOSE_BLOCKS = BUILDING_BLOCKS | {"tool", "utility", "engine", "multiplexer", "emulator", "template", "boilerplate", "starter"}
-SENTENCE_END = re.compile(r"\b(?:for|that|which|written|built|powered|based|using|with|to|on|in|and|designed|made)\b", re.I)
+SENTENCE_END = re.compile(r"\b(?:for|that|which|written|built|powered|based|using|with|to|on|in|designed|made)\b", re.I)
 
 
 # Folders that hold examples, test material or documentation: what is found only there describes something else, not this system.
