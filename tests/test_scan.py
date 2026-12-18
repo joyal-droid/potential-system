@@ -154,6 +154,22 @@ class Scanner(unittest.TestCase):
             tree(tmp, {"docs/decisions/0001-use-postgres.md": "# Use Postgres\n"})
             self.assertIn("docs", scan(tmp)["detected"])
 
+    def test_unity_a_requirements_folder_and_a_desktop_app_with_page_libraries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"Game/ProjectSettings/ProjectVersion.txt": "m_EditorVersion: 6000.1.2f1\n", "Game/Assets/Player.cs": "class Player {}\n"})
+            result = scan(tmp)
+            self.assertEqual(result["summary"]["kinds"], ["game"])
+            self.assertIn(("engine", "Unity 6000.1.2f1"), technologies(result))
+            self.assertEqual(result["components"][0]["path"], "Game")
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"manage.py": "x = 1\n", "requirements/base.txt": "Django>=5.2\npsycopg>=3\n"})
+            self.assertEqual(scan(tmp)["summary"]["kinds"], ["web application"])
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"package.json": json.dumps({"dependencies": {"electron": "^40", "react": "^19"}}), "main.js": "1\n"})
+            self.assertEqual(scan(tmp)["summary"]["kinds"], ["desktop application"])
+            tree(tmp, {"site/package.json": json.dumps({"dependencies": {"next": "16.0.0"}})})
+            self.assertEqual(scan(tmp)["summary"]["kinds"], ["desktop application", "web application"])
+
     def test_more_kinds_of_project_are_read(self):
         with tempfile.TemporaryDirectory() as tmp:
             tree(tmp, {

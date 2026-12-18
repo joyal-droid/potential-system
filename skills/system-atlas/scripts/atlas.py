@@ -127,8 +127,19 @@ def main(argv=None) -> int:
     p = sub.add_parser("kinds", help="list drawable objects")
     p.set_defaults(fn=cmd_kinds)
     args = ap.parse_args(sys.argv[1:] if argv is None else argv)
-    return args.fn(args)
+    try:
+        return args.fn(args)
+    except (TypeError, AttributeError, KeyError, IndexError, ValueError) as exc:
+        # the shape check names the usual mistakes; this is for the ones it does not know, so that nobody is handed a traceback
+        print(f"atlas.py: the model has a value the map cannot use ({type(exc).__name__}: {exc}). "
+              "Compare the part you last changed with an example model, then run 'atlas.py validate'.", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except UnicodeDecodeError as exc:  # say it plainly; a traceback helps nobody here
+        sys.exit(f"{os.path.basename(__file__)}: a file it had to read is not UTF-8 text ({exc.reason}, byte {exc.start}). Save it as UTF-8 and run this again.")
+    except OSError as exc:
+        sys.exit(f"{os.path.basename(__file__)}: could not read or write {exc.filename or 'a file'}: {exc.strerror or exc}.")

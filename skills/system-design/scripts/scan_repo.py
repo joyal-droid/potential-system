@@ -440,7 +440,7 @@ class Scan:
                 self.add(*FILE_HINTS[name], path)
         if name == "package.json":
             self.package_json(path)
-        elif low.startswith("requirements") and ext == ".txt" or name in ("Pipfile",):
+        elif ext == ".txt" and (low.startswith("requirements") or os.path.basename(rel_dir).lower() == "requirements") or name in ("Pipfile",):
             self.python_reqs(path)
         elif name == "pyproject.toml" or name == "setup.py" or name == "setup.cfg":
             self.pyproject(path)
@@ -463,6 +463,13 @@ class Scan:
             self.godot(path)
         elif name == "AndroidManifest.xml":
             self.android_manifest(path)
+        elif name == "ProjectVersion.txt" and os.path.basename(os.path.dirname(path)) == "ProjectSettings":
+            version = re.search(r"^m_EditorVersion:\s*(\S+)", _read(path), re.M)
+            self.add("engine", "Unity" + (f" {version.group(1)}" if version else ""), path)
+            project = os.path.dirname(os.path.dirname(path))
+            comp = self.components.setdefault(self.rel(project) or ".", {"manifests": [], "stack": set()})
+            comp["manifests"].append("ProjectSettings/ProjectVersion.txt")
+            comp["stack"].add("Unity")
         elif name == "export_presets.cfg":
             platforms = sorted(set(re.findall(r'^platform="([^"]+)"', _read(path), re.M)))
             if platforms:
@@ -534,7 +541,9 @@ class Scan:
             if migrations:
                 self.found["datastore"]["PostgreSQL (Supabase)"].update(migrations[:3])
         kinds = [label for category, label in (("engine", "game"), ("desktop", "desktop application"), ("mobile", "mobile app")) if category in self.found]
-        if "frontend" in self.found or "backend" in self.found:
+        shell = {path for category in ("desktop", "mobile") for paths in self.found.get(category, {}).values() for path in paths}
+        own_pages = any(path not in shell for paths in self.found.get("frontend", {}).values() for path in paths)
+        if "backend" in self.found or own_pages:  # page libraries inside a desktop or mobile app's own manifest are that app, not a website
             kinds.append("web application")
         categories = {
             cat: [{"name": tech, "evidence": sorted(files)[:5]} for tech, files in sorted(techs.items())]
@@ -655,4 +664,9 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except UnicodeDecodeError as exc:  # say it plainly; a traceback helps nobody here
+        sys.exit(f"{os.path.basename(__file__)}: a file it had to read is not UTF-8 text ({exc.reason}, byte {exc.start}). Save it as UTF-8 and run this again.")
+    except OSError as exc:
+        sys.exit(f"{os.path.basename(__file__)}: could not read or write {exc.filename or 'a file'}: {exc.strerror or exc}.")

@@ -20,9 +20,46 @@ def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "item"
 
 
+LIST_KEYS = ("zones", "components", "connections", "flows", "entities", "lifecycles", "deferred", "floor", "decisions", "docs", "facts")
+OBJECT_LISTS = ("zones", "components", "connections", "flows", "entities", "lifecycles")
+TEXT_KEYS = ("id", "label", "title", "kind", "from", "to", "zone")
+
+
+def shape(model) -> list:
+    """Wrong types, named in plain words, before anything else relies on them."""
+    if not isinstance(model, dict):
+        return ["the model must be one object in braces, with zones, components and connections inside it"]
+    problems = []
+    for key in LIST_KEYS:
+        if key in model and not isinstance(model[key], list):
+            problems.append(f"'{key}' must be a list in square brackets")
+    for key in OBJECT_LISTS:
+        for index, item in enumerate(model.get(key) if isinstance(model.get(key), list) else []):
+            if not isinstance(item, dict):
+                problems.append(f"{key}[{index}] must be an object in braces")
+
+    def walk(node, where):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key in TEXT_KEYS and not isinstance(value, str):
+                    problems.append(f"{where}.{key} must be text in quotes")
+                elif key == "lane" and (isinstance(value, bool) or not isinstance(value, (int, float))):
+                    problems.append(f"{where}.lane must be a number")
+                walk(value, f"{where}.{key}")
+        elif isinstance(node, list):
+            for index, value in enumerate(node[:500]):
+                walk(value, f"{where}[{index}]")
+    walk(model, "model")
+    return problems[:20]
+
+
 def load(path: str) -> dict:
-    with open(path, encoding="utf-8") as fh:
-        return normalise(json.load(fh))
+    with open(path, encoding="utf-8-sig") as fh:
+        model = json.load(fh)
+    problems = shape(model)
+    if problems:
+        raise ValueError("; ".join(problems))
+    return normalise(model)
 
 
 def normalise(model: dict) -> dict:

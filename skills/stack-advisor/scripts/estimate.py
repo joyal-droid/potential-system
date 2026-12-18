@@ -671,4 +671,9 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except OverflowError:
+        sys.exit("estimate.py: one of the numbers is too large to calculate with. Check the inputs: years, growth and sizes.")
+    except OSError as exc:
+        sys.exit(f"estimate.py: could not read or write {exc.filename or 'a file'}: {exc.strerror or exc}.")

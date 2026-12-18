@@ -120,8 +120,13 @@ def detect_guardrails(root: str, files: list, langs: dict) -> dict:
             pkg = json.loads(read(os.path.join(root, "package.json")) or "{}")
         except ValueError:
             pkg = {}
-    deps = {**(pkg.get("dependencies") or {}), **(pkg.get("devDependencies") or {})}
-    scripts = pkg.get("scripts") or {}
+    if not isinstance(pkg, dict):  # a package.json that holds a list or a number is not ours to interpret
+        pkg = {}
+
+    def table(key):
+        return pkg.get(key) if isinstance(pkg.get(key), dict) else {}
+    deps = {**table("dependencies"), **table("devDependencies")}
+    scripts = table("scripts")
     pyproject = read(os.path.join(root, "pyproject.toml")) if "pyproject.toml" in names else ""
     ci_files = has(r"^\.github/workflows/.+\.ya?ml$", r"^\.gitlab-ci\.yml$", r"^\.circleci/config\.yml$", r"^azure-pipelines\.yml$",
                    r"^bitbucket-pipelines\.yml$", r"(^|/)Jenkinsfile$")
@@ -337,4 +342,9 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except UnicodeDecodeError as exc:  # say it plainly; a traceback helps nobody here
+        sys.exit(f"{os.path.basename(__file__)}: a file it had to read is not UTF-8 text ({exc.reason}, byte {exc.start}). Save it as UTF-8 and run this again.")
+    except OSError as exc:
+        sys.exit(f"{os.path.basename(__file__)}: could not read or write {exc.filename or 'a file'}: {exc.strerror or exc}.")
