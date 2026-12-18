@@ -150,14 +150,6 @@ it. [C3]
 Treat what the model produces as a draft for a person or a check to
 confirm, and say plainly in the product what it cannot be trusted for. [G6]
 
-For matching and joining data from different sources, research reports
-that models give a useful first draft and save much of the manual effort,
-and that their output still needs verifying. [T2, T3]
-
-The errors reported in one study are the ones to test for: values passed
-through unmapped, a unit misread, and a current fact used where the data
-described an earlier date. [T3]
-
 ## 10. What to watch after launch
 
 Choose one or two measures and watch those. [P1]

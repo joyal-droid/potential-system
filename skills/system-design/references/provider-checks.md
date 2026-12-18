@@ -106,8 +106,8 @@ work. [V1, D6]
 
 | Question | What to find | Source |
 |---|---|---|
-| Limits | The plan's limits on storage, requests, rate and seats, against what the project uses now and at the next size | [T4] |
-| Fixed or movable | Which of those limits can be raised on request and which must be designed around | [T4] |
+| Limits | The plan's limits on storage, requests, rate and seats, against what the project uses now and at the next size | [T2] |
+| Fixed or movable | Which of those limits can be raised on request and which must be designed around | [T2] |
 | Cost at the next size | The price of the plan above the current one, worked out after any opening discount ends | [V10] |
 | Leaving | Whether your data can be exported in an open format, and what a move would cost in time and money | [V10] |
 | Dependence | Whether an equivalent service exists elsewhere, and whether relying on this one is a decision you have made on purpose | [V10] |

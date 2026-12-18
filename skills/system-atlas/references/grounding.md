@@ -84,7 +84,7 @@ only part of it. [G7]
 | A file, function or setting in the project | Open it. Give the path and line, and quote the words | [G1] |
 | That the code works or a test passes | Run it. Give the command and what it printed | [C1] |
 | A package or library | Look it up in its registry before you name it. A package that exists is not thereby the right one or a safe one | [G3, G6] |
-| A provider's price, plan limit, quota or feature | The provider's own page, today, with the address and the date | [G7, T4] |
+| A provider's price, plan limit, quota or feature | The provider's own page, today, with the address and the date | [G7, T2] |
 | A law, a regulator's rule, or whether a company is authorised | The official text or the regulator's own register | [V5] |
 | A research finding or a statistic | The paper or its abstract. Say which of the two you read | [G7, G8] |
 | A claim that arrives with a citation, from a tool, a search or another model | Open the cited source and find the passage. The citation alone proves nothing | [G1, G8] |

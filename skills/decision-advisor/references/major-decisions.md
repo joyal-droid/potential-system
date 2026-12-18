@@ -147,7 +147,7 @@ least. Many products mix the two. [T1]
 
 Every service you depend on limits how much you can use and how fast you can
 call it. Find those limits before you depend on it. Some can be raised on
-request and some must be designed around. [T4]
+request and some must be designed around. [T2]
 
 Dependence on one provider is acceptable when the provider gives a lot of
 value. When leaving would be very hard, write down when and why you would

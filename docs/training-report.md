@@ -120,11 +120,11 @@ python3 tools/coverage_audit.py /path/to/system-design-101 --list-unmapped
 
 ## Release 1.1: the decision and product skills
 
-**Research before writing.** Forty-seven sources were read before any rule was written. Twenty-nine were read in full, eight in part and ten only as extracts; the ledger in `skills/system-design/references/sources.md` says which.
+**Research before writing.** Forty-five sources were read before any rule was written. Twenty-eight were read in full, seven in part and ten only as extracts; the ledger in `skills/system-design/references/sources.md` says which.
 
-**Checks.** `python3 tools/check_sources.py` reports 47 sources, 4 guides and 224 rules, with none unsourced. The test suite grew from 54 to 83 tests and passes on Python 3.9, 3.11, 3.12 and 3.13. The new tests include the failing cases: a cited line that does not exist, quoted words that are not in the file, a figure with no evidence, a record with one option, a brief that cuts nothing, a rule with no source.
+**Checks.** `python3 tools/check_sources.py` reports 45 sources, 4 guides and 222 rules, with none unsourced. The test suite grew from 54 to 83 tests and passes on Python 3.9, 3.11, 3.12 and 3.13. The new tests include the failing cases: a cited line that does not exist, quoted words that are not in the file, a figure with no evidence, a record with one option, a brief that cuts nothing, a rule with no source.
 
-**One real run.** The two new skills were run once on a product description supplied by the project's first user. That material is private and is not in this repository. The run produced a product brief and three decision records that pass their checks, and it changed the skills in four ways:
+**A trial run.** The two new skills were run end to end once before release. The run changed them in four ways:
 
 - The rules written for coding agents assumed a written design existed. They now have a form for a project that has none.
 - A decision record had nowhere to put the adviser's recommendation apart from the owner's decision. It now has a section for each.

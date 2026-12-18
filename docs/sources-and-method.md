@@ -46,7 +46,7 @@ Full links are in `skills/system-design/references/further-reading.md`.
 
 Release 1.1 added four guides: confirmed facts (`grounding.md`), decisions (`major-decisions.md`), provider checks (`provider-checks.md`) and what to build first (`product-method.md`). They were written to a stricter standard than the guides above.
 
-1. **Read first.** Forty-seven sources were read before any rule was written: official documentation, standards bodies and regulators, peer-reviewed research, and the original essays the usual advice traces back to.
+1. **Read first.** Forty-five sources were read before any rule was written: official documentation, standards bodies and regulators, peer-reviewed research, and the original essays the usual advice traces back to.
 2. **Record how much was read.** The ledger, [`sources.md`](../skills/system-design/references/sources.md), says for each source whether it was read in full, in part, or only as extracts such as an abstract.
 3. **A source on every rule.** Each paragraph, list item and table row carries the ID of the source it comes from. Three other tags mark what is not a claim: how the skill works, a default the owner can change, and an invented example.
 4. **Enforced.** `tools/check_sources.py` fails when a rule has no tag or names a source the ledger does not define. It runs with the other checks on every push.

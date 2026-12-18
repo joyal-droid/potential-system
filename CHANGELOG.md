@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 (2026-12-18)
+
+- The product guide and the source list were trimmed. The list now has 45 sources and the four sourced guides hold 222 rules.
+- Plainer wording in the settings table of the source list and in the test report.
+
 ## 1.1.0 (2026-12-18)
 
 Decisions, what to build first, and no invented facts. Built from 47 sources that were read first; the list is in `skills/system-design/references/sources.md`.

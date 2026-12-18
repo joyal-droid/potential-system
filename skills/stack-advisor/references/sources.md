@@ -316,19 +316,7 @@ what is recorded here.
 - Read: Part (the tenant isolation page in full; the page on the three models as extracts)
 - Gives: every product serving several customers must keep each customer's data out of reach of the others whatever design it uses; separate resources for each customer isolate best and cost most; shared tables separated by row-level rules cost least; mixtures are common.
 
-### T2 Schema Matching with Large Language Models: an Experimental Study
-- By: Parciak and others (Hasselt University), VLDB 2024 workshop
-- Address: https://arxiv.org/abs/2407.11852
-- Read: Part (about two thirds)
-- Gives: language models matching the columns of two data sets did better than a plain text comparison when given a moderate amount of context; the authors present this as a first draft for a person to verify.
-
-### T3 Automatic End-to-End Data Integration using Large Language Models
-- By: Steiner and Bizer (University of Mannheim), 2026
-- Address: https://arxiv.org/abs/2603.10547
-- Read: Full
-- Gives: on three small test cases a model configured a data-joining pipeline about as well as engineers and much faster; its errors included values passed through unmapped, a misread unit and current facts used where the data described an earlier date; the authors call the results indicative only.
-
-### T4 Manage service quotas and constraints, AWS Well-Architected Framework
+### T2 Manage service quotas and constraints, AWS Well-Architected Framework
 - By: Amazon Web Services
 - Address: https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/manage-service-quotas-and-constraints.html
 - Read: Full
@@ -346,6 +334,6 @@ what is recorded here.
 
 | Setting | Default | Why this default |
 |---|---|---|
-| What to do with a fact that cannot be confirmed | Refuse to state it | Asked for by the project these guides were first written for. The softer choice, stating it with a label, is one line in the project profile. |
-| When an agent must stop and ask | Only when the choice is hard or costly to undo | Asked for by the same project, and in line with [D1] and [C4]. |
+| What to do with a fact that cannot be confirmed | Refuse to state it | The cautious choice: a value that is left out cannot be acted on by mistake, and [G1] advises letting a model say that it does not know. The softer choice, stating it with a label, is one line in the project profile. |
+| When an agent must stop and ask | Only when the choice is hard or costly to undo | In line with [D1] and [C4]: slow down for what is hard to reverse, and have a person approve a high-impact action. |
 | How old a checked fact may be | 90 days | A round figure, not a finding. Prices and plan limits can change sooner: check them on the day. |
