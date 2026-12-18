@@ -2,10 +2,12 @@ name: checks on macOS
 
 # Runs on request: the Actions tab, "checks on macOS", "Run workflow".
 #
-# These are the same steps as ci.yml. They are kept out of the checks that run on every push because
-# GitHub is often short of Mac machines. A job that waits too long for one is cancelled, which would
-# mark a push as failed when nothing is wrong with it. Here the two jobs run one after the other, so
-# only one Mac is needed at a time, and each may wait longer.
+# These are the same commands as ci.yml. They are kept out of the checks that run on every push
+# because GitHub is often short of Mac machines: a job that has waited 15 minutes for one is
+# cancelled, which would mark a push as failed when nothing is wrong with it.
+#
+# Both Python versions run in one job, on one machine. With a job for each, the first got a Mac
+# and the second was cancelled while waiting for one.
 on:
   workflow_dispatch:
 
@@ -14,28 +16,41 @@ permissions:
 
 jobs:
   test:
-    name: macOS, Python ${{ matrix.python }}
+    name: macOS, Python 3.9 and 3.15
     runs-on: macos-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        python: ["3.9", "3.15"]   # the oldest supported Python and the newest stable one
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
     steps:
-      # Keep these steps the same as in ci.yml.
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+
+      - name: Use the oldest supported Python
+        uses: actions/setup-python@v7
         with:
-          python-version: ${{ matrix.python }}
-      - name: Tests
+          python-version: "3.9"
+      - name: Confirm that python is 3.9
+        run: python -c "import sys; assert sys.version_info[:2] == (3, 9), sys.version"
+      - name: Tests (3.9)
         run: python -m unittest discover -s tests -v
-      - name: Validate skills and shared files
+      - name: Validate skills and shared files (3.9)
         run: python tools/validate_skills.py
-      - name: Committed examples match a fresh build
+      - name: Committed examples match a fresh build (3.9)
         run: python tools/build_examples.py --check
-      - name: Build the example maps and open them in a headless browser
+      - name: Build the example maps and open them in a headless browser (3.9)
+        run: python tools/build_examples.py --no-screenshot --require-browser
+
+      - name: Use the newest stable Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - name: Confirm that python is 3.15
+        run: python -c "import sys; assert sys.version_info[:2] == (3, 15), sys.version"
+      - name: Tests (3.15)
+        run: python -m unittest discover -s tests -v
+      - name: Validate skills and shared files (3.15)
+        run: python tools/validate_skills.py
+      - name: Committed examples match a fresh build (3.15)
+        run: python tools/build_examples.py --check
+      - name: Build the example maps and open them in a headless browser (3.15)
         run: python tools/build_examples.py --no-screenshot --require-browser

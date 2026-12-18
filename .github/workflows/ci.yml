@@ -34,7 +34,7 @@ jobs:
       run:
         shell: bash   # the same shell everywhere, so a failing line stops the step on Windows too
     steps:
-      # Keep these steps the same as in macos.yml.
+      # macos.yml runs these same commands. A test compares the two files.
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:

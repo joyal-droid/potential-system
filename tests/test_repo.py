@@ -13,13 +13,16 @@ class Repository(unittest.TestCase):
         done = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "validate_skills.py")], capture_output=True, encoding="utf-8", errors="replace")
         self.assertEqual(done.returncode, 0, done.stdout)
 
-    def test_the_macos_checks_run_the_same_steps_as_the_checks_on_every_push(self):
-        def steps(name):
+    def test_the_macos_checks_run_the_same_commands_as_the_checks_on_every_push(self):
+        def commands(name):
             with open(os.path.join(ROOT, ".github", "workflows", name), encoding="utf-8") as fh:
-                lines = fh.read().split("    steps:\n", 1)[1].splitlines()
-            return [line for line in lines if not line.strip().startswith("#")]
-        self.assertGreater(len(steps("ci.yml")), 8)
-        self.assertEqual(steps("ci.yml"), steps("macos.yml"))
+                found = [line.split("run:", 1)[1].strip() for line in fh if line.strip().startswith("run:")]
+            return [command for command in found if command and "sys.version_info" not in command]
+        every_push, macos = commands("ci.yml"), commands("macos.yml")
+        self.assertEqual(len(every_push), 4)
+        self.assertEqual(sorted(set(macos)), sorted(every_push))
+        for command in every_push:  # once for each Python version
+            self.assertEqual(macos.count(command), 2, command)
 
     def test_glossary_terms_are_unique_and_plain(self):
         with open(os.path.join(ROOT, "skills", "system-design", "assets", "glossary.json"), encoding="utf-8") as fh:

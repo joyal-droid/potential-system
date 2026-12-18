@@ -20,7 +20,7 @@ make package      # dist/<skill>.skill
 
 Or without make (on Windows, `python` or `py` in place of `python3`): `python3 -m unittest discover -s tests`, `python3 tools/validate_skills.py`, `python3 tools/build_examples.py --check`, and `python3 tools/build_examples.py` to rebuild.
 
-The same checks run on GitHub for every push and pull request, on Linux and Windows, with Python 3.9 and the newest stable Python. The macOS run is a separate workflow started by hand from the Actions tab (`.github/workflows/macos.yml`). Start it before a release, and after any change that touches files, paths, line endings or the browser check. A test keeps its steps identical to the main checks.
+The same checks run on GitHub for every push and pull request, on Linux and Windows, with Python 3.9 and the newest stable Python. The macOS run is a separate workflow started by hand from the Actions tab (`.github/workflows/macos.yml`). Start it before a release, and after any change that touches files, paths, line endings or the browser check. It runs both Python versions on one machine, and a test keeps its commands the same as the main checks.
 
 ## Working on every operating system
 
