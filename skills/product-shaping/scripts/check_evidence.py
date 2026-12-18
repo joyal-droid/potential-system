@@ -206,6 +206,10 @@ class Document:
                 yield block[0][0], [c.lower() for c in block[0][1]], block[2:]
             block = []
 
+    def _is_project_file(self, token: str) -> bool:
+        """A name the shape test does not take for a file (no extension, or a space in it) that is one in this project."""
+        return not token.startswith(("http", "-")) and self._file_for(token)[3] is not None
+
     def _file_for(self, token: str):
         rel, first, last = split_path(token)
         full, problem = resolve(self.root, rel)
@@ -303,7 +307,7 @@ class Document:
         ticks = TICK.findall(where)
         quotes = [a or b for a, b in QUOTE.findall(TICK.sub(" ", where))]
         if basis == "seen":
-            files = [t for t in ticks if is_file_token(t)]
+            files = [t for t in ticks if is_file_token(t) or self._is_project_file(t)]
             if not files:
                 self.add("error", "seen", f"{row} is Seen but names no file: put the path in backticks", line)
             for index, token in enumerate(files):

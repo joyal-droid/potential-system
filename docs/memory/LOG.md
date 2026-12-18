@@ -2,6 +2,17 @@
 
 What was done, what comes next and what is still open, newest first.
 
+## 2026-12-18: Release 1.2.2 prepared: eleven faults fixed in the scanners, the connect step and the evidence checker
+
+- Done: The stack scan reads Rust and Godot projects, reports version control and names other repositories kept inside a folder
+- Done: The quality scan counts GDScript and sees Rust tests written beside the code
+- Done: A read-only instruction file is refused in plain words before anything changes
+- Done: A cloud session that continued this work received the working agreement and the memory summary without being asked
+- Next: Run the evaluation cases with independent agents
+- Next: Write sizing guidance for desktop programs and games from sources, if the owner wants it
+- Next: Bring the older guides to a source on every rule, if the owner wants it
+- Open: Whether a linked skill folder loads natively; see the product brief
+
 ## 2026-12-18: Released the project memory; fixed linked folders found by the macOS checks
 
 - Done: Project memory skill and one-command connect released

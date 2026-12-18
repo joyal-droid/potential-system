@@ -300,8 +300,20 @@ def ensure_hook(root: str) -> str:
     return "set a session-start command in .claude/settings.json"
 
 
+def read_only(root: str) -> list:
+    """The files this program writes that exist and cannot be written. Checked first, so a refusal leaves nothing half done."""
+    names = ("AGENTS.md", "CLAUDE.md", ".claude/CLAUDE.md", ".claude/settings.json", MEMORY, LOG)
+    paths = [(rel, os.path.join(root, *rel.split("/"))) for rel in names]
+    return [rel for rel, path in paths if os.path.isfile(path) and not os.access(path, os.W_OK)]
+
+
 def cmd_init(args) -> int:
     root, done = args.root, []
+    locked = read_only(root)
+    if locked:
+        print(f"memory.py: {', '.join(locked)} cannot be written (read-only). Nothing was changed. "
+              "Make the file writable and run this again.", file=sys.stderr)
+        return 1
     for rel, content in ((MEMORY, _read(TEMPLATE)), (LOG, "# Log\n\nWhat was done, what comes next and what is still open, newest first.\n")):
         path = os.path.join(root, *rel.split("/"))
         if not os.path.exists(path):
@@ -448,6 +460,12 @@ def main(argv=None) -> int:
     except ValueError as exc:
         print(f"memory.py: {exc}", file=sys.stderr)
         return 2
+    except OSError as exc:
+        if args.command == "hook":
+            return 0  # a session must start even when the summary cannot be read
+        print(f"memory.py: could not read or write {exc.filename or 'a file'}: {exc.strerror or exc}. "
+              "Check that the file is not read-only or open elsewhere, then run this again.", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

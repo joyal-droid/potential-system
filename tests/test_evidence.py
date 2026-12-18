@@ -32,6 +32,18 @@ def codes(report, level="error"):
 
 
 class Evidence(unittest.TestCase):
+    def test_a_file_with_no_extension_or_with_a_space_in_its_name_can_be_cited(self):
+        files = {"LICENSE": "MIT License\n\nCopyright (c) someone\n", "Play Game.bat": "@echo off\nrem Opens the newest build.\n"}
+        text = ("## What we know\n\n" + HEAD +
+                '| E1 | The licence is MIT | Seen | `LICENSE:1` "MIT License" | |\n'
+                '| E2 | A launcher starts the game | Seen | `Play Game.bat` "Opens the newest build" | |\n')
+        code, report = check(text, files)
+        self.assertEqual(codes(report), [])
+        code, report = check(text.replace("MIT License", "Apache License"), files)
+        self.assertEqual(codes(report), ["quote"])
+        code, report = check(text, {"README.md": "x\n"})  # the same document against another project
+        self.assertEqual(codes(report), ["seen", "seen"])
+
     def test_a_document_whose_facts_are_all_tied_to_evidence_passes(self):
         text = ("The plan stores 8 GB [E3] and the timeout is set in code [E1].\n\n## What we know\n\n" + HEAD +
                 '| E1 | The timeout is thirty seconds | Seen | `src/app.py:2` "timeout = 30" | |\n'

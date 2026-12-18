@@ -1,6 +1,7 @@
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -88,6 +89,27 @@ class Connect(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertIn("left alone", out)
             self.assertEqual(read(tmp, ".claude/settings.json"), "{ not json")
+
+    def test_a_read_only_instruction_file_is_refused_plainly_and_nothing_is_half_done(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project(tmp)
+            write(tmp, "AGENTS.md", "# Our rules\n\nKeep it simple.\n")
+            path = os.path.join(tmp, "AGENTS.md")
+            os.chmod(path, stat.S_IREAD)
+            try:
+                if os.access(path, os.W_OK):
+                    self.skipTest("this user can write a read-only file")
+                code, out, err = run(tmp, "init")
+                self.assertEqual(code, 1)
+                self.assertIn("AGENTS.md cannot be written (read-only). Nothing was changed.", err)
+                self.assertNotIn("Traceback", err)
+                self.assertFalse(os.path.exists(os.path.join(tmp, "docs", "memory")))
+                self.assertFalse(os.path.exists(os.path.join(tmp, "CLAUDE.md")))
+            finally:
+                os.chmod(path, stat.S_IREAD | stat.S_IWRITE)
+            code, out, err = run(tmp, "init")
+            self.assertEqual(code, 0, err)
+            self.assertIn("Keep it simple.", read(tmp, "AGENTS.md"))
 
     def test_the_installer_can_connect_a_project_in_one_command(self):
         with tempfile.TemporaryDirectory() as tmp:

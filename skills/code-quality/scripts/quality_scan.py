@@ -28,7 +28,8 @@ LANGS = {".py": "Python", ".js": "JavaScript", ".jsx": "JavaScript", ".mjs": "Ja
          ".ts": "TypeScript", ".tsx": "TypeScript", ".go": "Go", ".rs": "Rust", ".java": "Java", ".kt": "Kotlin",
          ".rb": "Ruby", ".php": "PHP", ".cs": "C#", ".swift": "Swift", ".dart": "Dart", ".ex": "Elixir", ".exs": "Elixir",
          ".scala": "Scala", ".c": "C", ".h": "C", ".cpp": "C++", ".hpp": "C++", ".vue": "Vue", ".svelte": "Svelte",
-         ".sql": "SQL", ".sh": "Shell"}
+         ".sql": "SQL", ".sh": "Shell", ".gd": "GDScript"}
+INLINE_TEST = re.compile(r"^[ \t]*#\[(?:\w+::)?test\b", re.M)  # Rust keeps unit tests beside the code they test
 TYPED = {"TypeScript", "Go", "Rust", "Java", "Kotlin", "C#", "Swift", "Dart", "Scala"}
 TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|spec|specs|e2e|cypress|playwright)(/|$)|(^|/)test_[^/]+\.py$|_test\.(py|go|rb|exs?)$"
                        r"|\.(test|spec)\.[cm]?[jt]sx?$|Tests?\.(java|kt|cs|swift)$|_spec\.rb$", re.I)
@@ -185,7 +186,7 @@ def scan(root: str, max_files: int, since: str) -> dict:
     files, truncated = walk(root, max_files)
     langs, loc_by_file, test_loc, code_loc = {}, {}, 0, 0
     markers = {"TODO": 0, "FIXME": 0, "HACK": 0, "XXX": 0}
-    suppressions, skipped, long_funcs = 0, [], []
+    suppressions, skipped, long_funcs, inline_tests = 0, [], [], 0
     for rel in files:
         ext = os.path.splitext(rel)[1].lower()
         lang = LANGS.get(ext)
@@ -210,7 +211,11 @@ def scan(root: str, max_files: int, since: str) -> dict:
             suppressions += len(SUPPRESS.findall(text))
             if ext == ".py":
                 long_funcs += python_long_functions(rel, text)
+            elif ext == ".rs":
+                inline_tests += len(INLINE_TEST.findall(text))
     guard, tracked_env, _, _ = detect_guardrails(root, files, langs)
+    if inline_tests and not guard.get("tests"):
+        guard["tests"] = [f"{inline_tests} test functions inside source files"]
     level, missing_next, ladder = -1, [], []
     for num, name, keys in LADDER:
         missing = [LABELS[k] for k in keys if not guard.get(k)]
@@ -231,7 +236,8 @@ def scan(root: str, max_files: int, since: str) -> dict:
     return {
         "root": os.path.abspath(root), "files_scanned": len(files), "truncated": truncated,
         "languages": dict(sorted(langs.items(), key=lambda kv: -kv[1])),
-        "lines": {"code": code_loc, "tests": test_loc, "test_to_code_ratio": round(test_loc / code_loc, 2) if code_loc else None},
+        "lines": {"code": code_loc, "tests": test_loc, "test_to_code_ratio": round(test_loc / code_loc, 2) if code_loc else None,
+                  "inline_test_functions": inline_tests},
         "guardrails": {k: v for k, v in guard.items()},
         "ladder": {"level_met": level, "levels": ladder, "missing_for_next_level": missing_next},
         "warnings": ([f"{len(tracked_env)} .env file(s) are tracked by git ({', '.join(tracked_env[:3])}): remove them from history and rotate anything they contain"] if tracked_env else []),
@@ -250,6 +256,8 @@ def to_markdown(r: dict) -> str:
     L.append(f"- Languages: {langs}")
     ratio = r["lines"]["test_to_code_ratio"]
     L.append(f"- Code: {r['lines']['code']:,} lines; tests: {r['lines']['tests']:,} lines" + (f" (ratio {ratio})" if ratio is not None else ""))
+    if r["lines"].get("inline_test_functions"):
+        L.append(f"- Test functions written beside the code: {r['lines']['inline_test_functions']:,} (not in the line counts above, which only see test files)")
     lad = r["ladder"]
     met = lad["level_met"]
     L.append(f"- Guardrail ladder: " + (f"level {met} met ({lad['levels'][met]['name']})" if met >= 0 else "level 0 not yet met"))

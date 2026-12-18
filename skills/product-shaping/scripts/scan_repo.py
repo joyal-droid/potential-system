@@ -33,6 +33,7 @@ EXT_LANG = {
     ".php": "PHP", ".rs": "Rust", ".cs": "C#", ".swift": "Swift", ".dart": "Dart", ".ex": "Elixir",
     ".exs": "Elixir", ".scala": "Scala", ".c": "C", ".h": "C", ".cpp": "C++", ".cc": "C++", ".hpp": "C++",
     ".sql": "SQL", ".vue": "Vue", ".svelte": "Svelte", ".sh": "Shell", ".tf": "HCL", ".m": "Objective-C",
+    ".gd": "GDScript", ".gdshader": "Godot shader",
 }
 
 # (category, technology) keyed by dependency name. Matched against exact names and,
@@ -43,6 +44,8 @@ DEPS = {
     "nuxt": ("frontend", "Nuxt"), "svelte": ("frontend", "Svelte"), "@sveltejs/kit": ("frontend", "SvelteKit"),
     "@angular/core": ("frontend", "Angular"), "@remix-run/*": ("frontend", "Remix"), "astro": ("frontend", "Astro"),
     "solid-js": ("frontend", "SolidJS"), "react-native": ("mobile", "React Native"), "expo": ("mobile", "Expo"),
+    "wry": ("desktop", "WebView window (wry)"), "tao": ("desktop", "native window (tao)"), "tauri": ("desktop", "Tauri"),
+    "rusqlite": ("datastore", "SQLite"), "cedar-policy": ("auth", "Cedar policy engine"),
     "electron": ("desktop", "Electron"), "tailwindcss": ("frontend", "Tailwind CSS"), "htmx.org": ("frontend", "htmx"),
     "flutter": ("mobile", "Flutter"),
     # back-end frameworks
@@ -210,6 +213,8 @@ class Scan:
         self.notes = []
         self.files_seen = 0
         self.truncated = False
+        self.depth_reached = 0
+        self.embedded = []
 
     def rel(self, path: str) -> str:
         return os.path.relpath(path, self.root).replace(os.sep, "/")
@@ -314,6 +319,29 @@ class Scan:
                 if needle in key:
                     self.add(category, tech, path)
 
+    def component(self, path, manifest: str, stack: str, library: bool = False):
+        comp = self.components.setdefault(self.rel(os.path.dirname(path)) or ".", {"manifests": [], "stack": set()})
+        if manifest not in comp["manifests"]:
+            comp["manifests"].append(manifest)
+        comp["stack"].add(stack)
+        if library:
+            comp["library"] = True
+
+    def cargo(self, path):
+        text = _read(path)
+        self.generic_names(path, r"^\s*([a-zA-Z0-9_-]+)\s*=\s*(?:\"|\{)")
+        if re.search(r"^\[workspace\]", text, re.M):
+            self.add("build", "Cargo workspace", path)
+        if re.search(r"^\[package\]", text, re.M):
+            folder = os.path.dirname(path)
+            is_library = os.path.isfile(os.path.join(folder, "src", "lib.rs")) and not os.path.isfile(os.path.join(folder, "src", "main.rs"))
+            self.component(path, "Cargo.toml", "Rust", library=is_library)
+
+    def godot(self, path):
+        version = re.search(r'config/features=PackedStringArray\("([0-9][0-9.]*)"', _read(path))
+        self.add("engine", "Godot" + (f" {version.group(1)}" if version else ""), path)
+        self.component(path, "project.godot", "Godot")
+
     def dotnet(self, path):
         names = re.findall(r'PackageReference\s+Include="([^"]+)"', _read(path))
         text = _read(path)
@@ -323,23 +351,36 @@ class Scan:
 
     # ---- walk
     def run(self, max_files: int):
-        for dirpath, dirnames, filenames in os.walk(self.root):
-            dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not d.endswith(".egg-info"))
-            rel_dir = self.rel(dirpath)
-            depth = 0 if rel_dir == "." else rel_dir.count("/") + 1
-            if depth > 8:
-                dirnames[:] = []
+        """Read folders level by level, so that what sits near the top is seen before a deep tree of assets uses up the limit."""
+        queue = [(self.root, 0)]
+        while queue:
+            dirpath, depth = queue.pop(0)
+            try:
+                entries = sorted(os.scandir(dirpath), key=lambda e: e.name)
+            except OSError:
                 continue
-            for name in sorted(filenames):
+            rel_dir = self.rel(dirpath)
+            self.depth_reached = max(self.depth_reached, depth)
+            for entry in entries:
+                try:
+                    is_dir = entry.is_dir(follow_symlinks=False)
+                except OSError:
+                    continue
+                if is_dir:
+                    if depth < 8 and entry.name not in SKIP_DIRS and not entry.name.endswith(".egg-info"):
+                        if os.path.exists(os.path.join(entry.path, ".git")):  # a repository of its own, kept inside this one
+                            self.embedded.append(self.rel(entry.path))
+                        else:
+                            queue.append((entry.path, depth + 1))
+                    continue
                 self.files_seen += 1
                 if self.files_seen > max_files:
                     self.truncated = True
                     return
-                path = os.path.join(dirpath, name)
-                ext = os.path.splitext(name)[1].lower()
+                ext = os.path.splitext(entry.name)[1].lower()
                 if ext in EXT_LANG:
                     self.languages[EXT_LANG[ext]] += 1
-                self.inspect(path, name, ext, rel_dir)
+                self.inspect(entry.path, entry.name, ext, rel_dir)
 
     def inspect(self, path, name, ext, rel_dir):
         low = name.lower()
@@ -370,7 +411,13 @@ class Scan:
             except (ValueError, AttributeError):
                 pass
         elif name == "Cargo.toml":
-            self.generic_names(path, r"^\s*([a-zA-Z0-9_-]+)\s*=\s*(?:\"|\{)")
+            self.cargo(path)
+        elif name == "project.godot":
+            self.godot(path)
+        elif name == "export_presets.cfg":
+            platforms = sorted(set(re.findall(r'^platform="([^"]+)"', _read(path), re.M)))
+            if platforms:
+                self.notes.append(f"{self.rel(path)}: exports for {', '.join(platforms)}")
         elif name == "mix.exs":
             self.generic_names(path, r"\{:([a-z0-9_]+),")
         elif name == "pubspec.yaml":
@@ -401,16 +448,25 @@ class Scan:
                 self.add("ci", "Buildkite", path)
             else:
                 self.yaml_kind(path)
-        elif name in ENV_EXAMPLE_NAMES:
-            self.env_example(path)
+        elif name in ENV_EXAMPLE_NAMES or (low.startswith(".env") and low.endswith((".example", ".sample", ".template", ".dist"))):
+            self.env_example(path)  # a file of key names for others to copy; a real .env is never opened
         elif ext == ".xcodeproj" or name == "Package.swift":
             self.add("mobile", "iOS / Swift", path)
+        if name in ("AGENTS.md", "CLAUDE.md") or (rel_dir + "/").startswith(".cursor/rules/"):
+            self.add("agents", "instructions for coding agents", path)
         if low in ("architecture.md", "design.md", "system-design.md") or re.search(r"(^|/)(adr|adrs|decisions)(/|$)", rel_dir + "/"):
             self.add("docs", "existing architecture docs / ADRs", path)
         if re.search(r"(^|/)(migrations|migrate)(/|$)", rel_dir + "/") and ext in (".sql", ".py", ".rb", ".ts", ".js"):
             self.add("data", "schema migrations", os.path.dirname(path))
 
     def result(self) -> dict:
+        if "Supabase" in self.found.get("platform", {}):  # its database is Postgres; the migrations are the evidence
+            migrations = sorted(p for p in self.found.get("data", {}).get("schema migrations", ()) if "supabase" in p.split("/"))
+            if migrations:
+                self.found["datastore"]["PostgreSQL (Supabase)"].update(migrations[:3])
+        kinds = [label for category, label in (("engine", "game"), ("desktop", "desktop application"), ("mobile", "mobile app")) if category in self.found]
+        if "frontend" in self.found or "backend" in self.found:
+            kinds.append("web application")
         categories = {
             cat: [{"name": tech, "evidence": sorted(files)[:5]} for tech, files in sorted(techs.items())]
             for cat, techs in sorted(self.found.items())
@@ -419,10 +475,22 @@ class Scan:
             {"path": path, "manifests": sorted(set(c["manifests"])), "stack": sorted(c["stack"])}
             for path, c in sorted(self.components.items())
         ]
-        deployables = [c for c in components if c["path"] != "."]
+        version_control, folder = None, self.root
+        while True:  # the project may be a folder inside a larger repository
+            if os.path.exists(os.path.join(folder, ".git")):
+                version_control = "git"
+                break
+            parent = os.path.dirname(folder)
+            if parent == folder:
+                break
+            folder = parent
+        libraries = {path for path, c in self.components.items() if c.get("library")}
+        deployables = [c for c in components if c["path"] != "." and c["path"] not in libraries]
         summary = {
             "primary_languages": [name for name, _ in self.languages.most_common(4)],
-            "has_code": bool(self.languages),
+            "has_code": bool(self.languages) or bool(self.components),
+            "kinds": kinds,
+            "version_control": version_control,
             "is_monorepo": "monorepo" in self.found or len(deployables) >= 2,
             "component_count": len(components),
             "datastores": sorted(self.found.get("datastore", {})),
@@ -436,6 +504,8 @@ class Scan:
             "root": self.root,
             "files_scanned": min(self.files_seen, 10**9),
             "truncated": self.truncated,
+            "depth_reached": self.depth_reached,
+            "embedded_repositories": sorted(self.embedded),
             "summary": summary,
             "languages": [{"name": n, "files": c} for n, c in self.languages.most_common(12)],
             "components": components,
@@ -451,9 +521,11 @@ def to_markdown(r: dict) -> str:
     if not s["has_code"]:
         L.append("No source code detected. Treat this as a greenfield design.")
         return "\n".join(L) + "\n"
+    L.append(f"- Kind of system: {', '.join(s.get('kinds') or []) or 'not determined from the files'}")
     L.append(f"- Languages: {', '.join(s['primary_languages']) or 'none detected'}")
     L.append(f"- Components with their own manifest: {s['component_count']}{' (monorepo)' if s['is_monorepo'] else ''}")
     L.append(f"- Data stores: {', '.join(s['datastores']) or 'none detected'}")
+    L.append(f"- Version control: {s.get('version_control') or 'none found in this folder or above it'}")
     L.append(f"- CI: {'yes' if s['has_ci'] else 'no'}; IaC: {'yes' if s['has_iac'] else 'no'}; containers: {'yes' if s['has_containers'] else 'no'}; Kubernetes: {'yes' if s['has_kubernetes'] else 'no'}")
     L.append("")
     L.append("| Category | Technology | Evidence |")
@@ -461,12 +533,23 @@ def to_markdown(r: dict) -> str:
     for category, items in r["detected"].items():
         for item in items:
             L.append(f"| {category} | {item['name']} | {', '.join('`' + e + '`' for e in item['evidence'][:3])} |")
+    embedded = r.get("embedded_repositories") or []
+    if embedded:
+        L.append("")
+        L.append(f"Other repositories kept inside this folder ({len(embedded)}), not read and not counted as part of this system: "
+                 + ", ".join(f"`{e}`" for e in embedded[:8]) + (f" and {len(embedded) - 8} more" if len(embedded) > 8 else ""))
+    if r.get("notes"):
+        L.append("")
+        L += [f"- {note}" for note in r["notes"][:8]]
     if r["env_keys"]:
         L.append("")
         L.append("Environment keys named in example env files: " + ", ".join(f"`{k}`" for k in r["env_keys"][:25]))
     if r["truncated"]:
         L.append("")
-        L.append("_Scan stopped at the file limit; results are partial._")
+        L.append(f"_Scan stopped at the file limit while reading folders {r.get('depth_reached', 0)} levels down. Everything nearer the top was read; deeper folders are partial._")
+    if set(s.get("kinds") or []) & {"game", "desktop application"} and "web application" not in (s.get("kinds") or []):
+        L.append("")
+        L.append("_The sizing tiers in these skills were written for systems that serve requests over a network. For this kind of system, do not force a tier: use the parts that still apply (confirmed facts, decisions, code quality, memory, the map) and say so._")
     return "\n".join(L) + "\n"
 
 

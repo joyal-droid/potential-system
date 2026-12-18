@@ -57,15 +57,16 @@ Generated from `docs/memory/MEMORY.md`, `docs/memory/LOG.md` and the documents l
 - 2026-12-18: Ask the owner a few questions about what they expect before building a new feature
 - 2026-12-18: Push to main, and only after every check passes locally. Never rewrite published history without the owner's explicit agreement
 
-**Where the work stands** (2026-12-18: Released the project memory; fixed linked folders found by the macOS checks)
-- Done: Project memory skill and one-command connect released
-- Done: This repository connected to its own memory
-- Done: A project reached through a linked folder is now recognised
-- Next: Start a fresh session here and confirm it states the standing instructions unprompted
+**Where the work stands** (2026-12-18: Release 1.2.2 prepared: eleven faults fixed in the scanners, the connect step and the evidence checker)
+- Done: The stack scan reads Rust and Godot projects, reports version control and names other repositories kept inside a folder
+- Done: The quality scan counts GDScript and sees Rust tests written beside the code
+- Done: A read-only instruction file is refused in plain words before anything changes
+- Done: A cloud session that continued this work received the working agreement and the memory summary without being asked
 - Next: Run the evaluation cases with independent agents
+- Next: Write sizing guidance for desktop programs and games from sources, if the owner wants it
 - Next: Bring the older guides to a source on every rule, if the owner wants it
 - Open: Whether a linked skill folder loads natively; see the product brief
-Before that: 2026-12-18 Built the project memory and connected this repository to it. Full log: `docs/memory/LOG.md`.
+Before that: 2026-12-18 Released the project memory; fixed linked folders found by the macOS checks; 2026-12-18 Built the project memory and connected this repository to it. Full log: `docs/memory/LOG.md`.
 
 **Lessons**
 - 2026-12-18: Ask the owner before publishing anything that traces back to their private work, however general it looks.

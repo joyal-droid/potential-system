@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.2 (2026-12-18)
+
+Faults found by running the programs on projects of kinds the examples did not cover.
+
+- **The stack scan reads more kinds of project.** A Rust project is understood: a Cargo workspace, its library crates, a desktop window built with `tao` and `wry` or with Tauri, SQLite through `rusqlite`, the Cedar policy engine. A Godot project is recognised as a game, with its engine version and export targets, and GDScript is counted. A Supabase project with migrations is reported as having a Postgres database. Rules files for coding agents are listed.
+- **It says what it could not see before.** Whether the project is under version control, in this folder or above it. Which other repositories are kept inside the folder: they are named, not read and not counted as part of the system. When the sizing tiers do not fit the kind of system (a desktop program, a game), it says so.
+- **A deep tree no longer hides the top.** Folders are read level by level, so the project at the top is seen before a tree of assets uses up the file limit.
+- **Example settings files.** Names such as `.env.local.example` are read for key names. A real settings file is still never opened, and a test now holds that.
+- **The quality scan** counts GDScript and sees Rust tests written beside the code.
+- **Connecting a project whose instruction file is read-only** is refused first, in plain words, and nothing is changed. Before, it stopped with a program error and left the project half set up.
+- **The evidence checker** accepts a real file that has no extension or has a space in its name.
+- Eleven new tests (106 in total). The first four scan tests fail on 1.2.1.
+
 ## 1.2.1 (2026-12-18)
 
 Found by the macOS checks on GitHub.
