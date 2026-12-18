@@ -39,7 +39,7 @@ Three errors noticed in the source material were deliberately not carried over (
 
 ## 3. Automated tests
 
-`python3 -m unittest discover -s tests` runs 53 tests in about ten seconds.
+`python3 -m unittest discover -s tests` runs 54 tests in about ten seconds.
 
 | Area | What is checked |
 |---|---|
@@ -85,6 +85,7 @@ Both designs and all three maps were opened and looked at. On the first, the jou
 | Review before running on Windows | Output piped on Windows would stop on characters outside its legacy code page. The browser check built a wrong file address for Windows drives and for folder names containing `#`, used the profile of a browser the person might have open, and knew one Windows location for browsers. Documents edited in place lost Windows line endings. The build report stored absolute paths of the machine, and the page carried a build date it never showed, so two builds of the same input differed | All fixed, each with a test. Eleven of the 14 new tests fail on 1.0.0 |
 | First run on Windows | 52 of 53 tests passed. The one failure was a test comparing two spellings of the same path | Paths are normalised |
 | Review before running on macOS | A new test would have found the Mac's real browser instead of the stand-in it was looking for | The search locations are a named constant that the test replaces |
+| The run on `main` | Five jobs passed. GitHub cancelled the sixth, macOS with Python 3.9, after 15 minutes without assigning it a machine, and that marked the run as failed. Its notice: capacity constraints for macOS arm64 machines | macOS moved to its own workflow, started on request, where the two jobs run one after the other and may wait longer. A test keeps its steps identical to the main checks |
 
 ## 6. Outside validation
 
@@ -95,7 +96,7 @@ Both designs and all three maps were opened and looked at. On the first, the jou
 | `npx skills add` (the Agent Skills installer) | Found and installed all six into a fresh project; installed programs ran from there |
 | `install.py` | Installed into a temporary project; refused to overwrite a folder that was not one of these skills |
 | Mermaid command-line renderer | The generated data-model and lifecycle diagrams in the example rendered without error |
-| GitHub Actions, 18 December 2026, six machines | Ubuntu 24.04 with Python 3.9.25, Ubuntu 26.04 with 3.15.3, Windows Server 2025 with 3.9.13 and 3.15.3, macOS 26 on Apple silicon with 3.9.13 and 3.15.3. On each: all 53 tests passed with none skipped, the six skills validated, the committed examples matched a fresh build byte for byte, and the three example maps passed their self-test in the machine's headless browser |
+| GitHub Actions, 18 December 2026 | One run on six machines: Ubuntu 24.04 with Python 3.9.25, Ubuntu 26.04 with 3.15.3, Windows Server 2025 with 3.9.13 and 3.15.3, macOS 26 on Apple silicon with 3.9.13 and 3.15.3. On each, all 53 tests then in the suite passed with none skipped, the six skills validated, the committed examples matched a fresh build byte for byte, and the three example maps passed their self-test in the machine's headless browser. The next run repeated this on Linux, Windows and macOS with 3.15; its macOS job with 3.9 never received a machine (section 5) |
 
 ## 7. What was not tested
 
@@ -104,7 +105,7 @@ Both designs and all three maps were opened and looked at. On the first, the jou
 - **Other agents.** The skills follow the Agent Skills format and were installed with its standard tool, but were only exercised in one agent.
 - **Python versions.** Run on 3.9, 3.11, 3.12, 3.13 and 3.15. The checks on GitHub cover the two ends, 3.9 and 3.15; the versions between were run here on Linux only, and 3.10 and 3.14 not at all.
 - **Browsers.** The page was exercised in the headless Chrome-family browser of each test machine. Which of Chrome or Edge a Windows machine used was not recorded. Firefox and Safari were not tried, and nobody has yet clicked through the page by hand on Windows or macOS.
-- **Windows and macOS.** The programs and their tests ran on GitHub's Windows and macOS machines (section 6). That is not the same as a person's computer: an agent driving the programs through PowerShell, a Windows set to a non-Western language, and paths longer than Windows' usual 260 characters are untried.
+- **Windows and macOS.** The programs and their tests ran on GitHub's Windows and macOS machines (section 6). macOS is now checked on request, not on every push. A hosted machine is also not the same as a person's computer: an agent driving the programs through PowerShell, a Windows set to a non-Western language, and paths longer than Windows' usual 260 characters are untried.
 - **The size limits.** The tier limits and triggers are conservative heuristics drawn from the study, not measurements.
 - **Real users.** Nobody outside this session has used the skills yet.
 

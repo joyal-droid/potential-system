@@ -13,6 +13,14 @@ class Repository(unittest.TestCase):
         done = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "validate_skills.py")], capture_output=True, encoding="utf-8", errors="replace")
         self.assertEqual(done.returncode, 0, done.stdout)
 
+    def test_the_macos_checks_run_the_same_steps_as_the_checks_on_every_push(self):
+        def steps(name):
+            with open(os.path.join(ROOT, ".github", "workflows", name), encoding="utf-8") as fh:
+                lines = fh.read().split("    steps:\n", 1)[1].splitlines()
+            return [line for line in lines if not line.strip().startswith("#")]
+        self.assertGreater(len(steps("ci.yml")), 8)
+        self.assertEqual(steps("ci.yml"), steps("macos.yml"))
+
     def test_glossary_terms_are_unique_and_plain(self):
         with open(os.path.join(ROOT, "skills", "system-design", "assets", "glossary.json"), encoding="utf-8") as fh:
             terms = json.load(fh)["terms"]

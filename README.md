@@ -143,13 +143,13 @@ Companion skills carry copies of the shared files they need so each installs alo
 The guides were written after reading all 400 guides of ByteByteGo's System Design 101 and a wide set of other engineering sources, then audited against those topics. The skills were run end to end on contrasting scenarios and the failures fed back into the instructions and programs. [`docs/training-report.md`](docs/training-report.md) records what was tested, what broke and what was not tested. [`docs/sources-and-method.md`](docs/sources-and-method.md) lists the sources.
 
 ```bash
-make check          # 53 tests, skill validation, shared-file sync, examples match a fresh build
+make check          # 54 tests, skill validation, shared-file sync, examples match a fresh build
 ```
 
 Without `make` (for example on Windows): `python -m unittest discover -s tests`, `python tools/validate_skills.py` and `python tools/build_examples.py --check`.
 
 [![checks](https://github.com/joyal-droid/potential-system/actions/workflows/ci.yml/badge.svg)](https://github.com/joyal-droid/potential-system/actions/workflows/ci.yml)
-The same checks run on GitHub for every push, on Linux, Windows and macOS, with the oldest supported Python (3.9) and the newest stable one (3.15). Each run also opens the three example maps in a headless browser.
+The same checks run on GitHub for every push, on Linux and Windows, with the oldest supported Python (3.9) and the newest stable one (3.15). Each run also opens the three example maps in a headless browser. macOS has the same checks as a separate workflow that you start yourself (the Actions tab, "checks on macOS", "Run workflow"): GitHub is often short of Mac machines, and a job left waiting for one is cancelled and would mark a good push as failed.
 
 ## Honest limits
 

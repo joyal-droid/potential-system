@@ -21,19 +21,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The oldest supported Python and the newest stable one, on each operating system.
+        # The oldest supported Python and the newest stable one, on Linux and on Windows.
         # GitHub's newest Ubuntu image no longer offers 3.9, so that job names an image that does.
+        # macOS has its own workflow, macos.yml, which runs on request. GitHub is often short of Mac
+        # machines; a job left waiting for one is cancelled, and that marks the whole run as failed.
         include:
           - { os: ubuntu-24.04, python: "3.9" }
           - { os: ubuntu-latest, python: "3.15" }
           - { os: windows-latest, python: "3.9" }
           - { os: windows-latest, python: "3.15" }
-          - { os: macos-latest, python: "3.9" }
-          - { os: macos-latest, python: "3.15" }
     defaults:
       run:
         shell: bash   # the same shell everywhere, so a failing line stops the step on Windows too
     steps:
+      # Keep these steps the same as in macos.yml.
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:

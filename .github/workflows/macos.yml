@@ -1,0 +1,41 @@
+name: checks on macOS
+
+# Runs on request: the Actions tab, "checks on macOS", "Run workflow".
+#
+# These are the same steps as ci.yml. They are kept out of the checks that run on every push because
+# GitHub is often short of Mac machines. A job that waits too long for one is cancelled, which would
+# mark a push as failed when nothing is wrong with it. Here the two jobs run one after the other, so
+# only one Mac is needed at a time, and each may wait longer.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: macOS, Python ${{ matrix.python }}
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        python: ["3.9", "3.15"]   # the oldest supported Python and the newest stable one
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Keep these steps the same as in ci.yml.
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate skills and shared files
+        run: python tools/validate_skills.py
+      - name: Committed examples match a fresh build
+        run: python tools/build_examples.py --check
+      - name: Build the example maps and open them in a headless browser
+        run: python tools/build_examples.py --no-screenshot --require-browser
