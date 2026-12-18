@@ -4,7 +4,7 @@ description: Design a software system or architecture at the right size. Asks a 
 license: MIT
 compatibility: Needs Python 3.9+ for the bundled scripts (standard library only). The system map's browser check and screenshot use Chrome, Chromium or Edge when one is installed.
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # System design at the right size
@@ -21,6 +21,7 @@ The people using this are often one developer or a small team with no system des
 
 1. Set `SKILL` to this skill's directory (the folder containing this file). Run scripts as `python3 "$SKILL/scripts/<name>.py"` from the **project root**. On Windows, where `python3` is often missing, use `python` or `py -3` in its place. Script paths written as `scripts/...` inside the reference files mean the same scripts.
 2. Read `references/principles.md`. It is short, and it governs the rest: evidence before advice, independent judgment, how to push back, and how to keep the developer in control.
+3. Read `references/grounding.md` and follow it throughout: state a specific fact (a file, a package, a price, a limit, a version) only after you have confirmed it in this session, show how you confirmed it, and when you cannot, say so and leave the value out.
 
 ## Which job is this?
 
@@ -88,7 +89,7 @@ Design for the tier the numbers show today, and plan the path to the tier the pr
 - **Shape**: `references/architecture-styles.md` (the default is one deployable with clean internal modules and background workers) and `references/archetypes.md` (starting shapes for 25 common kinds of system).
 - **Stack**: `references/stack-selection.md` for the method and the defaults per layer. For budget bands B0 and B1, start from the kits in `references/startup-stacks.md`: lean, low-cost and zero-cost combinations (a Postgres backend platform, an edge platform, a framework on a hosting platform, one small server and others) with the catches of each and what to pay for first.
 - Prefer what the developer already knows and what the repository already uses. Spend novelty only where the product is different.
-- **Check currency on the day.** Versions, prices, free allowances and licences change. If you can search the web, verify the ones the design depends on and record the date in the stack section. If you cannot, say they are unverified. Never present remembered prices as current.
+- **Check currency on the day.** Versions, prices, free allowances and licences change. If you can search the web, verify the ones the design depends on and record the date in the stack section. If you cannot, leave the figure out and list it under what could not be confirmed, with where to confirm it (`references/grounding.md`, section 5). Never present remembered prices as current. Run `references/provider-checks.md` for any provider the design depends on.
 
 Every stack row needs a reason tied to this project, the alternatives considered (including the simpler one), and a trigger to revisit.
 
@@ -214,14 +215,20 @@ If the run is unattended or questions go unanswered: use the defaults in `refere
 | `scripts/glossary.py` | Build the plain-language glossary from the terms the documents use |
 | `scripts/agent_guardrails.py` | Insert or refresh the working agreement for coding agents in `AGENTS.md` |
 | `scripts/check_design_doc.py` | Check the design and operating guide for completeness, consistency, overbuilding and underbuilding |
+| `scripts/check_evidence.py` | Check that the facts a document states are tied to evidence that exists: cited files and lines, quoted words, addresses and dates |
+| `scripts/decisions.py` | Create, list and check project-wide decision records in `docs/decisions/` (also reads the records in a design's `adr/` folder) |
 
-**Templates and assets**: `assets/design-doc-template.md`, `assets/runbook-template.md`, `assets/adr-template.md`, `assets/agent-guardrails-template.md`, `assets/glossary.json`, `assets/atlas/` (the page's stylesheet and script).
+**Templates and assets**: `assets/design-doc-template.md`, `assets/runbook-template.md`, `assets/adr-template.md`, `assets/decision-record-template.md`, `assets/agent-guardrails-template.md`, `assets/glossary.json`, `assets/atlas/` (the page's stylesheet and script).
 
 **References** (read when the step calls for them)
 
 | File | Read it when |
 |---|---|
 | `references/principles.md` | Always, first |
+| `references/grounding.md` | Always: what may be stated as fact, how to show it, and what to do when it cannot be confirmed |
+| `references/major-decisions.md` | A choice is hard or costly to undo, or a decision needs recording |
+| `references/provider-checks.md` | The design depends on an outside provider, above all a small or local one |
+| `references/sources.md` | Someone asks where a rule in the three guides above comes from |
 | `references/intake.md` | Before asking anything |
 | `references/right-sizing.md` | Setting the profile and the complexity budget |
 | `references/requirements-and-estimation.md` | Turning answers into targets and numbers |

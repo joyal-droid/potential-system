@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Write the project's working agreement for coding agents into AGENTS.md.
 
-    agent_guardrails.py --design-dir docs/architecture/<slug> [--file AGENTS.md] [--print]
+    agent_guardrails.py [--design-dir docs/architecture/<slug>] [--name NAME] [--file AGENTS.md] [--print]
 
 AGENTS.md is read by most coding agents (Claude Code, Cursor, Codex and others). This inserts
-or refreshes one clearly marked block built from assets/agent-guardrails-template.md and the
-design's sizing profile. Nothing outside the markers is touched. Standard library only.
+or refreshes one clearly marked block built from assets/agent-guardrails-template.md. With
+--design-dir the block also points at the written design and its sizing profile; without it,
+the block holds the rules that apply to any project (confirmed facts, decisions, providers).
+Nothing outside the markers is touched. Standard library only.
 """
 from __future__ import annotations
 
@@ -36,20 +38,33 @@ def read_design(design_dir: str):
     }
 
 
-def build_block(template: str, info: dict, design_dir: str, profile_path: str) -> str:
+def read_policy(profile_path: str) -> str:
+    try:
+        with open(profile_path, encoding="utf-8") as fh:
+            value = json.load(fh).get("unverified_facts")
+    except (OSError, ValueError, AttributeError):
+        value = None
+    return value if value in ("refuse", "label") else "refuse"
+
+
+def build_block(template: str, info: dict, design_dir: str, profile_path: str, policy: str = "refuse") -> str:
+    """Fill the template. `design_dir` may be empty: the parts that need a written design are then left out."""
+    crit = info.get("criticality") if design_dir else None
+    wanted = {"C1+": crit in ("C1", "C2"), "C2": crit == "C2", "DESIGN": bool(design_dir), "NODESIGN": not design_dir,
+              "REFUSE": policy != "label", "LABEL": policy == "label"}
     out, keeping = [], True
     for line in template.splitlines():
-        begin = re.match(r"\s*<!--\s*BEGIN:(C1\+|C2)\s*-->\s*$", line)
+        begin = re.match(r"\s*<!--\s*BEGIN:([A-Z0-9+]+)\s*-->\s*$", line)
         if begin:
-            keeping = info["criticality"] in (("C1", "C2") if begin.group(1) == "C1+" else ("C2",))
+            keeping = wanted.get(begin.group(1), False)
             continue
         if re.match(r"\s*<!--\s*END\s*-->\s*$", line):
             keeping = True
             continue
         if keeping:
             out.append(line)
-    text = "\n".join(out).strip()
-    profile = f"Load {info['load']} · Criticality {info['criticality']} · Team {info['team']}"
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
+    profile = f"Load {info['load']} \u00b7 Criticality {info['criticality']} \u00b7 Team {info['team']}" if design_dir else ""
     for key, value in {"NAME": info["name"], "PROFILE": profile, "DESIGN_DIR": design_dir.replace(os.sep, "/").rstrip("/"),
                        "PROFILE_PATH": profile_path.replace(os.sep, "/")}.items():
         text = text.replace("{{" + key + "}}", value)
@@ -68,19 +83,23 @@ def _utf8_console() -> None:
 def main(argv=None) -> int:
     _utf8_console()
     ap = argparse.ArgumentParser(description="Insert or refresh the coding-agent working agreement in AGENTS.md.")
-    ap.add_argument("--design-dir", required=True, help="folder containing DESIGN.md, relative to the project root")
+    ap.add_argument("--design-dir", default="", help="folder containing DESIGN.md, relative to the project root (leave out when there is no written design)")
+    ap.add_argument("--name", help="the project's name (default: from the design, else the folder name)")
     ap.add_argument("--file", default="AGENTS.md", help="file to write (default: AGENTS.md in the current directory)")
     ap.add_argument("--print", action="store_true", dest="show", help="print the block instead of writing it")
     args = ap.parse_args(sys.argv[1:] if argv is None else argv)
     try:
-        info = read_design(args.design_dir)
+        info = read_design(args.design_dir) if args.design_dir else {"name": os.path.basename(os.path.abspath(os.path.dirname(args.file) or "."))}
         with open(TEMPLATE, encoding="utf-8") as fh:
             template = fh.read()
     except OSError as exc:
         print(f"agent_guardrails.py: {exc}", file=sys.stderr)
         return 2
-    profile_path = os.path.join(os.path.dirname(os.path.normpath(args.design_dir)), "project-profile.json")
-    block = build_block(template, info, args.design_dir, profile_path)
+    if args.name:
+        info["name"] = args.name
+    profile_path = os.path.join(os.path.dirname(os.path.normpath(args.design_dir)), "project-profile.json") if args.design_dir else os.path.join("docs", "architecture", "project-profile.json")
+    policy = read_policy(profile_path)
+    block = build_block(template, info, args.design_dir, profile_path, policy)
     if args.show:
         print(block)
         return 0
@@ -100,7 +119,7 @@ def main(argv=None) -> int:
     if action != "unchanged":
         with open(args.file, "w", encoding="utf-8", newline=newline) as fh:
             fh.write(updated)
-    print(json.dumps({"file": args.file, "action": action, "profile": info}, indent=2))
+    print(json.dumps({"file": args.file, "action": action, "profile": info, "unverified_facts": policy}, indent=2))
     return 0
 
 

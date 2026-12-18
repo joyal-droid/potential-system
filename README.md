@@ -19,8 +19,10 @@ The picture is a still of the interactive map from the worked example. Download 
 | **system-checkup** | "Is this overkill for where we are? What breaks first?" | A short, ordered list of what to remove, what is missing and which growth triggers have fired |
 | **stack-advisor** | "What stack should I use? I have no budget." | One page: a lean stack, what each piece costs, its catches, and when to change it |
 | **code-quality** | "Review what my agent just wrote." | A review with severity labels and what was actually verified; quality checks sized to the project |
+| **decision-advisor** | "Should every customer share one database, or get their own?" | The evidence, real options with what each costs and how hard it is to undo, a recommendation and what would change it, and a short decision record. Also checks a provider before you depend on it |
+| **product-shaping** | "Here is my idea. What do I build first?" | A product brief: the first version as one journey, what is left for later and why, and the riskiest assumptions with a cheap test for each |
 
-Each skill works on its own. Together they cover a system's life: choose, design, map, build with guardrails, understand, check, grow.
+Each skill works on its own. Together they cover a system's life: decide what to build first, choose, design, map, build with guardrails, decide the things that are hard to undo, understand, check, grow.
 
 ## The idea: right-sizing
 
@@ -65,6 +67,17 @@ One self-contained HTML file per system, drawn by an engine written for these sk
 - **Live**: a preview server redraws the page as files change, and can show green or red health dots from addresses you give it.
 
 It opens offline, works in light and dark, and also writes small pictures and Mermaid text for your Markdown. Every build is checked, including a run through every view in a real headless browser when one is installed.
+
+## They say only what they have confirmed
+
+An assistant can state something false in the same confident voice as something true. The skills are built to make that visible and checkable.
+
+- **A fact comes with how it was confirmed.** A file, a package, a price, a limit or a version is stated only after it was confirmed in the session: the file and line, the command and what it printed, or the page and the date.
+- **What cannot be confirmed is refused, not guessed.** The skill says so, leaves the value out and says where to confirm it. It keeps helping with everything that is confirmed. A project that prefers a labelled guess can choose that in one setting.
+- **A program checks the evidence.** `check_evidence.py` fails a document when a cited file or line does not exist, when quoted words are not in the file, when a checked fact has no address and date, or when a figure points at no evidence.
+- **Agents stop only where it matters.** A choice that is easy to undo is made and listed afterwards. A choice that is hard or costly to undo stops the agent, which sets out the options and asks you.
+- **Providers are checked before they are recommended.** Is the company real (official registers, not its own claims), is it safe enough for what it will hold, and what happens at your size: limits, cost at the next size, how hard it is to leave.
+- **The newer guides name a source for every rule.** [`sources.md`](skills/system-design/references/sources.md) lists 47 sources with how much of each was read, and `tools/check_sources.py` fails when a rule has none.
 
 ## Install
 
@@ -111,6 +124,10 @@ docs/architecture/
     atlas/system-map-light.svg  pictures for the documents
     atlas/system.atlas.json     the model the map is drawn from
     estimate.json               the capacity estimate
+docs/decisions/
+  README.md                     the index of decisions, and one line for each quick call
+  0001-....md                   one short record per decision that is hard to undo, with its evidence
+docs/product/PRODUCT.md         the first version, what is left for later, the assumptions to test
 AGENTS.md                       a working agreement for coding agents (only its own marked block)
 ```
 
@@ -133,7 +150,7 @@ skills/<name>/evals/        evaluation cases
 examples/                   complete worked examples
 docs/                       how it works, sources and method, the test report
 tests/                      the test suite
-tools/                      validate, sync shared files, rebuild or check the examples, package, coverage audit
+tools/                      validate, sync shared files, check that rules name their sources, rebuild or check the examples, package, coverage audit
 ```
 
 Companion skills carry copies of the shared files they need so each installs alone; `tools/sync_shared.py` keeps the copies identical.
@@ -143,10 +160,10 @@ Companion skills carry copies of the shared files they need so each installs alo
 The guides were written after reading all 400 guides of ByteByteGo's System Design 101 and a wide set of other engineering sources, then audited against those topics. The skills were run end to end on contrasting scenarios and the failures fed back into the instructions and programs. [`docs/training-report.md`](docs/training-report.md) records what was tested, what broke and what was not tested. [`docs/sources-and-method.md`](docs/sources-and-method.md) lists the sources.
 
 ```bash
-make check          # 54 tests, skill validation, shared-file sync, examples match a fresh build
+make check          # 83 tests, skill validation, shared-file sync, a source on every rule, examples match a fresh build
 ```
 
-Without `make` (for example on Windows): `python -m unittest discover -s tests`, `python tools/validate_skills.py` and `python tools/build_examples.py --check`.
+Without `make` (for example on Windows): `python -m unittest discover -s tests`, `python tools/validate_skills.py`, `python tools/check_sources.py` and `python tools/build_examples.py --check`.
 
 [![checks](https://github.com/joyal-droid/potential-system/actions/workflows/ci.yml/badge.svg)](https://github.com/joyal-droid/potential-system/actions/workflows/ci.yml)
 The same checks run on GitHub for every push, on Linux and Windows, with the oldest supported Python (3.9) and the newest stable one (3.15). Each run also opens the three example maps in a headless browser. macOS has the same checks as a separate workflow that you start yourself (the Actions tab, "checks on macOS", "Run workflow"): GitHub is often short of Mac machines, and a job left waiting for one is cancelled and would mark a good push as failed.
@@ -154,6 +171,10 @@ The same checks run on GitHub for every push, on Linux and Windows, with the old
 ## Honest limits
 
 - Size limits and triggers are planning heuristics. A load test beats any table.
+- Only four guides carry a source on every rule: confirmed facts, decisions, provider checks and the product method. The older guides (sizing, stacks, architecture and the topic guides) were written from the sources in `docs/sources-and-method.md` and contain the author's planning heuristics.
+- The evidence check confirms that evidence exists and is well formed. It cannot tell whether a page really says what a document claims. No technique here removes invented facts entirely; for anything expensive to get wrong, a person checks the evidence.
+- Ten of the 47 sources were read only as extracts, such as a paper's abstract. The ledger marks them, and the source check reports how many rules rest on those alone.
+- The provider checks name Indian registers because those were the ones read. Elsewhere, use the equivalent official register.
 - Prices and free allowances were checked on 17 and 18 December 2026. They change; the skills say so and ask the agent to re-check.
 - The security and compliance guidance maps requirements to design decisions. It is not legal advice.
 - The map engine lays parts out on a grid with simple routing. Busy systems (more than about 18 parts) read better as two maps.

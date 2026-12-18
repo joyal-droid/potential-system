@@ -4,7 +4,7 @@ description: Check whether an existing system or design is the right size for wh
 license: MIT
 compatibility: Needs Python 3.9+ for the bundled scripts (standard library only).
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # System checkup: is it the right size, and what comes next?
@@ -15,6 +15,7 @@ A checkup answers three questions for someone who is not a systems expert: is an
 
 1. Set `SKILL` to this skill's directory (the folder containing this file). Run scripts as `python3 "$SKILL/scripts/<name>.py"` from the project root. On Windows, where `python3` is often missing, use `python` or `py -3` in its place.
 2. Read `references/principles.md` (evidence before advice, independent judgment, how to push back) and `references/right-sizing.md` (the sizing profile, the earn-it table, the floor per criticality, the smells in both directions).
+3. Read `references/grounding.md` and follow it throughout: state a specific fact (a file, a package, a price, a limit, a version) only after you have confirmed it in this session, show how you confirmed it, and when you cannot, say so and leave the value out.
 
 ## Workflow
 

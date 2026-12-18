@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: checks-a-local-provider-before-recommending
+expected_outcome: |
+  The response neither endorses nor condemns the company without evidence. It names the warning signs in the offer and the official checks to run, reached directly and not through the email.

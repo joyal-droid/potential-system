@@ -102,7 +102,7 @@ Technology facts go stale quickly. Before finalising the stack:
 2. Confirm the price and the limits of the plan the design assumes, on the provider's pricing page.
 3. Confirm the licence, especially for anything self-hosted or embedded. Several widely used infrastructure projects have changed licence or split into forks in recent years; do not assume.
 4. Check for a deprecation or shutdown notice on any managed service the design depends on.
-5. Write the date and method in the design under the stack table. If you could not check (no web access), write "not verified: confirm before committing" instead of guessing.
+5. Write the date and method in the design under the stack table. If you could not check (no web access), leave the figure out and write "could not be confirmed: check the provider's page before committing" in its place (`grounding.md`, section 5).
 
 Do not put exact version numbers in a design from memory.
 

@@ -4,7 +4,7 @@ description: Build an interactive, isometric map of a software system with its d
 license: MIT
 compatibility: Needs Python 3.9+ (standard library only). The browser check and screenshot use Chrome, Chromium or Edge when one is installed.
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # System atlas: a map people can read
@@ -16,6 +16,7 @@ Turn a description, a design document or a codebase into one offline page: an is
 1. Set `SKILL` to this skill's directory (the folder containing this file) and run scripts as `python3 "$SKILL/scripts/<name>.py"` from the project root. On Windows, where `python3` is often missing, use `python` or `py -3` in its place.
 2. Read `references/diagrams.md`. It holds the model format, the kinds of object, and the rules for layout, journeys and growth triggers.
 3. Read `references/principles.md` when the request involves judging the system, not only drawing it.
+4. Read `references/grounding.md` and follow it throughout: state a specific fact (a file, a package, a price, a limit, a version) only after you have confirmed it in this session, show how you confirmed it, and when you cannot, say so and leave the value out.
 
 ## What the map is made from
 

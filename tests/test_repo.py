@@ -19,7 +19,7 @@ class Repository(unittest.TestCase):
                 found = [line.split("run:", 1)[1].strip() for line in fh if line.strip().startswith("run:")]
             return [command for command in found if command and "sys.version_info" not in command]
         every_push, macos = commands("ci.yml"), commands("macos.yml")
-        self.assertEqual(len(every_push), 4)
+        self.assertEqual(len(every_push), 5)
         self.assertEqual(sorted(set(macos)), sorted(every_push))
         for command in every_push:  # once for each Python version
             self.assertEqual(macos.count(command), 2, command)

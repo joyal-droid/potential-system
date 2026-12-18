@@ -39,7 +39,7 @@ Three errors noticed in the source material were deliberately not carried over (
 
 ## 3. Automated tests
 
-`python3 -m unittest discover -s tests` runs 54 tests in about ten seconds.
+`python3 -m unittest discover -s tests` runs 83 tests in about twelve seconds.
 
 | Area | What is checked |
 |---|---|
@@ -49,7 +49,7 @@ Three errors noticed in the source material were deliberately not carried over (
 | Map engine | Both examples and the dense self-documentation map validate; a journey step between unconnected parts is refused; unknown references are errors; **no road crosses another part** in any of the three maps (geometric check of every segment); all 41 kinds draw; standalone pictures contain literal colours; generated Mermaid is well formed; a model is drafted correctly from a design document |
 | Page | The page is self-contained; an invalid model stops the build; the real-browser self-test passes; embedded Markdown escapes HTML and drops unsafe link schemes |
 | Portability | Output survives a console that is not UTF-8 (the Windows case, simulated everywhere); saved reports hold no paths of the build machine; generated files use the same line endings on every system and a document edited in place keeps its own; a folder name with spaces, `#` and `%` still opens in the browser; browsers are found where Windows and macOS install them; a browser that returns nothing is reported as skipped and not as a broken page; the committed examples match a fresh build byte for byte; the installer copies, replaces only its own folders, refuses anything else and falls back to copying when it cannot link |
-| Repository | All six skills validate; shared copies are identical; tier limits agree between the estimator, the map engine and the written table; no program opens secret files; scanners find the stack of a fixture repository without printing a planted secret |
+| Repository | All eight skills validate; shared copies are identical; tier limits agree between the estimator, the map engine and the written table; no program opens secret files; scanners find the stack of a fixture repository without printing a planted secret |
 
 ## 4. End-to-end runs
 
@@ -117,3 +117,20 @@ make examples                                           # rebuild the three maps
 python3 tools/build_examples.py --check                 # the same comparison without make (Windows: python or py)
 python3 tools/coverage_audit.py /path/to/system-design-101 --list-unmapped
 ```
+
+## Release 1.1: the decision and product skills
+
+**Research before writing.** Forty-seven sources were read before any rule was written. Twenty-nine were read in full, eight in part and ten only as extracts; the ledger in `skills/system-design/references/sources.md` says which.
+
+**Checks.** `python3 tools/check_sources.py` reports 47 sources, 4 guides and 224 rules, with none unsourced. The test suite grew from 54 to 83 tests and passes on Python 3.9, 3.11, 3.12 and 3.13. The new tests include the failing cases: a cited line that does not exist, quoted words that are not in the file, a figure with no evidence, a record with one option, a brief that cuts nothing, a rule with no source.
+
+**One real run.** The two new skills were run once on a product description supplied by the project's first user. That material is private and is not in this repository. The run produced a product brief and three decision records that pass their checks, and it changed the skills in four ways:
+
+- The rules written for coding agents assumed a written design existed. They now have a form for a project that has none.
+- A decision record had nowhere to put the adviser's recommendation apart from the owner's decision. It now has a section for each.
+- Neither skill said what to do when the person cannot answer its questions. Both now say: write from what you have, answer nothing on the person's behalf, and list what depends on each open question.
+- Three facts taken from web pages said slightly more than the pages did, and the evidence checker could not see it. Re-opening each page found them. The guide now makes that re-reading a step.
+
+**A defect found by the new tests.** With the softer setting, a figure with no label was reported at a level the summary did not count. Fixed.
+
+**Not done.** The 21 evaluation cases have not been run by independent agents. Design documents from `system-design` are not yet held to the evidence checker. The older guides do not carry a source on each rule.

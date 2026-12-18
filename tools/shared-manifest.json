@@ -3,28 +3,124 @@
   "source": "skills/system-design",
   "targets": {
     "system-atlas": {
-      "references": ["diagrams.md", "principles.md"],
-      "scripts": ["atlas.py", "atlaslib/", "scan_repo.py"],
-      "assets": ["atlas/", "glossary.json"]
+      "references": [
+        "diagrams.md",
+        "principles.md",
+        "grounding.md"
+      ],
+      "scripts": [
+        "atlas.py",
+        "atlaslib/",
+        "scan_repo.py"
+      ],
+      "assets": [
+        "atlas/",
+        "glossary.json"
+      ]
     },
     "system-explain": {
-      "references": ["diagrams.md", "principles.md", "doc-writing.md"],
-      "scripts": ["atlas.py", "atlaslib/", "scan_repo.py", "glossary.py"],
-      "assets": ["atlas/", "glossary.json", "runbook-template.md"]
+      "references": [
+        "diagrams.md",
+        "principles.md",
+        "doc-writing.md",
+        "grounding.md"
+      ],
+      "scripts": [
+        "atlas.py",
+        "atlaslib/",
+        "scan_repo.py",
+        "glossary.py",
+        "check_evidence.py"
+      ],
+      "assets": [
+        "atlas/",
+        "glossary.json",
+        "runbook-template.md"
+      ]
     },
     "system-checkup": {
-      "references": ["principles.md", "right-sizing.md", "review-rubric.md", "intake.md", "reliability-and-scaling.md", "security-and-compliance.md", "operations.md", "data-design.md", "caching-and-performance.md", "messaging-and-async.md", "architecture-styles.md", "startup-stacks.md"],
-      "scripts": ["scan_repo.py", "estimate.py", "check_design_doc.py"],
+      "references": [
+        "principles.md",
+        "right-sizing.md",
+        "review-rubric.md",
+        "intake.md",
+        "reliability-and-scaling.md",
+        "security-and-compliance.md",
+        "operations.md",
+        "data-design.md",
+        "caching-and-performance.md",
+        "messaging-and-async.md",
+        "architecture-styles.md",
+        "startup-stacks.md",
+        "grounding.md"
+      ],
+      "scripts": [
+        "scan_repo.py",
+        "estimate.py",
+        "check_design_doc.py",
+        "check_evidence.py"
+      ],
       "assets": []
     },
     "stack-advisor": {
-      "references": ["principles.md", "intake.md", "right-sizing.md", "stack-selection.md", "startup-stacks.md", "architecture-styles.md", "archetypes.md", "further-reading.md"],
-      "scripts": ["scan_repo.py", "estimate.py"],
+      "references": [
+        "principles.md",
+        "intake.md",
+        "right-sizing.md",
+        "stack-selection.md",
+        "startup-stacks.md",
+        "architecture-styles.md",
+        "archetypes.md",
+        "further-reading.md",
+        "grounding.md",
+        "provider-checks.md",
+        "sources.md"
+      ],
+      "scripts": [
+        "scan_repo.py",
+        "estimate.py",
+        "check_evidence.py"
+      ],
       "assets": []
     },
     "code-quality": {
-      "references": ["principles.md"],
+      "references": [
+        "principles.md",
+        "grounding.md"
+      ],
       "scripts": [],
+      "assets": []
+    },
+    "decision-advisor": {
+      "references": [
+        "grounding.md",
+        "major-decisions.md",
+        "provider-checks.md",
+        "sources.md",
+        "principles.md"
+      ],
+      "scripts": [
+        "decisions.py",
+        "check_evidence.py",
+        "agent_guardrails.py",
+        "scan_repo.py"
+      ],
+      "assets": [
+        "decision-record-template.md",
+        "agent-guardrails-template.md"
+      ]
+    },
+    "product-shaping": {
+      "references": [
+        "grounding.md",
+        "major-decisions.md",
+        "sources.md",
+        "principles.md"
+      ],
+      "scripts": [
+        "check_evidence.py",
+        "scan_repo.py"
+      ],
       "assets": []
     }
   }

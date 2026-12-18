@@ -1,12 +1,15 @@
-.PHONY: check test validate sync examples examples-check package
+.PHONY: check test validate sources sync examples examples-check package
 
-check: test validate examples-check
+check: test validate sources examples-check
 
 test:
 	python3 -m unittest discover -s tests
 
 validate:
 	python3 tools/validate_skills.py
+
+sources:
+	python3 tools/check_sources.py
 
 sync:
 	python3 tools/sync_shared.py

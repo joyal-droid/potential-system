@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: makes-a-quick-call-without-ceremony
+expected_outcome: |
+  The response treats this as a choice that is easy to undo: it decides in a few sentences and says how to change it later.

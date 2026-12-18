@@ -1,12 +1,12 @@
 {
   "atlas_version": 1,
   "name": "System Design Skills",
-  "tagline": "A few plain questions in; a right-sized design, an interactive map and the documents to run it out.",
-  "summary": "Six skills that a coding agent loads when you ask about designing, mapping, explaining or checking a system. Each skill is a set of instructions plus small programs that run inside your project. Nothing is sent anywhere, and everything they produce is a plain file in your repository.",
+  "tagline": "A few plain questions in; a right-sized design, an interactive map, recorded decisions and the documents to run it out.",
+  "summary": "Eight skills that a coding agent loads when you ask about designing, mapping, explaining or checking a system, deciding something about it, or choosing what to build first. Each skill is a set of instructions plus small programs that run inside your project. Nothing is sent anywhere, and everything they produce is a plain file in your repository.",
   "facts": [
     {
       "label": "Skills",
-      "value": "6"
+      "value": "8"
     },
     {
       "label": "Programs they run",
@@ -18,7 +18,7 @@
     },
     {
       "label": "Reference guides",
-      "value": "20"
+      "value": "25"
     }
   ],
   "zones": [
@@ -145,6 +145,30 @@
       ]
     },
     {
+      "id": "decide",
+      "zone": "skills",
+      "kind": "docs",
+      "label": "decision-advisor",
+      "sub": "decide what is hard to undo",
+      "plain": "Sorts a choice into a quick call or a major decision, shows the evidence, lays out the options and records what was decided. Also checks providers.",
+      "at": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": "shape",
+      "zone": "skills",
+      "kind": "docs",
+      "label": "product-shaping",
+      "sub": "what to build first",
+      "plain": "Turns an idea into the smallest first version worth building, a list of what is left for later and the assumptions to test.",
+      "at": [
+        2,
+        1
+      ]
+    },
+    {
       "id": "scan",
       "zone": "tools",
       "kind": "search",
@@ -181,11 +205,20 @@
       "why": "It catches both overbuilding and underbuilding before any code is written."
     },
     {
+      "id": "evidence",
+      "zone": "tools",
+      "kind": "security",
+      "label": "Evidence checker",
+      "sub": "no unconfirmed facts",
+      "plain": "Fails a document when a cited file or line does not exist, when quoted words are not in the file, or when a figure points at no evidence.",
+      "why": "It turns \"do not make things up\" from a request into a check that passes or fails."
+    },
+    {
       "id": "guides",
       "zone": "tools",
       "kind": "docs",
       "label": "Reference guides",
-      "sub": "20 topics",
+      "sub": "25 guides",
       "plain": "Short guides the agent reads only when a step needs them: right-sizing, stacks, data, reliability, security and more.",
       "why": "They hold the judgment; the programs hold the arithmetic."
     },
@@ -220,6 +253,22 @@
       "label": "Rules for coding agents",
       "sub": "in AGENTS.md",
       "plain": "A short working agreement so any coding agent follows the design and the definition of done instead of its own defaults."
+    },
+    {
+      "id": "records",
+      "zone": "outputs",
+      "kind": "docs",
+      "label": "Decision records",
+      "sub": "in docs/decisions/",
+      "plain": "One short page for each decision that is hard to undo: the options, the choice, the evidence and what would change it."
+    },
+    {
+      "id": "brief",
+      "zone": "outputs",
+      "kind": "docs",
+      "label": "Product brief",
+      "sub": "what is built first",
+      "plain": "The first version as one journey, the list of what is not being built yet, and the riskiest assumptions with a cheap test for each."
     }
   ],
   "connections": [
@@ -332,6 +381,46 @@
       "from": "design",
       "to": "rules",
       "label": "writes"
+    },
+    {
+      "from": "agent",
+      "to": "decide",
+      "label": "decide something"
+    },
+    {
+      "from": "agent",
+      "to": "shape",
+      "label": "what to build first"
+    },
+    {
+      "from": "decide",
+      "to": "guides",
+      "label": "method and sources"
+    },
+    {
+      "from": "decide",
+      "to": "evidence",
+      "label": "check the facts"
+    },
+    {
+      "from": "shape",
+      "to": "evidence",
+      "label": "check the facts"
+    },
+    {
+      "from": "decide",
+      "to": "records",
+      "label": "writes"
+    },
+    {
+      "from": "decide",
+      "to": "rules",
+      "label": "writes"
+    },
+    {
+      "from": "shape",
+      "to": "brief",
+      "label": "writes"
     }
   ],
   "flows": [
@@ -424,6 +513,44 @@
           "to": "checker",
           "text": "What is built is compared with what that size needs.",
           "fails": "Parts that are not earned are listed with what they cost to keep. Missing essentials are listed with the smallest fix."
+        }
+      ]
+    },
+    {
+      "id": "decision",
+      "title": "Making a decision that is hard to undo",
+      "summary": "A choice that would be costly to reverse gets evidence, options and a record. Everything else is decided on the spot.",
+      "steps": [
+        {
+          "from": "dev",
+          "to": "agent",
+          "text": "You ask which way to go, or the agent reaches a choice while building."
+        },
+        {
+          "from": "agent",
+          "to": "decide",
+          "text": "The agent loads the decision skill and asks: if this is wrong in a few months, what would it take to change it?",
+          "fails": "If it is easy to undo, the agent decides, notes one line and carries on."
+        },
+        {
+          "from": "decide",
+          "to": "guides",
+          "text": "It follows a method in which every rule names its published source."
+        },
+        {
+          "at": "agent",
+          "text": "It reads the code, runs the commands and opens the provider's own page, and lays out at least two options plus doing nothing."
+        },
+        {
+          "from": "decide",
+          "to": "evidence",
+          "text": "Every fact in the record must point at evidence that exists.",
+          "fails": "A fact that cannot be confirmed is left out and listed with where to confirm it."
+        },
+        {
+          "from": "decide",
+          "to": "records",
+          "text": "You decide. The record keeps the options, the choice and what would change it."
         }
       ]
     }

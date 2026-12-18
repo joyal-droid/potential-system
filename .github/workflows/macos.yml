@@ -35,6 +35,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Validate skills and shared files (3.9)
         run: python tools/validate_skills.py
+      - name: Every rule in the sourced guides names a source (3.9)
+        run: python tools/check_sources.py
       - name: Committed examples match a fresh build (3.9)
         run: python tools/build_examples.py --check
       - name: Build the example maps and open them in a headless browser (3.9)
@@ -50,6 +52,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Validate skills and shared files (3.15)
         run: python tools/validate_skills.py
+      - name: Every rule in the sourced guides names a source (3.15)
+        run: python tools/check_sources.py
       - name: Committed examples match a fresh build (3.15)
         run: python tools/build_examples.py --check
       - name: Build the example maps and open them in a headless browser (3.15)

@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.0 (2026-12-18)
+
+Decisions, what to build first, and no invented facts. Built from 47 sources that were read first; the list is in `skills/system-design/references/sources.md`.
+
+- **`decision-advisor`** (new skill). Sorts a choice into a quick call or a major decision by one test: how hard would it be to undo. For a major one it gathers evidence, lays out at least two options plus doing nothing, recommends one, says what would change that, and writes a record in `docs/decisions/`. `decisions.py` creates, lists and checks the records.
+- **`product-shaping`** (new skill). Turns an idea into the smallest first version worth building: one journey, a "not now" list with what would bring each item back, and the riskiest assumptions with a cheap test and a pass mark. `product.py` creates and checks the brief.
+- **Say only what is confirmed.** Every skill now reads `grounding.md`. A specific fact is stated only with how it was confirmed; one that cannot be confirmed is refused, with where to confirm it. A project can choose labelled guesses instead with `"unverified_facts": "label"` in its profile.
+- **`check_evidence.py`.** Fails a document when a cited file or line does not exist, quoted words are not in the file, a checked fact has no address or date, a practice, judgment, assumption or gap carries a figure, or a figure in the text points at no confirming row.
+- **Provider checks.** Before a provider is recommended: is it real (official registers), is it safe enough, and what happens at this project's size (limits, cost at the next size, how hard it is to leave).
+- **Rules for coding agents.** The block in `AGENTS.md` gains the confirmed-facts rule, the decision rule (stop and ask only when a choice is hard or costly to undo) and the provider rule. `agent_guardrails.py` now also works before there is a written design.
+- **A source on every rule.** In the four new guides each paragraph, list item and table row names its source. `tools/check_sources.py` fails when one does not, and runs with the other checks on every push.
+- **This repository's own decisions** are recorded in `docs/decisions/` with the new tools.
+- The older skills no longer tell the agent to write "unverified" beside a figure it could not check. They leave the figure out and say where to confirm it.
+- Fixed while testing: with the softer setting, an unlabelled figure was reported at a level the summary did not count.
+- 29 new tests (83 in total).
+
+Not yet done: design documents made by `system-design` are not held to `check_evidence.py`, and the older guides do not carry a source on each rule.
+
 ## 1.0.1 (2026-12-18)
 
 Found by running the checks on GitHub for the first time, on Linux, Windows and macOS.

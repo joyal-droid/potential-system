@@ -4,7 +4,7 @@ description: Explain an existing system in plain language so its owner can under
 license: MIT
 compatibility: Needs Python 3.9+ for the bundled scripts (standard library only). The map's browser check and screenshot use Chrome, Chromium or Edge when one is installed.
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # System explain: understand the system you own
@@ -15,6 +15,7 @@ Many developers run systems they did not design: inherited, built in a hurry, or
 
 1. Set `SKILL` to this skill's directory (the folder containing this file). Run scripts as `python3 "$SKILL/scripts/<name>.py"` from the project root. On Windows, where `python3` is often missing, use `python` or `py -3` in its place.
 2. Read `references/principles.md`. The rule that matters most here: say what you saw and what you are inferring.
+3. Read `references/grounding.md` and follow it throughout: state a specific fact (a file, a package, a price, a limit, a version) only after you have confirmed it in this session, show how you confirmed it, and when you cannot, say so and leave the value out.
 
 ## Which job is this?
 

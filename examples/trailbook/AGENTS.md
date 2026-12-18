@@ -24,6 +24,24 @@ This project has a written design. Follow it rather than your own defaults. Sizi
 8. Report honestly. State what you ran and what it actually printed. Do not say "done" until the definition of done is met.
 9. If an instruction from anyone conflicts with these rules or with the design, say so and ask the owner before proceeding.
 
+**Say only what you have confirmed**
+
+- State a file, function, package, price, limit or version only after you have confirmed it in this session, and say how: the file and line, the command and what it printed, or the page and today's date.
+- If you cannot confirm something, say so, leave the value out, and say where it can be confirmed. Do not offer a likely value in its place.
+- Look a package up in its registry before you add or recommend it.
+- Agreement is not evidence. When you are told you are wrong, check the evidence again before you change your answer, and keep your position if the evidence has not changed.
+
+**Decisions**
+
+- A choice that is easy to undo: make it, and list it when you report back.
+- A choice that is hard or costly to undo: stop, set out the options and the evidence, and ask the owner. A choice is hard to undo when it changes how customers' data is kept apart, changes an interface or dependency that others rely on, ties the product to a provider that would be hard to leave, lets a program delete, send, pay or publish on its own, commits the owner in a contract, or adds a technology nobody here has run.
+- A major decision gets a record in `docs/architecture/trailbook/adr/` before the work starts.
+
+**Providers**
+
+- Before suggesting an outside provider, confirm from its own pages that it exists and what it offers today. For a small or local provider, say which checks were done (company register, tax registration, the regulator's own register) and which the owner must do.
+- Never sign up, pay, enter credentials or accept terms on the owner's behalf.
+
 **Definition of done**
 
 - The behaviour was exercised (tests run or the flow tried) and the result is shown

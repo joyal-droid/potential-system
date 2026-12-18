@@ -4,7 +4,7 @@ description: Review code changes and keep a codebase healthy, with the rigor a s
 license: MIT
 compatibility: Needs Python 3.9+ for the bundled scanner (standard library only) and git for change-history signals.
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # Code quality: review, guardrails and codebase health
@@ -16,6 +16,7 @@ Three jobs, one attitude: evidence over assertion. The developer may be working 
 1. Set `SKILL` to this skill's directory (the folder containing this file). Run scripts as `python3 "$SKILL/scripts/<name>.py"` from the project root. On Windows, where `python3` is often missing, use `python` or `py -3` in its place.
 2. Read `references/principles.md`: evidence before advice, independent judgment, how to push back, and the routine that gives one developer a team's safety net.
 3. Learn the project's own rules before judging anything: `AGENTS.md`, `docs/architecture/` (design document, decision records, `project-profile.json`), contribution notes and the existing checks. They are the specification. If none exist, say so; that is a finding.
+4. Read `references/grounding.md` and follow it throughout: state a specific fact (a file, a package, a price, a limit, a version) only after you have confirmed it in this session, show how you confirmed it, and when you cannot, say so and leave the value out.
 
 ## Which job is this?
 

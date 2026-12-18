@@ -4,7 +4,7 @@ description: Recommend the right technology stack for a product at its real size
 license: MIT
 compatibility: Needs Python 3.9+ for the bundled scripts (standard library only). Web search is used to confirm current prices and versions when available.
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # Stack advisor: the right stack for this size and this budget
@@ -15,6 +15,7 @@ Most stack advice is either "use what the big companies use" or "use what I like
 
 1. Set `SKILL` to this skill's directory (the folder containing this file). Run scripts as `python3 "$SKILL/scripts/<name>.py"` from the project root. On Windows, where `python3` is often missing, use `python` or `py -3` in its place.
 2. Read `references/principles.md` (how to judge and push back) and `references/startup-stacks.md` (the lean kits and their catches).
+3. Read `references/grounding.md` and follow it throughout: state a specific fact (a file, a package, a price, a limit, a version) only after you have confirmed it in this session, show how you confirmed it, and when you cannot, say so and leave the value out.
 
 ## Workflow
 
@@ -55,7 +56,7 @@ State the profile in one sentence: load tier (from the numbers), criticality, te
 
 ### 5. Check on the day
 
-Prices, free allowances, plan terms, versions and licences change. If you can search the web, confirm every number the recommendation depends on from the provider's own pricing page and record the date. If you cannot, say the figures are unverified. Check two things people miss: whether point-in-time recovery is included or an add-on, and whether a free plan allows commercial use, pauses when idle or expires.
+Prices, free allowances, plan terms, versions and licences change. If you can search the web, confirm every number the recommendation depends on from the provider's own pricing page and record the date. If you cannot, leave the figure out, say that it could not be confirmed and say where to confirm it (`references/grounding.md`, section 5). Before recommending any provider, and always for a small or local one, run `references/provider-checks.md`: whether it is real, whether it is safe enough for what it will hold, and what happens at this project's size. Check two things people miss: whether point-in-time recovery is included or an add-on, and whether a free plan allows commercial use, pauses when idle or expires.
 
 ### 6. Write the page
 

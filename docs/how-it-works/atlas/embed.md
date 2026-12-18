@@ -23,6 +23,15 @@ Interactive version: [atlas/index.html](atlas/index.html)
 4. Today's numbers give today's size class.
 5. What is built is compared with what that size needs.
 
+![Making a decision that is hard to undo](atlas/flow-decision-light.svg)
+
+1. You ask which way to go, or the agent reaches a choice while building.
+2. The agent loads the decision skill and asks: if this is wrong in a few months, what would it take to change it?
+3. It follows a method in which every rule names its published source.
+4. It reads the code, runs the commands and opens the provider's own page, and lays out at least two options plus doing nothing.
+5. Every fact in the record must point at evidence that exists.
+6. You decide. The record keeps the options, the choice and what would change it.
+
 ```mermaid
 erDiagram
   project_profile ||--o{ design_folder : "sized by"
