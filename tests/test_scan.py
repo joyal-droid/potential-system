@@ -303,6 +303,14 @@ class Scanner(unittest.TestCase):
             tree(tmp, {"README.md": "# Shop\n\nShop is an online store for small bakeries.\n"})
             self.assertIn("agree", scan(tmp)["summary"]["kind_confidence"])
 
+    def test_an_ios_app_from_xcodegen_and_a_haskell_server(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"project.yml": "targets:\n  Vault:\n    type: application\n    platform: iOS\n", "Vault/App.swift": "struct A {}\n"})
+            self.assertEqual(scan(tmp)["summary"]["kinds"], ["mobile app"])
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"api.cabal": "name: api\nexecutable api\n  build-depends: base, warp\n", "src/Main.hs": "main = pure ()\n"})
+            self.assertEqual(scan(tmp)["summary"]["kinds"], ["web application"])
+
     def test_more_kinds_of_project_are_read(self):
         with tempfile.TemporaryDirectory() as tmp:
             tree(tmp, {

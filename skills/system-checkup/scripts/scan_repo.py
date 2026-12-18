@@ -579,6 +579,10 @@ class Scan:
             self.add("cloud", "Azure", path)
         elif ext == ".proto":
             self.add("api", "gRPC / Protocol Buffers", path)
+        elif low.startswith("project") and ext in (".yml", ".yaml") and rel_dir in (".", ""):
+            text = _read(path)  # XcodeGen: the Xcode project is generated from this file, so it is the place to look
+            if re.search(r"^\s+type:\s*application\b", text, re.M) and re.search(r"^\s+platform:\s*iOS\b", text, re.M):
+                self.add("mobile", "iOS app", path)
         elif ext in (".graphql", ".gql"):
             self.add("api", "GraphQL", path)
         elif ext in (".yml", ".yaml"):
@@ -595,6 +599,10 @@ class Scan:
             self.env_example(path)  # a file of key names for others to copy; a real .env is never opened
         elif name == "project.pbxproj":
             self.xcode(path)
+        elif ext == ".cabal":
+            text = _read(path)
+            if re.search(r"^executable\s", text, re.M | re.I) and re.search(r"\b(?:warp|servant|scotty|yesod|snap-server)\b", text):
+                self.add("backend", "Haskell web server", path)
         if (ext == ".go" and not name.endswith("_test.go") and self.go_files_read < 800 and not self.go_server
                 and not re.search(r"debug|mock|fake|test|pprof|example", low) and not in_support(rel_dir + "/x")
                 and not {"script", "scripts", "hack", "tools", "tool", "mock", "mocks", "testutil", "testing", "debug", "internal_debug"} & set(rel_dir.lower().split("/"))):
@@ -608,6 +616,8 @@ class Scan:
                 pass
         elif name == "CMakeLists.txt" and re.search(r"find_package\(\s*Qt[56]\b", _read(path)):
             self.add("desktop", "Qt", path)
+        elif name == "style.css" and rel_dir in (".", "") and re.search(r"^\s*Theme Name:", _read(path)[:2000], re.M):
+            self.notes.append("style.css: a WordPress theme, which runs inside a WordPress site and is not a system on its own")
         elif name == "index.php" and rel_dir in (".", "", "public", "web", "htdocs", "public_html", "www"):
             self.add("backend", "PHP application", path)
         if (low == "procfile" or low.startswith("dockerfile") or re.match(r"(?:docker-)?compose[\w.-]*\.ya?ml$", low)) and rel_dir in (".", ""):
