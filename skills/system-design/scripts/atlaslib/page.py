@@ -218,6 +218,7 @@ def check_against_design(model: dict, base_dir: str) -> list:
 
 
 BROWSER_NAMES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "microsoft-edge", "microsoft-edge-stable", "msedge")
+MAC_ROOTS = ("/Applications", "~/Applications")
 MAC_BROWSERS = ("Google Chrome.app/Contents/MacOS/Google Chrome", "Chromium.app/Contents/MacOS/Chromium", "Microsoft Edge.app/Contents/MacOS/Microsoft Edge")
 WINDOWS_BROWSERS = (("Google", "Chrome", "Application", "chrome.exe"), ("Chromium", "Application", "chrome.exe"), ("Microsoft", "Edge", "Application", "msedge.exe"))
 
@@ -232,7 +233,7 @@ def find_browser(env=None):
         path = shutil.which(name)
         if path:
             return path
-    candidates = [os.path.join(root, app) for root in ("/Applications", os.path.join(os.path.expanduser("~"), "Applications")) for app in MAC_BROWSERS]
+    candidates = [os.path.join(os.path.expanduser(root), app) for root in MAC_ROOTS for app in MAC_BROWSERS]
     for var in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):  # Windows installs browsers here and keeps them off the PATH
         if env.get(var):
             candidates += [os.path.join(env[var], *parts) for parts in WINDOWS_BROWSERS]

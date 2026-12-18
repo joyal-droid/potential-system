@@ -90,10 +90,11 @@ class Browser(unittest.TestCase):
             edge = os.path.join(tmp, "x86", "Microsoft", "Edge", "Application", "msedge.exe")
             os.makedirs(os.path.dirname(edge))
             open(edge, "w").close()
-            with mock.patch.object(page.shutil, "which", return_value=None), mock.patch.object(page.os.path, "expanduser", return_value=tmp):
+            apps = os.path.join(tmp, "Applications")  # stands in for the real folder, so a browser installed on this machine is not found
+            with mock.patch.object(page.shutil, "which", return_value=None), mock.patch.object(page, "MAC_ROOTS", (apps,)):
                 self.assertEqual(page.find_browser({"PROGRAMFILES": os.path.join(tmp, "none"), "PROGRAMFILES(X86)": os.path.join(tmp, "x86")}), edge)
                 self.assertIsNone(page.find_browser({"PROGRAMFILES": os.path.join(tmp, "none")}))
-                mac = os.path.join(tmp, "Applications", "Google Chrome.app", "Contents", "MacOS", "Google Chrome")
+                mac = os.path.join(apps, "Google Chrome.app", "Contents", "MacOS", "Google Chrome")
                 os.makedirs(os.path.dirname(mac))
                 open(mac, "w").close()
                 self.assertEqual(page.find_browser({}), mac)
