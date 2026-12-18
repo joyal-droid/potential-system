@@ -316,6 +316,10 @@ def read_only(root: str) -> list:
 def cmd_init(args) -> int:
     root, done = args.root, []
     agents = os.path.join(root, "AGENTS.md")
+    if os.path.islink(agents) and not os.path.exists(agents):
+        print(f"memory.py: AGENTS.md is a link to {os.readlink(agents)}, which does not exist. Nothing was changed. "
+              "Restore that file, or replace the link with a file of its own, and run this again.", file=sys.stderr)
+        return 1
     target = os.path.basename(os.path.realpath(agents)).lower()
     if os.path.islink(agents) and not any(word in target for word in ("agent", "claude", "instruction", "rules", "copilot", "gemini", "cursor")):
         # a link to a shared instructions file is written through; a link to a general document such as a README is not

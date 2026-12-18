@@ -47,6 +47,7 @@ DEPS = {
     "solid-js": ("frontend", "SolidJS"), "react-native": ("mobile", "React Native"), "expo": ("mobile", "Expo"),
     "wry": ("desktop", "WebView window (wry)"), "tao": ("desktop", "native window (tao)"), "tauri": ("desktop", "Tauri"),
     "rusqlite": ("datastore", "SQLite"), "cedar-policy": ("auth", "Cedar policy engine"),
+    "pyramid": ("backend", "Pyramid"), "tornado": ("backend", "Tornado"),
     "winit": ("desktop", "native window (winit)"), "gpui": ("desktop", "GPUI"), "iced": ("desktop", "Iced"), "gtk4": ("desktop", "GTK 4"),
     "postgrex": ("datastore", "PostgreSQL"), "ecto_ch": ("datastore", "ClickHouse"),
     "microsoft.entityframeworkcore.sqlite*": ("datastore", "SQLite"), "microsoft.data.sqlite*": ("datastore", "SQLite"),
@@ -535,6 +536,8 @@ class Scan:
                         self.add("backend", "Go HTTP server (standard library)", path)
             except OSError:
                 pass
+        elif name == "CMakeLists.txt" and re.search(r"find_package\(\s*Qt[56]\b", _read(path)):
+            self.add("desktop", "Qt", path)
         elif name == "index.php" and rel_dir in (".", "", "public", "web", "htdocs", "public_html", "www"):
             self.add("backend", "PHP application", path)
         if name in ("AGENTS.md", "CLAUDE.md") or (rel_dir + "/").startswith(".cursor/rules/"):

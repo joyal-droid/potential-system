@@ -191,6 +191,14 @@ class Scanner(unittest.TestCase):
             tree(tmp, {"public/index.php": "<?php echo 1;\n", "src/App.php": "<?php\n"})
             self.assertEqual(scan(tmp)["summary"]["kinds"], ["web application"])
 
+    def test_qt_programs_and_two_more_python_frameworks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"CMakeLists.txt": "project(pass)\nfind_package(Qt6 COMPONENTS Widgets REQUIRED)\n", "src/main.cpp": "int main() {}\n"})
+            self.assertEqual(scan(tmp)["summary"]["kinds"], ["desktop application"])
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"requirements/main.txt": "pyramid>=2.0\n", "app.py": "x = 1\n"})
+            self.assertEqual(scan(tmp)["summary"]["kinds"], ["web application"])
+
     def test_more_kinds_of_project_are_read(self):
         with tempfile.TemporaryDirectory() as tmp:
             tree(tmp, {
