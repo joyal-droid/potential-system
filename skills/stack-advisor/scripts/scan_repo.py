@@ -247,6 +247,7 @@ class Scan:
         self.depth_reached = 0
         self.embedded = []
         self.own_code_files = 0
+        self.go_files_read, self.go_server = 0, False
 
     def rel(self, path: str) -> str:
         return os.path.relpath(path, self.root).replace(os.sep, "/")
@@ -523,6 +524,19 @@ class Scan:
             self.env_example(path)  # a file of key names for others to copy; a real .env is never opened
         elif name == "project.pbxproj":
             self.xcode(path)
+        if (ext == ".go" and not name.endswith("_test.go") and self.go_files_read < 800 and not self.go_server
+                and not re.search(r"debug|mock|fake|test|pprof|example", low) and not in_support(rel_dir + "/x")
+                and not {"script", "scripts", "hack", "tools", "tool", "mock", "mocks", "testutil", "testing", "debug", "internal_debug"} & set(rel_dir.lower().split("/"))):
+            self.go_files_read += 1  # a server written with the language's own library names no framework in its manifest
+            try:
+                with open(path, encoding="utf-8", errors="replace") as fh:
+                    if re.search(r"http\.ListenAndServe(?:TLS)?\(|&?http\.Server\{", fh.read(60_000)):
+                        self.go_server = True
+                        self.add("backend", "Go HTTP server (standard library)", path)
+            except OSError:
+                pass
+        elif name == "index.php" and rel_dir in (".", "", "public", "web", "htdocs", "public_html", "www"):
+            self.add("backend", "PHP application", path)
         if name in ("AGENTS.md", "CLAUDE.md") or (rel_dir + "/").startswith(".cursor/rules/"):
             self.add("agents", "instructions for coding agents", path)
         if low in ("architecture.md", "design.md", "system-design.md") or (

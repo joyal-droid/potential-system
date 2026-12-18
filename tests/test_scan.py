@@ -178,6 +178,19 @@ class Scanner(unittest.TestCase):
             tree(tmp, {"App.xcodeproj/project.pbxproj": "productType = \"com.apple.product-type.application\"; SDKROOT = iphoneos;\n"})
             self.assertEqual(scan(tmp)["summary"]["kinds"], ["mobile app"])
 
+    def test_servers_that_name_no_framework_are_still_recognised(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"go.mod": "module example.test/feed\n\ngo 1.24\n", "internal/server/server.go": 'package server\n\nfunc Run() { http.ListenAndServe(":8080", nil) }\n'})
+            result = scan(tmp)
+            self.assertEqual(result["summary"]["kinds"], ["web application"])
+            self.assertIn(("backend", "Go HTTP server (standard library)"), technologies(result))
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"go.mod": "module example.test/tool\n", "main.go": "package main\n\nfunc main() {}\n"})
+            self.assertEqual(scan(tmp)["summary"]["kinds"], [])  # a command-line tool is given no kind
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"public/index.php": "<?php echo 1;\n", "src/App.php": "<?php\n"})
+            self.assertEqual(scan(tmp)["summary"]["kinds"], ["web application"])
+
     def test_more_kinds_of_project_are_read(self):
         with tempfile.TemporaryDirectory() as tmp:
             tree(tmp, {
