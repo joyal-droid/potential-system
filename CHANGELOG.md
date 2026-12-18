@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.5 (2026-12-19)
+
+What the stack scan cannot know for certain, it now breaks into parts and checks against a second signal, and it says how sure it is.
+
+- **Kinds by part.** Each kind is reported with the folder it lives in and its share of the code. A small side part, such as a sample app inside a library, is listed as "also contains".
+- **A second opinion.** The scan reads the sentence where the project says what it is, in its README or its manifest. When that and the files disagree, the report says so and tells the agent to ask the owner. A project that calls itself a library or a tool and has no application in it is reported as a building block.
+- **How sure.** Every report carries a line saying whether the kind rests on the files and the description together, on one signal only, on a thin part, or on nothing. On 285 public projects with expectations written beforehand, 256 kinds were right; of the 29 wrong, 16 carried a warning on that line.
+- **Network services.** A project that names no web framework and exposes a port at its top level is reported as a network service, with the line shown.
+- **Data stores by part.** Each store is shown with the part that uses it.
+- **Languages are counted over every file,** also past the limit on files opened.
+- **Desktop programs and games.** A new sourced guide, `references/desktop-and-games.md`, says what replaces the load tier and covers signing, updates, the frame budget and exporting. Seven sources, a source on every rule.
+- **More kinds read correctly:** .NET programs with a window, Dropwizard servers, Qt programs that declare Qt in CMake, Pyramid and Tornado.
+- **Connect:** one importing Claude file is enough when a project has two. Godot's export-credentials file is never opened.
+- 132 tests; 59 sources, 6 sourced guides, 291 rules.
+
 ## 1.2.4 (2026-12-19)
 
 A second day of field testing: 449 public projects in all, hostile projects built to break tools, damaged map models, and false details planted in true evidence.

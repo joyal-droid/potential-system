@@ -4,7 +4,7 @@ description: Help someone decide something about their product or system, or ans
 license: MIT
 compatibility: Needs Python 3.9+ for the bundled scripts (standard library only). Web access is used to confirm facts about providers on the day; without it the skill says what it could not confirm.
 metadata:
-  version: "1.2.4"
+  version: "1.2.5"
 ---
 
 # Decision advisor: decide what is hard to undo, and say only what is confirmed

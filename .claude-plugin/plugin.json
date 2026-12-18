@@ -1,6 +1,6 @@
 {
   "name": "sysdesign",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "Right-sized system design for solo developers and small teams: a few plain questions in, a detailed design with an interactive isometric system map, the right low-cost stack, decision records and an operating guide out. Also explains existing systems, checks them for over- and under-building, advises on stacks and reviews code.",
   "author": {"name": "System Design Skills contributors"},
   "license": "MIT",

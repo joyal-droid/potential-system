@@ -598,7 +598,7 @@ class Scan:
         except OSError:
             name = None
         if not name:
-            return {}
+            return self.manifest_description()
         seen = 0
         for line in _read(os.path.join(self.root, name))[:8000].splitlines():
             text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)|<[^>]+>|[`*_#>|]", r"\1", line).strip()
@@ -612,6 +612,18 @@ class Scan:
                 return {"file": name, "line": text[:200], "words": [words[-1]]}  # the last such word is the noun: "web application framework"
             if seen >= 12:
                 break
+        return self.manifest_description()
+
+    def manifest_description(self) -> dict:
+        """When the README does not say what the project is, its own manifest often does, in one line."""
+        for name, pattern in (("package.json", r'"description"\s*:\s*"([^"]{8,300})"'), ("pyproject.toml", r'(?m)^description\s*=\s*"([^"]{8,300})"'),
+                              ("Cargo.toml", r'(?m)^description\s*=\s*"([^"]{8,300})"'), ("composer.json", r'"description"\s*:\s*"([^"]{8,300})"')):
+            path = os.path.join(self.root, name)
+            if os.path.isfile(path):
+                found = re.search(pattern, _read(path))
+                words = [m.group(1).lower() for m in SELF_WORDS.finditer(found.group(1))] if found else []
+                if words:
+                    return {"file": name, "line": found.group(1)[:200], "words": [words[-1]]}
         return {}
 
     def share_of_code(self, folders) -> float:
@@ -664,6 +676,17 @@ class Scan:
         if not kinds and says_block:
             nature = "a building block or tool, by its own description"
         disagree = bool(kinds) and says_block
+        thin = [k for k in kinds if k in parts and parts[k]["share"] < 0.2 and self.own_code_files >= 200]
+        if disagree:
+            sure = "in doubt: the files and the project's own description disagree"
+        elif kinds and said:
+            sure = "the files and the project's own description agree"
+        elif thin:
+            sure = f"uncertain: it rests on a part holding about {parts[thin[0]]['share']:.0%} of the code, and the project does not say what it is"
+        elif kinds or nature:
+            sure = "from one signal only: " + ("the files" if kinds else "the project's own description")
+        else:
+            sure = "nothing in the files or the description says what this is: ask the owner"
         categories = {
             cat: [{"name": tech, "evidence": sorted(files)[:5]} for tech, files in sorted(techs.items())]
             for cat, techs in sorted(self.found.items())
@@ -692,6 +715,7 @@ class Scan:
             "self_description": said,
             "kind_parts": {k: parts[k] for k in kinds if k in parts},
             "files_and_readme_disagree": disagree,
+            "kind_confidence": sure,
             "serves": self.serves[:3],
             "datastore_parts": stores,
             "version_control": version_control,
@@ -734,6 +758,8 @@ def to_markdown(r: dict) -> str:
         L.append(f"- Also contains a {item['kind']} in `{item['where']}`, about {item['share']:.0%} of the code: a side part, not what the project is")
     if (s.get("kinds") or []) == ["network service"]:
         L.append(f"  - no web framework is named, but it answers on a network: `{s['serves'][0]}`")
+    if s.get("kind_confidence"):
+        L.append(f"  - How sure: {s['kind_confidence']}")
     said = s.get("self_description") or {}
     if said:
         L.append(f"- It describes itself as: \"{said['line'][:160]}\" (`{said['file']}`)")

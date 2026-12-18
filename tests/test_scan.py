@@ -264,6 +264,20 @@ class Scanner(unittest.TestCase):
             self.assertEqual(result["summary"]["datastore_parts"]["Redis/Valkey"]["folders"], ["worker"])
             self.assertIn("PostgreSQL (in `api`)", scan(tmp, "--format", "md"))
 
+    def test_the_report_says_how_sure_it_is_and_reads_a_manifest_description(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"Cargo.toml": '[package]\nname = "grepper"\ndescription = "A fast line-oriented search tool for the terminal"\n', "src/main.rs": "fn main() {}\n"})
+            summary = scan(tmp)["summary"]
+            self.assertEqual(summary["self_description"]["words"], ["tool"])
+            self.assertEqual(summary["kinds"], [])
+            self.assertIn("own description", summary["kind_confidence"])
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"package.json": json.dumps({"dependencies": {"next": "16.0.0"}}), "app/page.tsx": "1\n"})
+            self.assertIn("from one signal only: the files", scan(tmp, "--format", "md"))
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"notes.txt": "x\n"})
+            self.assertIn("ask the owner", scan(tmp)["summary"]["kind_confidence"])
+
     def test_more_kinds_of_project_are_read(self):
         with tempfile.TemporaryDirectory() as tmp:
             tree(tmp, {
