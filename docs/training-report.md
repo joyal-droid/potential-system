@@ -141,8 +141,10 @@ python3 tools/coverage_audit.py /path/to/system-design-101 --list-unmapped
 
 **Made with the skills.** The feature was scoped with the product-shaping skill (`docs/product/PRODUCT.md`), its one hard-to-undo choice was recorded with the decision-advisor skill (`docs/decisions/`, record 0003), and both documents pass their checks, including the check that every fact points at evidence.
 
-**Checks.** `python3 tools/check_sources.py` reports 52 sources, 5 guides and 266 rules, with none unsourced. The suite has 94 tests. The new ones connect a scratch project that already has an `AGENTS.md`, a `CLAUDE.md` and a settings file and confirm that nothing in them is lost, that connecting twice changes nothing, that the session-start command is silent when the summary is current and speaks when it is not, that standing instructions are never cut, and that a secret in the memory fails the check.
+**Checks.** `python3 tools/check_sources.py` reports 52 sources, 5 guides and 266 rules, with none unsourced. The suite has 95 tests. The new ones connect a scratch project that already has an `AGENTS.md`, a `CLAUDE.md` and a settings file and confirm that nothing in them is lost, that connecting twice changes nothing, that the session-start command is silent when the summary is current and speaks when it is not, that standing instructions are never cut, and that a secret in the memory fails the check.
 
 **This repository is connected.** Its own `AGENTS.md` carries the working agreement and the memory summary, and a test fails if that summary goes out of date.
+
+**A defect found on macOS.** The first run of the checks on macOS failed three tests: a project in a temporary folder, which macOS reaches through a link, was not recognised as containing the skill. Linux and Windows passed. Fixed in 1.2.1, with a test that reproduces it on any system that allows links.
 
 **Not done.** No agent has yet been observed starting a fresh session from this memory; the product brief lists that as its first assumption, with the test. The 24 evaluation cases have not been run by independent agents.

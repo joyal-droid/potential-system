@@ -24,11 +24,12 @@ The same checks run on GitHub for every push and pull request, on Linux and Wind
 
 ## Working on every operating system
 
-The programs run wherever Python does, and four habits keep it that way. The tests in `tests/test_portability.py` hold each one.
+The programs run wherever Python does, and five habits keep it that way. The tests in `tests/test_portability.py` and `tests/test_memory.py` hold each one.
 
 - **Say the encoding.** Open text files with `encoding="utf-8"`, and decode another program's output the same way. The default differs between systems.
 - **Write the same bytes everywhere.** New files are written with `newline="\n"`. A file that is edited in place keeps the line endings it had.
 - **Build paths, do not type them.** Use `os.path.join`, and turn a path into forward slashes before it is compared, printed in a document or saved.
+- **Compare folders by where they really are.** Resolve both sides with `os.path.realpath` before asking whether one path is inside another. macOS reaches its temporary folders through a link, so two spellings of the same folder are common there.
 - **Save nothing about the machine.** No absolute paths, user names or dates in generated files. The same inputs must give the same output, which is what lets `build_examples.py --check` work.
 
 ## Changing behaviour

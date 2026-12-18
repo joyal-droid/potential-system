@@ -19,6 +19,7 @@ Never write a secret, a password or a key here. This file is committed with the 
 <!-- GUIDE: mistakes not to repeat, and corrections the owner has given more than once. One line each. Add with: memory.py lesson "..." -->
 
 - 2026-12-18: Ask the owner before publishing anything that traces back to their private work, however general it looks.
+- 2026-12-18: Compare folders by their real location before deciding one is inside another. The macOS checks caught this; Linux and Windows did not
 
 ## Where things are
 

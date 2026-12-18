@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1 (2026-12-18)
+
+Found by the macOS checks on GitHub.
+
+- **Projects reached through a linked folder.** `memory.py` compared two spellings of the same folder and concluded that the skill was not inside the project. It then set no session-start command, and reported the summary as out of date. macOS temporary folders are links, so the checks there failed. Paths are now compared by their real location.
+- One new test (95 in total), which fails on 1.2.0.
+
 ## 1.2.0 (2026-12-18)
 
 A memory that every session starts with. Built from seven more sources, read first: how Claude Code, Cursor and Codex load a project's instructions, and guidance on memory for agents.

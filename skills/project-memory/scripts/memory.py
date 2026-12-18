@@ -127,7 +127,10 @@ def skills(root: str) -> list:
 
 def script_path(root: str):
     """This script's path relative to the project, with forward slashes, or None when it lives outside the project."""
-    rel = os.path.relpath(os.path.abspath(__file__), os.path.abspath(root))
+    try:  # real paths on both sides: a project reached through a link (as macOS temporary folders are) is still the same project
+        rel = os.path.relpath(os.path.realpath(__file__), os.path.realpath(root))
+    except ValueError:  # a different drive on Windows
+        return None
     return None if rel.startswith("..") or os.path.isabs(rel) else rel.replace(os.sep, "/")
 
 

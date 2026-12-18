@@ -4,7 +4,7 @@ description: Build an interactive, isometric map of a software system with its d
 license: MIT
 compatibility: Needs Python 3.9+ (standard library only). The browser check and screenshot use Chrome, Chromium or Edge when one is installed.
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # System atlas: a map people can read

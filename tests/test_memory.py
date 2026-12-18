@@ -194,6 +194,24 @@ class Memory(unittest.TestCase):
                 self.assertNotIn(forbidden, block)
             self.assertNotIn("\r", first)
 
+    def test_a_project_reached_through_a_link_is_the_same_project(self):
+        """macOS temporary folders are links. The skill inside the project must be found whichever way the folder is named."""
+        with tempfile.TemporaryDirectory() as tmp:
+            real = os.path.join(tmp, "real")
+            os.makedirs(real)
+            self.connected(real)
+            alias = os.path.join(tmp, "alias")
+            try:
+                os.symlink(real, alias, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("this system does not allow links")
+            script = os.path.join(real, *INSIDE.split("/"))
+            for root in (alias, real):
+                done = subprocess.run([sys.executable, script, "check", "--root", root], capture_output=True, encoding="utf-8", errors="replace", cwd=tmp)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            done = subprocess.run([sys.executable, script, "status", "--root", alias], capture_output=True, encoding="utf-8", errors="replace", cwd=tmp)
+            self.assertIn("python3 " + INSIDE + " sync", done.stdout)
+
     def test_this_repository_keeps_its_own_memory_with_this_skill(self):
         done = subprocess.run([sys.executable, os.path.join(SKILL, "scripts", "memory.py"), "check", "--root", ROOT], capture_output=True, encoding="utf-8", errors="replace")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
