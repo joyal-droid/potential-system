@@ -58,7 +58,9 @@ def _write(path: str, text: str, like: str = "") -> None:
 
 def slugify(title: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", re.sub(r"['\u2019]", "", title.lower())).strip("-")
-    return slug[:60].rstrip("-") or "decision"
+    if len(slug) > 60:  # cut at a word, not in the middle of one
+        slug = slug[:61].rsplit("-", 1)[0]
+    return slug.rstrip("-") or "decision"
 
 
 def records(folder: str) -> list:

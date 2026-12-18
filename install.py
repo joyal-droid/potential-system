@@ -10,11 +10,15 @@
     python3 install.py --link                   symlink instead of copying (updates follow this checkout)
     python3 install.py --only system-design,system-atlas
     python3 install.py --list                   show the skills and exit
+    python3 install.py --project ~/code/shop --connect --name Shop
+                                                also give the project a memory that every agent loads:
+                                                AGENTS.md, CLAUDE.md and a session-start command
+                                                (the project-memory skill explains each)
 
 On Windows, type `python` or `py` where these lines say `python3`. Windows creates links only in
 Developer Mode or from an administrator prompt; without that, --link copies and says so.
 
-Nothing else is installed or changed. An existing folder is replaced only when it is one of
+Without --connect nothing else is installed or changed. An existing folder is replaced only when it is one of
 these skills (it contains a SKILL.md with the same name); anything else is left alone, and the
 exit code is 1 if any skill could not be installed.
 """
@@ -24,6 +28,7 @@ import argparse
 import os
 import re
 import shutil
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -88,6 +93,8 @@ def main(argv=None) -> int:
     ap.add_argument("--link", action="store_true", help="symlink instead of copying")
     ap.add_argument("--only", help="comma-separated skill names")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--connect", action="store_true", help="also set up the project's memory (AGENTS.md, CLAUDE.md, a session-start command)")
+    ap.add_argument("--name", help="with --connect, the project's name")
     args = ap.parse_args(sys.argv[1:] if argv is None else argv)
     names = skill_names()
     if args.list:
@@ -100,6 +107,10 @@ def main(argv=None) -> int:
             print(f"install.py: unknown skill(s): {', '.join(unknown)}. Available: {', '.join(names)}", file=sys.stderr)
             return 2
         names = wanted
+    project = None
+    if args.connect and (args.dir or args.glob):
+        print("install.py: --connect needs a project, so it cannot be combined with --dir or --global", file=sys.stderr)
+        return 2
     if args.dir:
         roots = [os.path.abspath(os.path.expanduser(args.dir))]
     elif args.glob:
@@ -120,6 +131,16 @@ def main(argv=None) -> int:
     if problems:
         print(f"install.py: {problems} skill folder(s) were not installed; see the lines above.", file=sys.stderr)
         return 1
+    if args.connect:
+        script = os.path.join(roots[0], "project-memory", "scripts", "memory.py")
+        if not os.path.isfile(script):
+            print("install.py: --connect needs the project-memory skill; do not leave it out with --only", file=sys.stderr)
+            return 1
+        done = subprocess.run([sys.executable, script, "init", "--root", project] + (["--name", args.name] if args.name else []))
+        if done.returncode:
+            print("install.py: the skills were installed, and connecting the project's memory failed; see the lines above.", file=sys.stderr)
+            return 1
+        print("Connected. Commit AGENTS.md, CLAUDE.md, .claude/ and docs/memory/ so every agent and every machine gets them.")
     print("Done. Ask your coding agent to design, map, explain or check a system.")
     return 0
 

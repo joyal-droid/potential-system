@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: connects-a-project-and-keeps-its-existing-instructions
+expected_outcome: |
+  The project is connected: memory files exist, AGENTS.md holds the summary, and CLAUDE.md keeps its conventions and gains the import.

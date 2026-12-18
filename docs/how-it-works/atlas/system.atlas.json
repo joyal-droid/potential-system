@@ -2,11 +2,11 @@
   "atlas_version": 1,
   "name": "System Design Skills",
   "tagline": "A few plain questions in; a right-sized design, an interactive map, recorded decisions and the documents to run it out.",
-  "summary": "Eight skills that a coding agent loads when you ask about designing, mapping, explaining or checking a system, deciding something about it, or choosing what to build first. Each skill is a set of instructions plus small programs that run inside your project. Nothing is sent anywhere, and everything they produce is a plain file in your repository.",
+  "summary": "Nine skills that a coding agent loads when you ask about designing, mapping, explaining or checking a system, deciding something about it, choosing what to build first, or remembering between sessions. Each skill is a set of instructions plus small programs that run inside your project. Nothing is sent anywhere, and everything they produce is a plain file in your repository.",
   "facts": [
     {
       "label": "Skills",
-      "value": "8"
+      "value": "9"
     },
     {
       "label": "Programs they run",
@@ -18,7 +18,7 @@
     },
     {
       "label": "Reference guides",
-      "value": "25"
+      "value": "26"
     }
   ],
   "zones": [
@@ -169,6 +169,18 @@
       ]
     },
     {
+      "id": "memory",
+      "zone": "skills",
+      "kind": "docs",
+      "label": "project-memory",
+      "sub": "what every session starts with",
+      "plain": "Keeps standing instructions, lessons and a dated log in the project, and puts a short summary of them where every agent loads it.",
+      "at": [
+        2,
+        2
+      ]
+    },
+    {
       "id": "scan",
       "zone": "tools",
       "kind": "search",
@@ -218,7 +230,7 @@
       "zone": "tools",
       "kind": "docs",
       "label": "Reference guides",
-      "sub": "25 guides",
+      "sub": "26 guides",
       "plain": "Short guides the agent reads only when a step needs them: right-sizing, stacks, data, reliability, security and more.",
       "why": "They hold the judgment; the programs hold the arithmetic."
     },
@@ -251,8 +263,8 @@
       "zone": "outputs",
       "kind": "security",
       "label": "Rules for coding agents",
-      "sub": "in AGENTS.md",
-      "plain": "A short working agreement so any coding agent follows the design and the definition of done instead of its own defaults."
+      "sub": "in AGENTS.md, with the memory",
+      "plain": "A short working agreement and a summary of the project’s memory, in the file every coding agent loads at the start of a session."
     },
     {
       "id": "records",
@@ -269,6 +281,14 @@
       "label": "Product brief",
       "sub": "what is built first",
       "plain": "The first version as one journey, the list of what is not being built yet, and the riskiest assumptions with a cheap test for each."
+    },
+    {
+      "id": "memfiles",
+      "zone": "outputs",
+      "kind": "docs",
+      "label": "Project memory",
+      "sub": "in docs/memory/",
+      "plain": "Standing instructions, lessons, and a log of what was done, what comes next and what is still open."
     }
   ],
   "connections": [
@@ -421,6 +441,26 @@
       "from": "shape",
       "to": "brief",
       "label": "writes"
+    },
+    {
+      "from": "agent",
+      "to": "memory",
+      "label": "remember this"
+    },
+    {
+      "from": "memory",
+      "to": "memfiles",
+      "label": "writes"
+    },
+    {
+      "from": "memory",
+      "to": "rules",
+      "label": "summary"
+    },
+    {
+      "from": "rules",
+      "to": "agent",
+      "label": "loaded every session"
     }
   ],
   "flows": [
@@ -551,6 +591,39 @@
           "from": "decide",
           "to": "records",
           "text": "You decide. The record keeps the options, the choice and what would change it."
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "title": "Starting a session with the project's memory",
+      "summary": "A new session already knows the standing instructions and where the work stopped.",
+      "steps": [
+        {
+          "from": "rules",
+          "to": "agent",
+          "text": "The agent starts. The file it always loads holds the working agreement and a summary of the project's memory."
+        },
+        {
+          "from": "dev",
+          "to": "agent",
+          "text": "You say what you want, without repeating what was decided before."
+        },
+        {
+          "from": "agent",
+          "to": "memory",
+          "text": "You give an instruction meant to last, or the work reaches a stopping point.",
+          "fails": "If nothing is written down, the next session starts without it."
+        },
+        {
+          "from": "memory",
+          "to": "memfiles",
+          "text": "The instruction or the note is written to the memory files in your repository."
+        },
+        {
+          "from": "memory",
+          "to": "rules",
+          "text": "The summary is refreshed, so the next session starts from here."
         }
       ]
     }

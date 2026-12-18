@@ -122,6 +122,20 @@
         "scan_repo.py"
       ],
       "assets": []
+    },
+    "project-memory": {
+      "references": [
+        "grounding.md",
+        "major-decisions.md",
+        "sources.md",
+        "principles.md"
+      ],
+      "scripts": [
+        "agent_guardrails.py"
+      ],
+      "assets": [
+        "agent-guardrails-template.md"
+      ]
     }
   }
 }

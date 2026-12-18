@@ -271,6 +271,11 @@ class ProductBrief(unittest.TestCase):
                 self.assertTrue(any(expected in e for e in errors), errors)
 
 
+    def test_this_repository_scoped_its_own_feature_with_this_skill(self):
+        code, out, err = run("product.py", "check", "--root", ROOT, "--today", "2026-12-18", cwd=ROOT, skill="product-shaping")
+        self.assertEqual(code, 0, out + err)
+
+
 class AgentRules(unittest.TestCase):
     def block(self, tmp, *args):
         code, out, err = run("agent_guardrails.py", "--print", "--name", "Desk", *args, cwd=tmp)

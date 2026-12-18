@@ -36,7 +36,7 @@ The programs run wherever Python does, and four habits keep it that way. The tes
 - A change to how a skill behaves needs a test or an evaluation case under `skills/<name>/evals/` that would have failed before.
 - A change to the tier limits must be made in `scripts/estimate.py`, `scripts/atlaslib/model.py` and the table in `references/right-sizing.md` together; the validator compares them.
 - Keep each `SKILL.md` under 500 lines and move detail into `references/`.
-- A rule added to `grounding.md`, `major-decisions.md`, `provider-checks.md` or `product-method.md` names its source: an ID from `skills/system-design/references/sources.md` in square brackets, or one of the tags `[mechanics]`, `[setting]`, `[example]` for something that is not a claim. Add the source to the ledger first, with its address, how much of it you read and what it gives. `python3 tools/check_sources.py` fails otherwise. If you cannot find a source for a rule, leave the rule out.
+- A rule added to `grounding.md`, `major-decisions.md`, `provider-checks.md`, `product-method.md` or `project-memory.md` names its source: an ID from `skills/system-design/references/sources.md` in square brackets, or one of the tags `[mechanics]`, `[setting]`, `[example]` for something that is not a claim. Add the source to the ledger first, with its address, how much of it you read and what it gives. `python3 tools/check_sources.py` fails otherwise. If you cannot find a source for a rule, leave the rule out.
 - A new kind of object for the map goes in `atlaslib/iso.py` (`KINDS`, and a drawing branch if it needs a new shape). Add it to the table in `references/diagrams.md`.
 
 ## Reporting a bad design

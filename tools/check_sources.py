@@ -24,6 +24,7 @@ GUIDES = (
     "skills/system-design/references/major-decisions.md",
     "skills/system-design/references/provider-checks.md",
     "skills/product-shaping/references/product-method.md",
+    "skills/project-memory/references/project-memory.md",
 )
 WORDS = ("mechanics", "setting", "example")
 DEPTHS = ("Full", "Part", "Extracts")

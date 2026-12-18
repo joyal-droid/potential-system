@@ -49,7 +49,7 @@ Three errors noticed in the source material were deliberately not carried over (
 | Map engine | Both examples and the dense self-documentation map validate; a journey step between unconnected parts is refused; unknown references are errors; **no road crosses another part** in any of the three maps (geometric check of every segment); all 41 kinds draw; standalone pictures contain literal colours; generated Mermaid is well formed; a model is drafted correctly from a design document |
 | Page | The page is self-contained; an invalid model stops the build; the real-browser self-test passes; embedded Markdown escapes HTML and drops unsafe link schemes |
 | Portability | Output survives a console that is not UTF-8 (the Windows case, simulated everywhere); saved reports hold no paths of the build machine; generated files use the same line endings on every system and a document edited in place keeps its own; a folder name with spaces, `#` and `%` still opens in the browser; browsers are found where Windows and macOS install them; a browser that returns nothing is reported as skipped and not as a broken page; the committed examples match a fresh build byte for byte; the installer copies, replaces only its own folders, refuses anything else and falls back to copying when it cannot link |
-| Repository | All eight skills validate; shared copies are identical; tier limits agree between the estimator, the map engine and the written table; no program opens secret files; scanners find the stack of a fixture repository without printing a planted secret |
+| Repository | All nine skills validate; shared copies are identical; tier limits agree between the estimator, the map engine and the written table; no program opens secret files; scanners find the stack of a fixture repository without printing a planted secret |
 
 ## 4. End-to-end runs
 
@@ -134,3 +134,15 @@ python3 tools/coverage_audit.py /path/to/system-design-101 --list-unmapped
 **A defect found by the new tests.** With the softer setting, a figure with no label was reported at a level the summary did not count. Fixed.
 
 **Not done.** The 21 evaluation cases have not been run by independent agents. Design documents from `system-design` are not yet held to the evidence checker. The older guides do not carry a source on each rule.
+
+## Release 1.2: project memory
+
+**Research before writing.** Seven more sources were read: the Claude Code documentation on instruction files, hooks, skills and cloud sessions, the Cursor and Codex documentation on `AGENTS.md`, and Anthropic's guidance on memory for agents. The list now has 52 sources.
+
+**Made with the skills.** The feature was scoped with the product-shaping skill (`docs/product/PRODUCT.md`), its one hard-to-undo choice was recorded with the decision-advisor skill (`docs/decisions/`, record 0003), and both documents pass their checks, including the check that every fact points at evidence.
+
+**Checks.** `python3 tools/check_sources.py` reports 52 sources, 5 guides and 266 rules, with none unsourced. The suite has 94 tests. The new ones connect a scratch project that already has an `AGENTS.md`, a `CLAUDE.md` and a settings file and confirm that nothing in them is lost, that connecting twice changes nothing, that the session-start command is silent when the summary is current and speaks when it is not, that standing instructions are never cut, and that a secret in the memory fails the check.
+
+**This repository is connected.** Its own `AGENTS.md` carries the working agreement and the memory summary, and a test fails if that summary goes out of date.
+
+**Not done.** No agent has yet been observed starting a fresh session from this memory; the product brief lists that as its first assumption, with the test. The 24 evaluation cases have not been run by independent agents.

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.0 (2026-12-18)
+
+A memory that every session starts with. Built from seven more sources, read first: how Claude Code, Cursor and Codex load a project's instructions, and guidance on memory for agents.
+
+- **`project-memory`** (new skill). Keeps standing instructions, lessons and a dated log in the project's own repository, and writes a short generated summary of them into `AGENTS.md`, the file coding agents load at the start of a session. `memory.py` has `init`, `rule`, `lesson`, `note`, `sync`, `status`, `hook` and `check`.
+- **Connecting a project in one command.** `install.py --connect` copies the skills in and sets up the memory: the summary and the working agreement in `AGENTS.md`, a one-line import in `CLAUDE.md` so that Claude Code loads the shared file, and a session-start command in `.claude/settings.json` that prints a fresh summary only when the stored one is out of date. Only marked blocks are changed, an existing settings file is merged into, and connecting twice changes nothing.
+- **Budgets.** The summary may be 60 lines. Standing instructions are never cut; when they do not fit, the check fails and the memory has to be curated. The check warns when `AGENTS.md` passes 200 lines.
+- **Safety.** The check fails on an entry that looks like a secret. The session-start command only reads files, is silent when the summary is current, and never stops a session from starting.
+- **This repository uses it.** `AGENTS.md`, `CLAUDE.md`, `docs/memory/`, a product brief for this feature in `docs/product/` and decision record 0003 were all made with the skills.
+- The source check now covers five guides. Long decision titles are cut at a word when they become a file name.
+- 11 new tests (94 in total), three new evaluation cases.
+
+Not yet done: the skills installing themselves from a marketplace named in project settings, and session-start commands for Cursor and Codex. Both are in the product brief with what would bring them back.
+
 ## 1.1.1 (2026-12-18)
 
 - The product guide and the source list were trimmed. The list now has 45 sources and the four sourced guides hold 222 rules.

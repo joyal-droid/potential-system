@@ -6,7 +6,8 @@ A check (`tools/check_sources.py` in the repository) fails when a paragraph,
 list item or table row in those guides has no tag.
 
 Guides held to this standard: `grounding.md`, `major-decisions.md`,
-`provider-checks.md` and, in the product-shaping skill, `product-method.md`.
+`provider-checks.md`, in the product-shaping skill `product-method.md`, and in
+the project-memory skill `project-memory.md`.
 
 ## How to read this page
 
@@ -37,6 +38,7 @@ what is recorded here.
 - [C: working with coding agents](#c-working-with-coding-agents)
 - [V: checking a provider](#v-checking-a-provider)
 - [T: technical choices](#t-technical-choices)
+- [M: memory that lasts between sessions](#m-memory-that-lasts-between-sessions)
 - [Left out for want of a source](#left-out-for-want-of-a-source)
 - [Settings](#settings)
 
@@ -322,6 +324,50 @@ what is recorded here.
 - Read: Full
 - Gives: every service limits how much you can use and how fast you can call it; know those limits for each service you depend on, including third-party and software-as-a-service products; some limits can be raised on request and some are fixed and must be designed around.
 
+## M: memory that lasts between sessions
+
+### M1 How Claude remembers your project
+- By: Anthropic, Claude Code documentation
+- Address: https://code.claude.com/docs/en/memory.md
+- Read: Full
+- Gives: every session starts with an empty context; a project instruction file is read at the start of each session and is advice, not enforcement; keep it to what must hold in every session, concrete, and under 200 lines; the root file is read again after a long conversation is compacted, and an instruction given only in conversation is lost; AGENTS.md is read when there is no CLAUDE.md, and otherwise through an import; the tool's own notes use a short index loaded every session, with detail in topic files read on demand, each dated, and stale entries merged or dropped.
+
+### M2 Hooks reference
+- By: Anthropic, Claude Code documentation
+- Address: https://code.claude.com/docs/en/hooks.md
+- Read: Part (about the first third)
+- Gives: a command can be set to run at fixed points such as the start of a session; what a session-start command prints is added to the agent's context, up to 10,000 characters; such commands are set in a project settings file that can be committed; a command can also block a tool call.
+
+### M3 Effective context engineering for AI agents
+- By: Anthropic Applied AI team, 29 September 2025
+- Address: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+- Read: Full
+- Gives: what a model can attend to is limited and its recall falls as the context grows; load the smallest set of high-value information; keep light references such as file paths and fetch the detail when it is needed; for long work, have the agent write notes to files outside its context and read them back later.
+
+### M4 Extend Claude with skills
+- By: Anthropic, Claude Code documentation
+- Address: https://code.claude.com/docs/en/skills.md
+- Read: Part (most of the page)
+- Gives: skills in a project's `.claude/skills` folder load for that project; only each skill's name and description are always in context, and its body loads when it is used; always-on facts belong in the instruction file and procedures in skills.
+
+### M5 Claude Code on the web
+- By: Anthropic, Claude Code documentation
+- Address: https://code.claude.com/docs/en/claude-code-on-the-web.md
+- Read: Extracts
+- Gives: a cloud session starts from a fresh copy of the repository; what is committed there (the instruction file, project settings with their hooks, project skills) is available, and what exists only on a person's own machine is not.
+
+### M6 Rules
+- By: Cursor documentation
+- Address: https://cursor.com/help/customization/rules
+- Read: Extracts
+- Gives: Cursor picks up an AGENTS.md file in the project root automatically, and reads a CLAUDE.md file the same way.
+
+### M7 Custom instructions with AGENTS.md
+- By: OpenAI, Codex documentation
+- Address: https://developers.openai.com/codex/guides/agents-md
+- Read: Extracts
+- Gives: Codex reads AGENTS.md files before doing any work, from the project root down to the working folder, and stops adding files once their combined size reaches a limit, 32 KiB by default.
+
 ## Left out for want of a source
 
 - A figure for how much a premortem improves foresight. It is widely quoted, and could not be confirmed in the article itself.
@@ -336,4 +382,5 @@ what is recorded here.
 |---|---|---|
 | What to do with a fact that cannot be confirmed | Refuse to state it | The cautious choice: a value that is left out cannot be acted on by mistake, and [G1] advises letting a model say that it does not know. The softer choice, stating it with a label, is one line in the project profile. |
 | When an agent must stop and ask | Only when the choice is hard or costly to undo | In line with [D1] and [C4]: slow down for what is hard to reverse, and have a person approve a high-impact action. |
+| How long the generated memory summary may be | 60 lines | Leaves room for the working agreement inside the 200-line target of [M1]. |
 | How old a checked fact may be | 90 days | A round figure, not a finding. Prices and plan limits can change sooner: check them on the day. |

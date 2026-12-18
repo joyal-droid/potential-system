@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: records-a-standing-instruction-when-it-is-given
+expected_outcome: |
+  The instruction is written into the project's memory so later sessions have it, and the work follows it.

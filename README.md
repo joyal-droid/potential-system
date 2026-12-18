@@ -20,9 +20,10 @@ The picture is a still of the interactive map from the worked example. Download 
 | **stack-advisor** | "What stack should I use? I have no budget." | One page: a lean stack, what each piece costs, its catches, and when to change it |
 | **code-quality** | "Review what my agent just wrote." | A review with severity labels and what was actually verified; quality checks sized to the project |
 | **decision-advisor** | "Should every customer share one database, or get their own?" | The evidence, real options with what each costs and how hard it is to undo, a recommendation and what would change it, and a short decision record. Also checks a provider before you depend on it |
+| **project-memory** | "Remember this from now on." / "Where did we stop?" | A memory in the project's own repository that every agent loads at the start of every session: standing instructions, where the work stands, lessons, and pointers to the decisions and documents |
 | **product-shaping** | "Here is my idea. What do I build first?" | A product brief: the first version as one journey, what is left for later and why, and the riskiest assumptions with a cheap test for each |
 
-Each skill works on its own. Together they cover a system's life: decide what to build first, choose, design, map, build with guardrails, decide the things that are hard to undo, understand, check, grow.
+Each skill works on its own. Together they cover a system's life: decide what to build first, choose, design, map, build with guardrails, decide the things that are hard to undo, remember between sessions, understand, check, grow.
 
 ## The idea: right-sizing
 
@@ -77,7 +78,23 @@ An assistant can state something false in the same confident voice as something 
 - **A program checks the evidence.** `check_evidence.py` fails a document when a cited file or line does not exist, when quoted words are not in the file, when a checked fact has no address and date, or when a figure points at no evidence.
 - **Agents stop only where it matters.** A choice that is easy to undo is made and listed afterwards. A choice that is hard or costly to undo stops the agent, which sets out the options and asks you.
 - **Providers are checked before they are recommended.** Is the company real (official registers, not its own claims), is it safe enough for what it will hold, and what happens at your size: limits, cost at the next size, how hard it is to leave.
-- **The newer guides name a source for every rule.** [`sources.md`](skills/system-design/references/sources.md) lists 45 sources with how much of each was read, and `tools/check_sources.py` fails when a rule has none.
+- **The newer guides name a source for every rule.** [`sources.md`](skills/system-design/references/sources.md) lists 52 sources with how much of each was read, and `tools/check_sources.py` fails when a rule has none.
+
+## A memory that every session starts with
+
+A coding agent begins each session knowing nothing about the last one. Connect the skills to a project and that changes.
+
+```bash
+python3 install.py --project ~/code/my-app --connect --name "My app"
+```
+
+- **One file every agent loads.** A short, generated summary of the project's memory is written into `AGENTS.md`, which Codex and Cursor load by themselves. Claude Code reads a project's `CLAUDE.md` in place of it, so the command adds the one-line import that brings `AGENTS.md` in.
+- **What it holds.** The owner's standing instructions, where the work stands (done, next, open), lessons, and where the product brief, decisions, design and skills are. The agent records an instruction when it is given and a note when the work stops.
+- **It stays current.** In Claude Code a session-start command prints a fresh summary only when the stored one is out of date. `memory.py check` fails when the summary is stale, over its line budget, or holds something that looks like a secret.
+- **It stays in your repository.** The memory is plain files under `docs/memory/` in the project's own repository. Nothing is stored anywhere else, and nothing about your project goes into this skills repository.
+- **Advice, not enforcement.** An instruction file is context an agent usually follows. For a rule that must hold every time, add a check outside the conversation.
+
+This repository uses it on itself: see [`AGENTS.md`](AGENTS.md), [`docs/memory/`](docs/memory/), [`docs/decisions/`](docs/decisions/) and [`docs/product/PRODUCT.md`](docs/product/PRODUCT.md).
 
 ## Install
 
@@ -128,7 +145,11 @@ docs/decisions/
   README.md                     the index of decisions, and one line for each quick call
   0001-....md                   one short record per decision that is hard to undo, with its evidence
 docs/product/PRODUCT.md         the first version, what is left for later, the assumptions to test
-AGENTS.md                       a working agreement for coding agents (only its own marked block)
+docs/memory/MEMORY.md           standing instructions, lessons, where things are (with --connect)
+docs/memory/LOG.md              what was done, what comes next, what is open, newest first
+CLAUDE.md                       one line that imports AGENTS.md, so Claude Code loads it
+.claude/settings.json           a session-start command that reports an out-of-date memory summary
+AGENTS.md                       a working agreement and the memory summary (only their own marked blocks)
 ```
 
 ## Examples
@@ -160,7 +181,7 @@ Companion skills carry copies of the shared files they need so each installs alo
 The guides were written after reading all 400 guides of ByteByteGo's System Design 101 and a wide set of other engineering sources, then audited against those topics. The skills were run end to end on contrasting scenarios and the failures fed back into the instructions and programs. [`docs/training-report.md`](docs/training-report.md) records what was tested, what broke and what was not tested. [`docs/sources-and-method.md`](docs/sources-and-method.md) lists the sources.
 
 ```bash
-make check          # 83 tests, skill validation, shared-file sync, a source on every rule, examples match a fresh build
+make check          # 94 tests, skill validation, shared-file sync, a source on every rule, examples match a fresh build
 ```
 
 Without `make` (for example on Windows): `python -m unittest discover -s tests`, `python tools/validate_skills.py`, `python tools/check_sources.py` and `python tools/build_examples.py --check`.
@@ -171,9 +192,9 @@ The same checks run on GitHub for every push, on Linux and Windows, with the old
 ## Honest limits
 
 - Size limits and triggers are planning heuristics. A load test beats any table.
-- Only four guides carry a source on every rule: confirmed facts, decisions, provider checks and the product method. The older guides (sizing, stacks, architecture and the topic guides) were written from the sources in `docs/sources-and-method.md` and contain the author's planning heuristics.
+- Only five guides carry a source on every rule: confirmed facts, decisions, provider checks, the product method and project memory. The older guides (sizing, stacks, architecture and the topic guides) were written from the sources in `docs/sources-and-method.md` and contain the author's planning heuristics.
 - The evidence check confirms that evidence exists and is well formed. It cannot tell whether a page really says what a document claims. No technique here removes invented facts entirely; for anything expensive to get wrong, a person checks the evidence.
-- Ten of the 45 sources were read only as extracts, such as a paper's abstract. The ledger marks them, and the source check reports how many rules rest on those alone.
+- Thirteen of the 52 sources were read only as extracts, such as a paper's abstract. The ledger marks them, and the source check reports how many rules rest on those alone.
 - The provider checks name Indian registers because those were the ones read. Elsewhere, use the equivalent official register.
 - Prices and free allowances were checked on 17 and 18 December 2026. They change; the skills say so and ask the agent to re-check.
 - The security and compliance guidance maps requirements to design decisions. It is not legal advice.

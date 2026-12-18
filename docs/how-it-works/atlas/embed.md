@@ -32,6 +32,14 @@ Interactive version: [atlas/index.html](atlas/index.html)
 5. Every fact in the record must point at evidence that exists.
 6. You decide. The record keeps the options, the choice and what would change it.
 
+![Starting a session with the project's memory](atlas/flow-memory-light.svg)
+
+1. The agent starts. The file it always loads holds the working agreement and a summary of the project's memory.
+2. You say what you want, without repeating what was decided before.
+3. You give an instruction meant to last, or the work reaches a stopping point.
+4. The instruction or the note is written to the memory files in your repository.
+5. The summary is refreshed, so the next session starts from here.
+
 ```mermaid
 erDiagram
   project_profile ||--o{ design_folder : "sized by"
