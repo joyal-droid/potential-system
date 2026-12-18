@@ -5,6 +5,7 @@
 Found by the Windows checks on GitHub.
 
 - **A skills folder that is a link to a shared folder not made yet** is now followed on Windows too. The link is resolved by hand, because on Windows `realpath` of a link to a missing folder can return the link itself.
+- A link that Windows made as a file link, and so does not open as a folder, gets a plain message instead of an error.
 
 ## 1.2.8 (2026-12-19)
 

@@ -173,7 +173,7 @@ class Connect(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             os.makedirs(os.path.join(tmp, ".claude"))
             try:
-                os.symlink(os.path.join("..", ".agents", "skills"), os.path.join(tmp, ".claude", "skills"))
+                os.symlink(os.path.join("..", ".agents", "skills"), os.path.join(tmp, ".claude", "skills"), target_is_directory=True)
             except (OSError, NotImplementedError):
                 self.skipTest("links cannot be made here")
             done = subprocess.run([sys.executable, os.path.join(ROOT, "install.py"), "--project", tmp, "--only", "project-memory", "--connect"],
@@ -183,7 +183,7 @@ class Connect(unittest.TestCase):
             self.assertTrue(os.path.islink(os.path.join(tmp, ".claude", "skills")))
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as elsewhere:
             os.makedirs(os.path.join(tmp, ".claude"))
-            os.symlink(os.path.join(elsewhere, "missing"), os.path.join(tmp, ".claude", "skills"))
+            os.symlink(os.path.join(elsewhere, "missing"), os.path.join(tmp, ".claude", "skills"), target_is_directory=True)
             done = subprocess.run([sys.executable, os.path.join(ROOT, "install.py"), "--project", tmp, "--only", "project-memory"],
                                   capture_output=True, text=True, encoding="utf-8")
             self.assertNotEqual(done.returncode, 0)

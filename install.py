@@ -74,6 +74,8 @@ def install(name: str, dest_root: str, link: bool) -> tuple:
             if not inside:  # a link that leads out of the project, or to a file: not ours to create
                 return False, f"skipped {name}: {dest_root} is a link to {os.readlink(dest_root)}, which does not exist. Create that folder, or remove the link, and run this again."
             os.makedirs(target)  # the project keeps its skills in a shared folder that its setup has not made yet
+            if not os.path.isdir(dest_root):  # on Windows a link made as a file link does not lead into a folder
+                return False, f"skipped {name}: {dest_root} is a link that does not open as a folder. Remove the link, or make it a folder link, and run this again."
         os.makedirs(dest_root, exist_ok=True)
         if link:
             try:
