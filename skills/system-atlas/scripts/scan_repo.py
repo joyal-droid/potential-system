@@ -229,11 +229,15 @@ def _read(path: str) -> str:
 COUNT_LIMIT = 400_000  # files counted for languages after the reading limit is reached
 SELF_WORDS = re.compile(r"\b(library|framework|toolkit|sdk|engine|plugin|extension|package|module|bindings|driver|compiler|runtime|programming language"
                         r"|template|boilerplate|starter|cli|command[- ]line|tool|utility|generator|bundler|linter|formatter|interpreter|toolchain|multiplexer|emulator"
-                        r"|collection|course|book|tutorial|handbook|curriculum|list|guide|examples|app|application|game|website|server|database|platform|service|editor|browser|client)s?\b", re.I)
-BUILDING_BLOCKS = {"library", "framework", "toolkit", "sdk", "engine", "plugin", "extension", "package", "module", "bindings", "driver", "compiler",
-                   "runtime", "programming language", "template", "boilerplate", "starter", "cli", "command-line", "command line", "tool", "utility",
-                   "generator", "bundler", "linter", "formatter", "interpreter", "toolchain", "multiplexer", "emulator",
-                   "collection", "course", "book", "tutorial", "handbook", "curriculum", "list", "guide", "examples"}
+                        r"|book|course|handbook|curriculum|app|application|game|website|site|server|database|platform|service|system|suite|manager|tracker|dashboard"
+                        r"|editor|browser|client|store|shop|crm|cms|erp)s?\b", re.I)
+# Words that say "others build with this": enough to doubt an application kind found in the files.
+BUILDING_BLOCKS = {"library", "framework", "toolkit", "sdk", "plugin", "extension", "package", "module", "bindings", "driver", "compiler", "runtime",
+                   "programming language", "generator", "bundler", "linter", "formatter", "interpreter", "toolchain", "cli", "command-line", "command line",
+                   "book", "course", "handbook", "curriculum"}
+# Words that fit a tool as well as a product: they name the project when no application was found, and never contradict one that was.
+LOOSE_BLOCKS = BUILDING_BLOCKS | {"tool", "utility", "engine", "multiplexer", "emulator", "template", "boilerplate", "starter"}
+SENTENCE_END = re.compile(r"\b(?:for|that|which|written|built|powered|based|using|with|to|on|in|and|designed|made)\b", re.I)
 
 
 # Folders that hold examples, test material or documentation: what is found only there describes something else, not this system.
@@ -606,8 +610,11 @@ class Scan:
                 continue
             seen += 1
             # only a sentence that says what the thing is: "X is a ... library", "A ... framework for ..."
-            clause = re.search(r"\b(?:is|are)\s+(?:an?|the)\s+([^.;:,(]{3,90})|^(?:An?|The)\s+([^.;:,(]{3,90})", text)
-            words = [m.group(1).lower() for m in SELF_WORDS.finditer(clause.group(1) or clause.group(2))] if clause else []
+            clause = re.search(r"^[A-Z\u00c0-\u024f][\w.+#'-]*(?:\s+[\w.+#'-]+){0,3}\s+(?:is|are)\s+(?:an?|the)\s+([^.;:,(]{3,90})", text)
+            if not clause and seen <= 3:
+                clause = re.search(r"^(?:An?|The)\s+([^.;:,(]{3,90})", text)
+            head = SENTENCE_END.split(clause.group(1), maxsplit=1)[0] if clause else ""  # the noun comes before "for", "that", "written in"
+            words = [m.group(1).lower() for m in SELF_WORDS.finditer(head)]
             if words:
                 return {"file": name, "line": text[:200], "words": [words[-1]]}  # the last such word is the noun: "web application framework"
             if seen >= 12:
@@ -621,7 +628,7 @@ class Scan:
             path = os.path.join(self.root, name)
             if os.path.isfile(path):
                 found = re.search(pattern, _read(path))
-                words = [m.group(1).lower() for m in SELF_WORDS.finditer(found.group(1))] if found else []
+                words = [m.group(1).lower() for m in SELF_WORDS.finditer(SENTENCE_END.split(found.group(1), maxsplit=1)[0])] if found else []
                 if words:
                     return {"file": name, "line": found.group(1)[:200], "words": [words[-1]]}
         return {}
@@ -673,7 +680,7 @@ class Scan:
             folders = sorted({self.part_folder(p) for p in paths})
             stores[tech] = {"folders": folders[:3], "side_part_only": bool(also) and all(any(f == a["where"] or f.startswith(a["where"] + "/") for a in also) for f in folders)}
         nature = None
-        if not kinds and says_block:
+        if not kinds and said and all(w in LOOSE_BLOCKS for w in said["words"]):
             nature = "a building block or tool, by its own description"
         disagree = bool(kinds) and says_block
         thin = [k for k in kinds if k in parts and parts[k]["share"] < 0.2 and self.own_code_files >= 200]

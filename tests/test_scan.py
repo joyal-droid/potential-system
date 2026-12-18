@@ -278,6 +278,18 @@ class Scanner(unittest.TestCase):
             tree(tmp, {"notes.txt": "x\n"})
             self.assertIn("ask the owner", scan(tmp)["summary"]["kind_confidence"])
 
+    def test_the_description_check_reads_the_noun_and_not_the_words_after_it(self):
+        cases = {"Tracker is a flexible project management web application written using a well-known framework.": (["application"], False),
+                 "Mover is a movie collection manager for people with large libraries.": (["manager"], False),
+                 "Snap is a free and open source screenshot tool, screen recorder and more.": (["tool"], False),
+                 "Wire is an HTTP client library for Kotlin.": (["library"], True)}
+        for sentence, (words, disagree) in cases.items():
+            with tempfile.TemporaryDirectory() as tmp:
+                tree(tmp, {"package.json": json.dumps({"dependencies": {"next": "16.0.0"}}), "app/page.tsx": "1\n", "README.md": "# Name\n\n" + sentence + "\n\nThe guide is a list of steps.\n"})
+                summary = scan(tmp)["summary"]
+                self.assertEqual(summary["self_description"]["words"], words, sentence)
+                self.assertEqual(summary["files_and_readme_disagree"], disagree, sentence)
+
     def test_more_kinds_of_project_are_read(self):
         with tempfile.TemporaryDirectory() as tmp:
             tree(tmp, {
