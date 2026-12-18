@@ -2,7 +2,7 @@
 
 "Training" here does not mean changing a model. A skill is instructions, reference guides and programs. This report records how those were studied for, built, run against test scenarios and corrected, and it says plainly what was not tested.
 
-Dates: 17 and 18 December 2026. Environment: Linux, Python 3.13, headless Chrome.
+Dates: 17 and 18 December 2026. Built and first tested on Linux with Python 3.13 and headless Chrome, then run on GitHub's machines on Linux, Windows and macOS with Python 3.9 and 3.15 (section 6).
 
 ## 1. Study
 
@@ -39,7 +39,7 @@ Three errors noticed in the source material were deliberately not carried over (
 
 ## 3. Automated tests
 
-`python3 -m unittest discover -s tests` runs 39 tests in about four seconds.
+`python3 -m unittest discover -s tests` runs 53 tests in about ten seconds.
 
 | Area | What is checked |
 |---|---|
@@ -48,6 +48,7 @@ Three errors noticed in the source material were deliberately not carried over (
 | Design checker | The untouched template fails; both worked examples pass; Kubernetes and a streaming platform at small size are flagged as overbuilding, and accepted when the owner recorded the choice; removed backup coverage is flagged as underbuilding; payments without reconciliation are flagged; a missing operating guide is an error; a large system is asked about autoscaling; a size that contradicts the estimate is flagged |
 | Map engine | Both examples and the dense self-documentation map validate; a journey step between unconnected parts is refused; unknown references are errors; **no road crosses another part** in any of the three maps (geometric check of every segment); all 41 kinds draw; standalone pictures contain literal colours; generated Mermaid is well formed; a model is drafted correctly from a design document |
 | Page | The page is self-contained; an invalid model stops the build; the real-browser self-test passes; embedded Markdown escapes HTML and drops unsafe link schemes |
+| Portability | Output survives a console that is not UTF-8 (the Windows case, simulated everywhere); saved reports hold no paths of the build machine; generated files use the same line endings on every system and a document edited in place keeps its own; a folder name with spaces, `#` and `%` still opens in the browser; browsers are found where Windows and macOS install them; a browser that returns nothing is reported as skipped and not as a broken page; the committed examples match a fresh build byte for byte; the installer copies, replaces only its own folders, refuses anything else and falls back to copying when it cannot link |
 | Repository | All six skills validate; shared copies are identical; tier limits agree between the estimator, the map engine and the written table; no program opens secret files; scanners find the stack of a fixture repository without printing a planted secret |
 
 ## 4. End-to-end runs
@@ -80,6 +81,10 @@ Both designs and all three maps were opened and looked at. On the first, the jou
 | Outside validators | One skill's description contained a colon that broke YAML, so the standard installer silently listed five skills instead of six | Reworded; the repository validator now parses frontmatter properly and rejects this |
 | Fixture scans | Compose-only projects were reported as having no containers; sign-in and email libraries were not detected | Fixed |
 | Coverage audit | 24 concepts missing | Added (section 2) |
+| First run on GitHub | The Python 3.9 job could not start: GitHub's newest Ubuntu image no longer offers 3.9. Python 3.11 and 3.13 passed | The checks name an image that still has 3.9, and now cover the oldest and the newest Python on three operating systems |
+| Review before running on Windows | Output piped on Windows would stop on characters outside its legacy code page. The browser check built a wrong file address for Windows drives and for folder names containing `#`, used the profile of a browser the person might have open, and knew one Windows location for browsers. Documents edited in place lost Windows line endings. The build report stored absolute paths of the machine, and the page carried a build date it never showed, so two builds of the same input differed | All fixed, each with a test. Eleven of the 14 new tests fail on 1.0.0 |
+| First run on Windows | 52 of 53 tests passed. The one failure was a test comparing two spellings of the same path | Paths are normalised |
+| Review before running on macOS | A new test would have found the Mac's real browser instead of the stand-in it was looking for | The search locations are a named constant that the test replaces |
 
 ## 6. Outside validation
 
@@ -90,22 +95,24 @@ Both designs and all three maps were opened and looked at. On the first, the jou
 | `npx skills add` (the Agent Skills installer) | Found and installed all six into a fresh project; installed programs ran from there |
 | `install.py` | Installed into a temporary project; refused to overwrite a folder that was not one of these skills |
 | Mermaid command-line renderer | The generated data-model and lifecycle diagrams in the example rendered without error |
+| GitHub Actions, 18 December 2026, six machines | Ubuntu 24.04 with Python 3.9.25, Ubuntu 26.04 with 3.15.3, Windows Server 2025 with 3.9.13 and 3.15.3, macOS 26 on Apple silicon with 3.9.13 and 3.15.3. On each: all 53 tests passed with none skipped, the six skills validated, the committed examples matched a fresh build byte for byte, and the three example maps passed their self-test in the machine's headless browser |
 
 ## 7. What was not tested
 
 - **Independent runs.** Fifteen evaluation cases are written under `skills/*/evals/` (pushing back on a heavy stack, holding the line on backups, zero budget, designing from an existing codebase, "just decide", reviewing a risky change and others). They have not been run by fresh agents without knowledge of how the skills were written. Until they are, treat the behaviour claims as the author's own testing. They can be run with `claude plugin eval` from a skill's folder; those are billed model runs.
 - **Triggering.** Whether agents choose the right skill for varied phrasings was not measured.
 - **Other agents.** The skills follow the Agent Skills format and were installed with its standard tool, but were only exercised in one agent.
-- **Python versions.** Written for 3.9 and later; run only on 3.13. The CI file covers 3.9, 3.11 and 3.13 but has not run yet.
-- **Browsers.** The page was exercised in headless Chrome. Firefox and Safari were not tried.
-- **Windows and macOS.** Not run.
+- **Python versions.** Run on 3.9, 3.11, 3.12, 3.13 and 3.15. The checks on GitHub cover the two ends, 3.9 and 3.15; the versions between were run here on Linux only, and 3.10 and 3.14 not at all.
+- **Browsers.** The page was exercised in the headless Chrome-family browser of each test machine. Which of Chrome or Edge a Windows machine used was not recorded. Firefox and Safari were not tried, and nobody has yet clicked through the page by hand on Windows or macOS.
+- **Windows and macOS.** The programs and their tests ran on GitHub's Windows and macOS machines (section 6). That is not the same as a person's computer: an agent driving the programs through PowerShell, a Windows set to a non-Western language, and paths longer than Windows' usual 260 characters are untried.
 - **The size limits.** The tier limits and triggers are conservative heuristics drawn from the study, not measurements.
 - **Real users.** Nobody outside this session has used the skills yet.
 
 ## 8. Re-running
 
 ```bash
-make check                                              # tests, skill validation, shared-file sync
+make check                                              # tests, skill validation, shared-file sync, examples match a fresh build
 make examples                                           # rebuild the three maps through all gates
+python3 tools/build_examples.py --check                 # the same comparison without make (Windows: python or py)
 python3 tools/coverage_audit.py /path/to/system-design-101 --list-unmapped
 ```
