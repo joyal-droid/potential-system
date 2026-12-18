@@ -290,6 +290,19 @@ class Scanner(unittest.TestCase):
                 self.assertEqual(summary["self_description"]["words"], words, sentence)
                 self.assertEqual(summary["files_and_readme_disagree"], disagree, sentence)
 
+    def test_a_dart_package_is_not_a_mobile_app_and_a_tool_word_is_not_agreement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"pubspec.yaml": "name: state\ndependencies:\n  flutter:\n    sdk: flutter\n", "lib/state.dart": "class S {}\n"})
+            self.assertEqual(scan(tmp)["summary"]["kinds"], [])
+            tree(tmp, {"lib/main.dart": "void main() {}\n"})
+            self.assertEqual(scan(tmp)["summary"]["kinds"], ["mobile app"])
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"package.json": json.dumps({"dependencies": {"next": "16.0.0"}}), "app/page.tsx": "1\n",
+                       "README.md": "# Forge\n\nForge is a free game engine for making 2D games.\n"})
+            self.assertIn("uncertain: the project calls itself a engine", scan(tmp)["summary"]["kind_confidence"])
+            tree(tmp, {"README.md": "# Shop\n\nShop is an online store for small bakeries.\n"})
+            self.assertIn("agree", scan(tmp)["summary"]["kind_confidence"])
+
     def test_more_kinds_of_project_are_read(self):
         with tempfile.TemporaryDirectory() as tmp:
             tree(tmp, {

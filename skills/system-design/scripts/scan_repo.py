@@ -48,6 +48,7 @@ DEPS = {
     "wry": ("desktop", "WebView window (wry)"), "tao": ("desktop", "native window (tao)"), "tauri": ("desktop", "Tauri"),
     "rusqlite": ("datastore", "SQLite"), "cedar-policy": ("auth", "Cedar policy engine"),
     "io.dropwizard*": ("backend", "Dropwizard"),
+    "com.badlogicgames.gdx": ("engine", "libGDX"),
     "pyramid": ("backend", "Pyramid"), "tornado": ("backend", "Tornado"),
     "winit": ("desktop", "native window (winit)"), "gpui": ("desktop", "GPUI"), "iced": ("desktop", "Iced"), "gtk4": ("desktop", "GTK 4"),
     "postgrex": ("datastore", "PostgreSQL"), "ecto_ch": ("datastore", "ClickHouse"),
@@ -266,6 +267,9 @@ BUILDING_BLOCKS = {"library", "framework", "toolkit", "sdk", "plugin", "extensio
                    "book", "course", "handbook", "curriculum"}
 # Words that fit a tool as well as a product: they name the project when no application was found, and never contradict one that was.
 LOOSE_BLOCKS = BUILDING_BLOCKS | {"tool", "utility", "engine", "multiplexer", "emulator", "template", "boilerplate", "starter"}
+# Words that say "people use this as it is": they confirm an application found in the files.
+PRODUCT_WORDS = {"app", "application", "game", "website", "site", "server", "database", "platform", "service", "suite", "manager", "tracker",
+                 "dashboard", "editor", "browser", "client", "store", "shop", "crm", "cms", "erp"}
 SENTENCE_END = re.compile(r"\b(?:for|that|which|written|built|powered|based|using|with|to|on|in|designed|made)\b", re.I)
 
 
@@ -555,6 +559,10 @@ class Scan:
                 self.notes.append(f"{self.rel(path)}: exports for {', '.join(platforms)}")
         elif name == "mix.exs":
             self.generic_names(path, r"\{:([a-z0-9_]+),")
+        elif name == "pubspec.yaml" and not (os.path.isfile(os.path.join(os.path.dirname(path), "lib", "main.dart"))
+                                            or os.path.isdir(os.path.join(os.path.dirname(path), "android"))
+                                            or os.path.isdir(os.path.join(os.path.dirname(path), "ios"))):
+            pass  # a Dart package with no app of its own: others build apps with it
         elif name == "pubspec.yaml":
             self.generic_names(path, r"^\s{2}([a-z0-9_]+):")
         elif ext == ".csproj":
@@ -724,7 +732,9 @@ class Scan:
         thin = [k for k in kinds if k in parts and parts[k]["share"] < 0.2 and self.own_code_files >= 200]
         if disagree:
             sure = "in doubt: the files and the project's own description disagree"
-        elif kinds and said:
+        elif kinds and said and said["words"][0] in LOOSE_BLOCKS:
+            sure = f"uncertain: the project calls itself a {said['words'][0]}, which fits a tool as well as a product"
+        elif kinds and said and said["words"][0] in PRODUCT_WORDS:
             sure = "the files and the project's own description agree"
         elif thin:
             sure = f"uncertain: it rests on a part holding about {parts[thin[0]]['share']:.0%} of the code, and the project does not say what it is"
