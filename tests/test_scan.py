@@ -210,6 +210,49 @@ class Scanner(unittest.TestCase):
             tree(tmp, {"pom.xml": "<project><dependencies><dependency><groupId>io.dropwizard</groupId><artifactId>dropwizard-core</artifactId></dependency></dependencies></project>\n"})
             self.assertEqual(scan(tmp)["summary"]["kinds"], ["web application"])
 
+    def test_a_library_with_a_small_sample_app_is_broken_into_parts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            files = {f"src/net/part{i}.kt": "class P\n" for i in range(260)}
+            files["README.md"] = "# Wire\n\nWire is an HTTP client library for Kotlin and Java programs.\n"
+            files["sample-app/src/main/AndroidManifest.xml"] = '<manifest><application><activity><intent-filter><category android:name="android.intent.category.LAUNCHER" /></intent-filter></activity></application></manifest>\n'
+            files["sample-app/src/main/Main.kt"] = "class Main\n"
+            tree(tmp, files)
+            summary = scan(tmp)["summary"]
+            self.assertEqual(summary["kinds"], [])
+            self.assertEqual(summary["also_contains"][0]["kind"], "mobile app")
+            self.assertEqual(summary["also_contains"][0]["where"], "sample-app")
+            self.assertEqual(summary["self_description"]["words"], ["library"])
+            text = scan(tmp, "--format", "md")
+            self.assertIn("a building block or tool, by its own description", text)
+            self.assertIn("Also contains a mobile app in `sample-app`", text)
+
+    def test_the_readme_is_a_second_opinion_and_a_disagreement_is_said(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"package.json": json.dumps({"dependencies": {"next": "16.0.0"}}), "app/page.tsx": "export default 1\n",
+                       "README.md": "# Kit\n\nKit is a component library for dashboards.\n"})
+            summary = scan(tmp)["summary"]
+            self.assertEqual(summary["kinds"], ["web application"])
+            self.assertTrue(summary["files_and_readme_disagree"])
+            self.assertIn("The files and the README do not agree", scan(tmp, "--format", "md"))
+            tree(tmp, {"README.md": "# Shop\n\nShop is an online store application for small bakeries.\n"})
+            self.assertFalse(scan(tmp)["summary"]["files_and_readme_disagree"])
+
+    def test_a_server_with_no_framework_is_a_network_service_when_it_exposes_a_port(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"Dockerfile": "FROM scratch\nEXPOSE 8448\n", "server/core.py": "x = 1\n"})
+            summary = scan(tmp)["summary"]
+            self.assertEqual(summary["kinds"], ["network service"])
+            self.assertIn("answers on a network: `Dockerfile (port 8448)`", scan(tmp, "--format", "md"))
+
+    def test_languages_are_counted_over_the_whole_project_even_past_the_reading_limit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            files = {f"a/s{i}.py": "x\n" for i in range(30)}
+            files.update({f"z/deep/more/m{i}.rs": "fn f() {}\n" for i in range(80)})
+            tree(tmp, files)
+            result = scan(tmp, "--max-files", "10")
+            self.assertTrue(result["truncated"])
+            self.assertEqual(result["languages"][0], {"name": "Rust", "files": 80})
+
     def test_more_kinds_of_project_are_read(self):
         with tempfile.TemporaryDirectory() as tmp:
             tree(tmp, {

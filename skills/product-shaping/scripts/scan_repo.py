@@ -226,6 +226,16 @@ def _read(path: str) -> str:
         return ""
 
 
+COUNT_LIMIT = 400_000  # files counted for languages after the reading limit is reached
+SELF_WORDS = re.compile(r"\b(library|framework|toolkit|sdk|engine|plugin|extension|package|module|bindings|driver|compiler|runtime|programming language"
+                        r"|template|boilerplate|starter|cli|command[- ]line|tool|utility|generator|bundler|linter|formatter|interpreter|toolchain|multiplexer|emulator"
+                        r"|collection|course|book|tutorial|handbook|curriculum|list|guide|examples|app|application|game|website|server|database|platform|service|editor|browser|client)s?\b", re.I)
+BUILDING_BLOCKS = {"library", "framework", "toolkit", "sdk", "engine", "plugin", "extension", "package", "module", "bindings", "driver", "compiler",
+                   "runtime", "programming language", "template", "boilerplate", "starter", "cli", "command-line", "command line", "tool", "utility",
+                   "generator", "bundler", "linter", "formatter", "interpreter", "toolchain", "multiplexer", "emulator",
+                   "collection", "course", "book", "tutorial", "handbook", "curriculum", "list", "guide", "examples"}
+
+
 # Folders that hold examples, test material or documentation: what is found only there describes something else, not this system.
 SUPPORT_DIRS = {"examples", "example", "samples", "sample", "fixtures", "fixture", "__fixtures__", "testdata", "test-data", "test_data",
                 "demo", "demos", "evals", "benchmarks", "benchmark", "tests", "test", "__tests__", "spec", "e2e", "docs", "doc", "documentation"}
@@ -249,6 +259,8 @@ class Scan:
         self.depth_reached = 0
         self.embedded = []
         self.own_code_files = 0
+        self.code_dirs = Counter()
+        self.serves = []
         self.go_files_read, self.go_server = 0, False
 
     def rel(self, path: str) -> str:
@@ -440,15 +452,19 @@ class Scan:
                             queue.append((entry.path, depth + 1))
                     continue
                 self.files_seen += 1
-                if self.files_seen > max_files:
+                reading = self.files_seen <= max_files  # the limit is on files opened; every file is still counted
+                if not reading:
                     self.truncated = True
-                    return
+                    if self.files_seen > COUNT_LIMIT:
+                        return
                 ext = os.path.splitext(entry.name)[1].lower()
                 if ext in EXT_LANG:
                     self.languages[EXT_LANG[ext]] += 1
                     if not in_support(self.rel(entry.path)):
                         self.own_code_files += 1
-                self.inspect(entry.path, entry.name, ext, rel_dir)
+                        self.code_dirs[rel_dir] += 1
+                if reading:
+                    self.inspect(entry.path, entry.name, ext, rel_dir)
 
     def inspect(self, path, name, ext, rel_dir):
         low = name.lower()
@@ -544,6 +560,11 @@ class Scan:
             self.add("desktop", "Qt", path)
         elif name == "index.php" and rel_dir in (".", "", "public", "web", "htdocs", "public_html", "www"):
             self.add("backend", "PHP application", path)
+        if (low == "procfile" or low.startswith("dockerfile") or re.match(r"(?:docker-)?compose[\w.-]*\.ya?ml$", low)) and rel_dir in (".", ""):
+            text = _read(path)  # a second signal that something answers on a network, whatever it is built with
+            port = re.search(r"^EXPOSE\s+(\d+)", text, re.M) if low.startswith("dockerfile") else None
+            if port or (low == "procfile" and re.search(r"^web:", text, re.M)) or (low.endswith(("yml", "yaml")) and re.search(r"^\s+ports:", text, re.M)):
+                self.serves.append(self.rel(path) + (f" (port {port.group(1)})" if port else ""))
         if name in ("AGENTS.md", "CLAUDE.md") or (rel_dir + "/").startswith(".cursor/rules/"):
             self.add("agents", "instructions for coding agents", path)
         if low in ("architecture.md", "design.md", "system-design.md") or (
@@ -570,6 +591,43 @@ class Scan:
         self.found, self.components = kept, components
         return sorted(aside, key=lambda item: (item["category"], item["name"]))
 
+    def describes_itself(self) -> dict:
+        """What the project's own README says it is: an independent check on what the files suggest."""
+        try:
+            name = next((n for n in sorted(os.listdir(self.root)) if n.lower().split(".")[0] == "readme"), None)
+        except OSError:
+            name = None
+        if not name:
+            return {}
+        seen = 0
+        for line in _read(os.path.join(self.root, name))[:8000].splitlines():
+            text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)|<[^>]+>|[`*_#>|]", r"\1", line).strip()
+            if len(text) < 25 or text.lower().startswith(("http", "copyright", "license")):
+                continue
+            seen += 1
+            # only a sentence that says what the thing is: "X is a ... library", "A ... framework for ..."
+            clause = re.search(r"\b(?:is|are)\s+(?:an?|the)\s+([^.;:,(]{3,90})|^(?:An?|The)\s+([^.;:,(]{3,90})", text)
+            words = [m.group(1).lower() for m in SELF_WORDS.finditer(clause.group(1) or clause.group(2))] if clause else []
+            if words:
+                return {"file": name, "line": text[:200], "words": [words[-1]]}  # the last such word is the noun: "web application framework"
+            if seen >= 12:
+                break
+        return {}
+
+    def share_of_code(self, folders) -> float:
+        if not self.own_code_files:
+            return 1.0
+        inside = sum(n for d, n in self.code_dirs.items() if any(f in (".", "") or d == f or d.startswith(f + "/") for f in folders))
+        return inside / self.own_code_files
+
+    @staticmethod
+    def part_folder(path: str) -> str:
+        if not re.search(r"\.(?:toml|json|ya?ml|xml|gradle|kts|txt|cfg|godot|pbxproj|csproj|exs|lock)$|(?:^|/)(?:Gemfile|Pipfile)$", path):
+            return "."  # found in the code itself, so it speaks for the whole project
+        folder = os.path.dirname(path)
+        folder = re.sub(r"/src/main$|/src$|/ProjectSettings$|/[^/]+\.xcodeproj$|^[^/]+\.xcodeproj$", "", folder)
+        return folder or "."
+
     def result(self) -> dict:
         support_only = self.set_support_material_aside()
         if "Supabase" in self.found.get("platform", {}):  # its database is Postgres; the migrations are the evidence
@@ -581,6 +639,27 @@ class Scan:
         own_pages = any(path not in shell for paths in self.found.get("frontend", {}).values() for path in paths)
         if "backend" in self.found or own_pages:  # page libraries inside a desktop or mobile app's own manifest are that app, not a website
             kinds.append("web application")
+        # Break the answer into parts: where does each kind live, and how much of the code is there?
+        where = {"game": "engine", "desktop application": "desktop", "mobile app": "mobile"}
+        parts = {}
+        for kind in kinds:
+            cats = [where[kind]] if kind in where else ["backend", "frontend"]
+            paths = [p for c in cats for ps in self.found.get(c, {}).values() for p in ps if not (kind == "web application" and c == "frontend" and p in shell)]
+            folders = sorted({self.part_folder(p) for p in paths})
+            parts[kind] = {"folders": folders[:4], "share": round(self.share_of_code(folders), 3)}
+        said = self.describes_itself()
+        says_block = bool(said) and all(w in BUILDING_BLOCKS for w in said["words"])
+        small = [k for k in kinds if self.own_code_files >= 200 and parts[k]["share"] < 0.03]
+        also = []
+        if small and (len(small) < len(kinds) or says_block):  # a small side part beside a main one, or beside a README that calls this a building block
+            also = [{"kind": k, "where": parts[k]["folders"][0], "share": parts[k]["share"]} for k in small]
+            kinds = [k for k in kinds if k not in small]
+        if not kinds and self.serves and not says_block:
+            kinds = ["network service"]
+        nature = None
+        if not kinds and says_block:
+            nature = "a building block or tool, by its own description"
+        disagree = bool(kinds) and says_block
         categories = {
             cat: [{"name": tech, "evidence": sorted(files)[:5]} for tech, files in sorted(techs.items())]
             for cat, techs in sorted(self.found.items())
@@ -604,6 +683,12 @@ class Scan:
             "primary_languages": [name for name, _ in self.languages.most_common(4)],
             "has_code": bool(self.languages) or bool(self.components),
             "kinds": kinds,
+            "also_contains": also,
+            "nature": nature,
+            "self_description": said,
+            "kind_parts": {k: parts[k] for k in kinds if k in parts},
+            "files_and_readme_disagree": disagree,
+            "serves": self.serves[:3],
             "version_control": version_control,
             "is_monorepo": "monorepo" in self.found or len(deployables) >= 2,
             "component_count": len(components),
@@ -636,7 +721,19 @@ def to_markdown(r: dict) -> str:
     if not s["has_code"]:
         L.append("No source code detected. Treat this as a greenfield design.")
         return "\n".join(L) + "\n"
-    L.append(f"- Kind of system: {', '.join(s.get('kinds') or []) or 'not determined from the files'}")
+    L.append(f"- Kind of system: {', '.join(s.get('kinds') or []) or (s.get('nature') or 'not determined from the files')}")
+    for kind, part in (s.get("kind_parts") or {}).items():
+        if len(s.get("kinds") or []) > 1 or s.get("also_contains"):
+            L.append(f"  - {kind}: in `{part['folders'][0]}`" + (f" and {len(part['folders']) - 1} more" if len(part["folders"]) > 1 else "") + f", about {part['share']:.0%} of the code")
+    for item in s.get("also_contains") or []:
+        L.append(f"- Also contains a {item['kind']} in `{item['where']}`, about {item['share']:.0%} of the code: a side part, not what the project is")
+    if (s.get("kinds") or []) == ["network service"]:
+        L.append(f"  - no web framework is named, but it answers on a network: `{s['serves'][0]}`")
+    said = s.get("self_description") or {}
+    if said:
+        L.append(f"- It describes itself as: \"{said['line'][:160]}\" (`{said['file']}`)")
+    if s.get("files_and_readme_disagree"):
+        L.append("- The files and the README do not agree on what this is. Ask the owner before relying on the kind.")
     L.append(f"- Languages: {', '.join(s['primary_languages']) or 'none detected'}")
     L.append(f"- Components with their own manifest: {s['component_count']}{' (monorepo)' if s['is_monorepo'] else ''}")
     L.append(f"- Data stores: {', '.join(s['datastores']) or 'none detected'}")
