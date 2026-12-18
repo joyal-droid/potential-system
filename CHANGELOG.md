@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.8 (2026-12-19)
+
+- **Program code that handles secrets is code.** The name rule for secret files no longer catches source files such as `secret.go` or `credential.rs`; a settings script named `secrets.py` stays closed. Two reads that had gone around the secrets rule (looking for a Go web server, reading an Xcode project) now go through it.
+- **The README says how the skills were field-tested** on about 720 public projects, and what that found.
+- 139 tests.
+
 ## 1.2.7 (2026-12-19)
 
 - **A third signal for what a project is.** The scan checks whether the top of the project declares a package that others install: a gemspec, a composer.json of type library with no entry page, a package.json that is not private and exports something, or a library crate. Beside an application kind it makes the report say "uncertain"; with no kind it names the project a building block. On 320 public projects with expectations written beforehand, 283 kinds are right, and 24 of the 37 wrong ones carry a warning.

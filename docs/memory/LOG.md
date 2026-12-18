@@ -2,6 +2,13 @@
 
 What was done, what comes next and what is still open, newest first.
 
+## 2026-12-18: Release 1.2.8 prepared and published: field testing summarised in the README
+
+- Done: Code that handles secrets is no longer treated as a secrets file; every read goes through the secrets rule
+- Done: Releases 1.2.2 to 1.2.8 pushed with the owner's agreement
+- Next: Run the evaluation cases with independent agents
+- Open: Whether a linked skill folder loads natively: five well-known projects keep theirs behind a link
+
 ## 2026-12-18: Release 1.2.7 prepared: a third signal for what a project is
 
 - Done: Published-package signal; XcodeGen iOS apps; Haskell servers; 320 projects measured

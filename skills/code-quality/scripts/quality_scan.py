@@ -49,6 +49,8 @@ SECRET_NAMES = {"id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "credentials", "cr
                 "wp-config.php", "local_settings.py", "database.yml", "master.key", "keystore.properties"}
 SECRET_ENDINGS = (".pem", ".key", ".p12", ".pfx", ".jks", ".keystore", ".tfvars", ".tfstate", ".kdbx")
 SECRET_FOLDERS = {".ssh", ".aws", ".gnupg", ".azure", ".kube"}
+SOURCE_CODE = {".go", ".rs", ".java", ".kt", ".kts", ".scala", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".c", ".cc", ".cpp", ".h", ".hpp",
+               ".cs", ".swift", ".m", ".mm", ".ex", ".exs", ".erl", ".hs", ".dart", ".vue", ".svelte", ".py", ".rb", ".php", ".lua", ".zig", ".clj"}
 
 
 def is_secret(path: str) -> bool:
@@ -57,8 +59,11 @@ def is_secret(path: str) -> bool:
     name = parts[-1]
     if name.startswith(".env"):
         return not name.endswith((".example", ".sample", ".template", ".dist"))
+    stem, ext = os.path.splitext(name)
     if ("secret" in name or "credential" in name) and not name.endswith((".md", ".rst", ".txt", ".adoc", ".html", ".example", ".sample", ".template")):
-        return True
+        # program code that handles secrets (secret.go, credential.rs) is code, not a secret; a settings script named for them is not
+        if ext not in SOURCE_CODE or (ext in (".py", ".rb", ".php", ".js", ".mjs", ".cjs") and stem in ("secret", "secrets", "credential", "credentials", "client_secret")):
+            return True
     if (re.match(r"(?:application|appsettings|config|settings|values|database|db|env|environment|secrets?)[._-](?:[\w.-]*[._-])?(?:prod|production|staging|live)(?:[._-]|$)", name)
             and name.endswith((".yml", ".yaml", ".properties", ".json", ".toml", ".ini", ".conf", ".cfg", ".xml"))):
         return True  # settings for a real environment, which tend to carry its passwords

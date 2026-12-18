@@ -4,7 +4,7 @@ description: Review code changes and keep a codebase healthy, with the rigor a s
 license: MIT
 compatibility: Needs Python 3.9+ for the bundled scanner (standard library only) and git for change-history signals.
 metadata:
-  version: "1.2.7"
+  version: "1.2.8"
 ---
 
 # Code quality: review, guardrails and codebase health

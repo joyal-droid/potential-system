@@ -71,6 +71,16 @@ class Secrets(unittest.TestCase):
             self.assertIn("new/export_presets.cfg", opened)  # Godot 4.1 and later keep no secrets there
             self.assertIn("exports for Windows Desktop", done.stdout)
 
+    def test_program_code_named_for_secrets_is_code_and_a_settings_script_is_not(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("scan", os.path.join(ROOT, "skills", "system-design", "scripts", "scan_repo.py"))
+        scan = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(scan)
+        for name in ("internal/dao/secret.go", "pkg/auth/credential.go", "src/SecretGenerator.ts", "api/secret_store.rs"):
+            self.assertFalse(scan.is_secret(name), name)
+        for name in ("app/secrets.py", "config/credentials.rb", "client_secret.json", "secrets.yml", "aws-credentials.txt.gpg"):
+            self.assertTrue(scan.is_secret(name), name)
+
     def test_no_program_opens_a_secrets_file_or_prints_a_secret(self):
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as spy:
             for rel, content in list(SECRET_FILES.items()) + list(OTHER_FILES.items()):

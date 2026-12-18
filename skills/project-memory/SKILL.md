@@ -4,7 +4,7 @@ description: Give a project a permanent memory that every coding agent loads at 
 license: MIT
 compatibility: Needs Python 3.9+ for the bundled scripts (standard library only). The session-start command is set up for Claude Code; other agents receive the memory through AGENTS.md.
 metadata:
-  version: "1.2.7"
+  version: "1.2.8"
 ---
 
 # Project memory: what every session starts with

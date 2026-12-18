@@ -207,6 +207,8 @@ SECRET_NAMES = {"id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "credentials", "cr
                 "wp-config.php", "local_settings.py", "database.yml", "master.key", "keystore.properties"}
 SECRET_ENDINGS = (".pem", ".key", ".p12", ".pfx", ".jks", ".keystore", ".tfvars", ".tfstate", ".kdbx")
 SECRET_FOLDERS = {".ssh", ".aws", ".gnupg", ".azure", ".kube"}
+SOURCE_CODE = {".go", ".rs", ".java", ".kt", ".kts", ".scala", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".c", ".cc", ".cpp", ".h", ".hpp",
+               ".cs", ".swift", ".m", ".mm", ".ex", ".exs", ".erl", ".hs", ".dart", ".vue", ".svelte", ".py", ".rb", ".php", ".lua", ".zig", ".clj"}
 
 
 def is_secret(path: str) -> bool:
@@ -215,8 +217,11 @@ def is_secret(path: str) -> bool:
     name = parts[-1]
     if name.startswith(".env"):
         return not name.endswith((".example", ".sample", ".template", ".dist"))
+    stem, ext = os.path.splitext(name)
     if ("secret" in name or "credential" in name) and not name.endswith((".md", ".rst", ".txt", ".adoc", ".html", ".example", ".sample", ".template")):
-        return True
+        # program code that handles secrets (secret.go, credential.rs) is code, not a secret; a settings script named for them is not
+        if ext not in SOURCE_CODE or (ext in (".py", ".rb", ".php", ".js", ".mjs", ".cjs") and stem in ("secret", "secrets", "credential", "credentials", "client_secret")):
+            return True
     if (re.match(r"(?:application|appsettings|config|settings|values|database|db|env|environment|secrets?)[._-](?:[\w.-]*[._-])?(?:prod|production|staging|live)(?:[._-]|$)", name)
             and name.endswith((".yml", ".yaml", ".properties", ".json", ".toml", ".ini", ".conf", ".cfg", ".xml"))):
         return True  # settings for a real environment, which tend to carry its passwords
@@ -426,6 +431,8 @@ class Scan:
 
     def xcode(self, path):
         """An Xcode project is an app only when it builds one; a Swift package or a framework is a library."""
+        if is_secret(path):
+            return
         try:
             with open(path, encoding="utf-8", errors="replace") as fh:
                 text = fh.read(8_000_000)
@@ -608,10 +615,9 @@ class Scan:
                 and not {"script", "scripts", "hack", "tools", "tool", "mock", "mocks", "testutil", "testing", "debug", "internal_debug"} & set(rel_dir.lower().split("/"))):
             self.go_files_read += 1  # a server written with the language's own library names no framework in its manifest
             try:
-                with open(path, encoding="utf-8", errors="replace") as fh:
-                    if re.search(r"http\.ListenAndServe(?:TLS)?\(|&?http\.Server\{", fh.read(60_000)):
-                        self.go_server = True
-                        self.add("backend", "Go HTTP server (standard library)", path)
+                if re.search(r"http\.ListenAndServe(?:TLS)?\(|&?http\.Server\{", _read(path)[:60_000]):
+                    self.go_server = True
+                    self.add("backend", "Go HTTP server (standard library)", path)
             except OSError:
                 pass
         elif name == "CMakeLists.txt" and re.search(r"find_package\(\s*Qt[56]\b", _read(path)):

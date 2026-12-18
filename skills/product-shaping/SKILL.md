@@ -4,7 +4,7 @@ description: Decide what to build first. Turn a product idea, a pilot or a long 
 license: MIT
 compatibility: Needs Python 3.9+ for the bundled scripts (standard library only).
 metadata:
-  version: "1.2.7"
+  version: "1.2.8"
 ---
 
 # Product shaping: decide what to build first

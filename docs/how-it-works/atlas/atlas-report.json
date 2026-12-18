@@ -21,9 +21,8 @@
     "data-model.mmd",
     "lifecycle-design.mmd",
     "embed.md",
-    "index.html",
-    "preview.png"
+    "index.html"
   ],
   "size_kb": 297,
-  "browser_detail": "every view, part and journey exercised in a headless browser; screenshot in preview.png"
+  "browser_detail": "every view, part and journey exercised in a headless browser"
 }

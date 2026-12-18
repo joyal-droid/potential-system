@@ -181,7 +181,7 @@ Companion skills carry copies of the shared files they need so each installs alo
 The guides were written after reading all 400 guides of ByteByteGo's System Design 101 and a wide set of other engineering sources, then audited against those topics. The skills were run end to end on contrasting scenarios and the failures fed back into the instructions and programs. [`docs/training-report.md`](docs/training-report.md) records what was tested, what broke and what was not tested. [`docs/sources-and-method.md`](docs/sources-and-method.md) lists the sources.
 
 ```bash
-make check          # 138 tests, skill validation, shared-file sync, a source on every rule, examples match a fresh build
+make check          # 139 tests, skill validation, shared-file sync, a source on every rule, examples match a fresh build
 ```
 
 Without `make` (for example on Windows): `python -m unittest discover -s tests`, `python tools/validate_skills.py`, `python tools/check_sources.py` and `python tools/build_examples.py --check`.
@@ -189,15 +189,28 @@ Without `make` (for example on Windows): `python -m unittest discover -s tests`,
 [![checks](https://github.com/joyal-droid/potential-system/actions/workflows/ci.yml/badge.svg)](https://github.com/joyal-droid/potential-system/actions/workflows/ci.yml)
 The same checks run on GitHub for every push, on Linux and Windows, with the oldest supported Python (3.9) and the newest stable one (3.15). Each run also opens the three example maps in a headless browser. macOS has the same checks as a separate workflow that you start yourself (the Actions tab, "checks on macOS", "Run workflow"): GitHub is often short of Mac machines, and a job left waiting for one is cancelled and would mark a good push as failed.
 
+### Field-tested on public code
+
+Before each release from 1.2.2 on, the programs were run on real, public open-source projects, about 720 of them in 12 rounds: small libraries and command-line tools, web products, mobile and desktop apps, games, infrastructure code, notebooks, and some of the largest codebases there are. For more than 300 of them the right answer was written down before the run, so the result is a count and not an opinion. They were also run on projects built to break tools (files that are not text, link loops, folders where files belong), on hundreds of damaged map models, and on true evidence tables with one false detail planted at a time.
+
+What that found and changed:
+
+- More than 50 faults were found and fixed, each with a test. The suite grew from 95 tests to 139.
+- No program now answers any of those inputs with a crash.
+- The evidence checker caught every one of 1,008 planted false details.
+- No program opens a file that looks like it holds secrets, or a file git ignores; a test records every file each program opens. Nothing shaped like a key or token appeared in the scans' output for any of the projects searched.
+- Where the scan cannot be sure what a project is, it breaks the answer into parts, checks it against the project's own description and package manifest, and says how sure it is. On the projects with written expectations, 283 of 320 kinds were right, and most of the wrong ones were reported as uncertain rather than stated with confidence.
+
 ## Honest limits
 
 - Size limits and triggers are planning heuristics. A load test beats any table.
-- Only five guides carry a source on every rule: confirmed facts, decisions, provider checks, the product method and project memory. The older guides (sizing, stacks, architecture and the topic guides) were written from the sources in `docs/sources-and-method.md` and contain the author's planning heuristics.
+- Only six guides carry a source on every rule: confirmed facts, decisions, provider checks, the product method, project memory, and desktop programs and games. The older guides (sizing, stacks, architecture and the topic guides) were written from the sources in `docs/sources-and-method.md` and contain the author's planning heuristics.
 - The evidence check confirms that evidence exists and is well formed. It cannot tell whether a page really says what a document claims. No technique here removes invented facts entirely; for anything expensive to get wrong, a person checks the evidence.
 - Thirteen of the 59 sources were read only as extracts, such as a paper's abstract. The ledger marks them, and the source check reports how many rules rest on those alone.
 - The provider checks name Indian registers because those were the ones read. Elsewhere, use the equivalent official register.
 - Prices and free allowances were checked on 17 and 18 December 2026. They change; the skills say so and ask the agent to re-check.
 - The security and compliance guidance maps requirements to design decisions. It is not legal advice.
+- The stack scan reads files, not intentions. A library or framework that ships sample apps can still be labelled by its samples; the report then says it is uncertain, and the agent should ask.
 - The map engine lays parts out on a grid with simple routing. Busy systems (more than about 18 parts) read better as two maps.
 - A passing check means a design is complete and consistent. Whether it is right still depends on judgment, yours included.
 
