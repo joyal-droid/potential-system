@@ -28,7 +28,8 @@ LANGS = {".py": "Python", ".js": "JavaScript", ".jsx": "JavaScript", ".mjs": "Ja
          ".ts": "TypeScript", ".tsx": "TypeScript", ".go": "Go", ".rs": "Rust", ".java": "Java", ".kt": "Kotlin",
          ".rb": "Ruby", ".php": "PHP", ".cs": "C#", ".swift": "Swift", ".dart": "Dart", ".ex": "Elixir", ".exs": "Elixir",
          ".scala": "Scala", ".c": "C", ".h": "C", ".cpp": "C++", ".hpp": "C++", ".vue": "Vue", ".svelte": "Svelte",
-         ".sql": "SQL", ".sh": "Shell", ".gd": "GDScript", ".clj": "Clojure", ".cljs": "Clojure", ".cljc": "Clojure"}
+         ".sql": "SQL", ".sh": "Shell", ".gd": "GDScript", ".clj": "Clojure", ".cljs": "Clojure", ".cljc": "Clojure",
+    ".hs": "Haskell", ".erl": "Erlang", ".lua": "Lua", ".pl": "Perl", ".pm": "Perl", ".r": "R", ".jl": "Julia", ".zig": "Zig", ".fs": "F#", ".vb": "Visual Basic", ".groovy": "Groovy", ".sol": "Solidity", ".f90": "Fortran", ".mm": "Objective-C", ".hh": "C++", ".cxx": "C++", ".mts": "TypeScript", ".cts": "TypeScript", ".ps1": "PowerShell", ".astro": "Astro", ".nim": "Nim", ".ml": "OCaml", ".cr": "Crystal"}
 # A manifest in a folder of examples, test material or documentation belongs to something else, not to this project.
 SUPPORT_DIRS = {"examples", "example", "samples", "sample", "fixtures", "fixture", "__fixtures__", "testdata", "test-data", "test_data",
                 "demo", "demos", "evals", "benchmarks", "benchmark", "tests", "test", "__tests__", "spec", "e2e", "docs", "doc", "documentation"}

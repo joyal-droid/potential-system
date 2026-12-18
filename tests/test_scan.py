@@ -220,6 +220,13 @@ class QualityScan(unittest.TestCase):
             code, out, err = run("quality_scan.py", tmp, "--format", "md", "--max-files", "10", skill="code-quality")
             self.assertIn("Stopped at the file limit after 10 files", out)
 
+    def test_less_common_languages_are_counted_by_both_scans(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"src/Main.hs": "main = pure ()\n", "lua/init.lua": "return 1\n", "tool.ps1": "Write-Host 1\n", "lib/app.ex": "defmodule App do\nend\n", "x.zig": "const a = 1;\n"})
+            want = {"Haskell", "Lua", "PowerShell", "Elixir", "Zig"}
+            self.assertEqual(set(self.quality(tmp)["languages"]), want)
+            self.assertEqual({l["name"] for l in scan(tmp)["languages"]}, want)
+
     def test_rust_tests_written_beside_the_code_are_seen(self):
         with tempfile.TemporaryDirectory() as tmp:
             tree(tmp, {

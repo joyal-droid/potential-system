@@ -34,6 +34,7 @@ EXT_LANG = {
     ".exs": "Elixir", ".scala": "Scala", ".c": "C", ".h": "C", ".cpp": "C++", ".cc": "C++", ".hpp": "C++",
     ".sql": "SQL", ".vue": "Vue", ".svelte": "Svelte", ".sh": "Shell", ".tf": "HCL", ".m": "Objective-C",
     ".gd": "GDScript", ".gdshader": "Godot shader", ".clj": "Clojure", ".cljs": "Clojure", ".cljc": "Clojure",
+    ".hs": "Haskell", ".erl": "Erlang", ".lua": "Lua", ".pl": "Perl", ".pm": "Perl", ".r": "R", ".jl": "Julia", ".zig": "Zig", ".fs": "F#", ".vb": "Visual Basic", ".groovy": "Groovy", ".sol": "Solidity", ".f90": "Fortran", ".mm": "Objective-C", ".hh": "C++", ".cxx": "C++", ".cjs": "JavaScript", ".mts": "TypeScript", ".cts": "TypeScript", ".ps1": "PowerShell", ".astro": "Astro", ".nim": "Nim", ".ml": "OCaml", ".cr": "Crystal",
 }
 
 # (category, technology) keyed by dependency name. Matched against exact names and,
