@@ -4,7 +4,7 @@ description: Explain an existing system in plain language so its owner can under
 license: MIT
 compatibility: Needs Python 3.9+ for the bundled scripts (standard library only). The map's browser check and screenshot use Chrome, Chromium or Edge when one is installed.
 metadata:
-  version: "1.2.8"
+  version: "1.2.9"
 ---
 
 # System explain: understand the system you own

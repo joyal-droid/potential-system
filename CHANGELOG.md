@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.9 (2026-12-19)
+
+Found by the Windows checks on GitHub.
+
+- **A skills folder that is a link to a shared folder not made yet** is now followed on Windows too. The link is resolved by hand, because on Windows `realpath` of a link to a missing folder can return the link itself.
+
 ## 1.2.8 (2026-12-19)
 
 - **Program code that handles secrets is code.** The name rule for secret files no longer catches source files such as `secret.go` or `credential.rs`; a settings script named `secrets.py` stays closed. Two reads that had gone around the secrets rule (looking for a Go web server, reading an Xcode project) now go through it.

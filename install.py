@@ -62,9 +62,15 @@ def install(name: str, dest_root: str, link: bool) -> tuple:
         elif os.path.exists(dest):
             return False, f"skipped {name}: {dest} exists and is not a folder"
         if os.path.islink(dest_root) and not os.path.isdir(dest_root):
-            target = os.path.realpath(dest_root)
-            project = os.path.realpath(os.path.dirname(os.path.dirname(dest_root)))
-            inside = os.path.commonpath([target, project]) == project and not os.path.lexists(target)
+            # Resolve the link by hand: on Windows realpath() of a link to a missing folder can return the link itself
+            raw = os.readlink(dest_root)
+            raw = raw[4:] if raw.startswith("\\\\?\\") else raw
+            target = os.path.normpath(raw if os.path.isabs(raw) else os.path.join(os.path.dirname(dest_root), raw))
+            project = os.path.normpath(os.path.dirname(os.path.dirname(dest_root)))
+            try:
+                inside = os.path.commonpath([target, project]) == project and target != project and not os.path.lexists(target)
+            except ValueError:  # different drives on Windows
+                inside = False
             if not inside:  # a link that leads out of the project, or to a file: not ours to create
                 return False, f"skipped {name}: {dest_root} is a link to {os.readlink(dest_root)}, which does not exist. Create that folder, or remove the link, and run this again."
             os.makedirs(target)  # the project keeps its skills in a shared folder that its setup has not made yet
