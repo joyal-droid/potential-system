@@ -311,6 +311,21 @@ class Scanner(unittest.TestCase):
             tree(tmp, {"api.cabal": "name: api\nexecutable api\n  build-depends: base, warp\n", "src/Main.hs": "main = pure ()\n"})
             self.assertEqual(scan(tmp)["summary"]["kinds"], ["web application"])
 
+    def test_a_package_published_for_others_is_a_third_signal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"composer.json": json.dumps({"name": "acme/forms", "require": {"laravel/framework": "^12"}}), "src/Form.php": "<?php\n"})
+            summary = scan(tmp)["summary"]
+            self.assertEqual(summary["published_as"], "composer.json (type library)")
+            self.assertIn("uncertain: the project is published as a package", summary["kind_confidence"])
+            tree(tmp, {"artisan": "#!/usr/bin/env php\n"})  # an application has its own entry point
+            self.assertEqual(scan(tmp)["summary"]["published_as"], "")
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"queue.gemspec": "Gem::Specification.new\n", "lib/queue.rb": "module Q; end\n"})
+            self.assertIn("published as a package", scan(tmp)["summary"]["nature"])
+        with tempfile.TemporaryDirectory() as tmp:
+            tree(tmp, {"package.json": json.dumps({"name": "shop", "private": True, "dependencies": {"next": "16.0.0"}}), "app/page.tsx": "1\n"})
+            self.assertEqual(scan(tmp)["summary"]["published_as"], "")
+
     def test_more_kinds_of_project_are_read(self):
         with tempfile.TemporaryDirectory() as tmp:
             tree(tmp, {

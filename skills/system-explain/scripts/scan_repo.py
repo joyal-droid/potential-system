@@ -260,7 +260,7 @@ COUNT_LIMIT = 400_000  # files counted for languages after the reading limit is 
 SELF_WORDS = re.compile(r"\b(library|framework|toolkit|sdk|engine|plugin|extension|package|module|bindings|driver|compiler|runtime|programming language"
                         r"|template|boilerplate|starter|cli|command[- ]line|tool|utility|generator|bundler|linter|formatter|interpreter|toolchain|multiplexer|emulator"
                         r"|book|course|handbook|curriculum|app|application|game|website|site|server|database|platform|service|system|suite|manager|tracker|dashboard"
-                        r"|editor|browser|client|store|shop|crm|cms|erp)s?\b", re.I)
+                        r"|editor|browser|client|store|shop|crm|cms|erp)s?\b(?!-)", re.I)  # "database-based" describes, it does not name
 # Words that say "others build with this": enough to doubt an application kind found in the files.
 BUILDING_BLOCKS = {"library", "framework", "toolkit", "sdk", "plugin", "extension", "package", "module", "bindings", "driver", "compiler", "runtime",
                    "programming language", "generator", "bundler", "linter", "formatter", "interpreter", "toolchain", "cli", "command-line", "command line",
@@ -689,6 +689,34 @@ class Scan:
                     return {"file": name, "line": found.group(1)[:200], "words": [words[-1]]}
         return {}
 
+    def published_as_package(self) -> str:
+        """A third signal: does the top of the project declare a package that others install? Returns the evidence, or ''."""
+        top = lambda name: os.path.join(self.root, name)
+        try:
+            names = os.listdir(self.root)
+        except OSError:
+            return ""
+        gemspec = next((n for n in names if n.endswith(".gemspec")), None)
+        if gemspec:
+            return gemspec
+        if "composer.json" in names and not any(os.path.exists(top(n)) for n in ("artisan", "index.php", os.path.join("public", "index.php"), "wp-config-sample.php")):
+            try:
+                kind = (json.loads(_read(top("composer.json"))) or {}).get("type") or "library"
+            except (ValueError, AttributeError):
+                kind = ""
+            if kind in ("library", "symfony-bundle", "wordpress-plugin", "laravel-package"):
+                return "composer.json (type " + kind + ")"
+        if "package.json" in names:
+            try:
+                data = json.loads(_read(top("package.json")))
+            except ValueError:
+                data = None
+            if isinstance(data, dict) and not data.get("private") and any(k in data for k in ("exports", "main", "module", "bin", "types")):
+                return "package.json (published: " + ", ".join(k for k in ("exports", "main", "module", "bin", "types") if k in data) + ")"
+        if "Cargo.toml" in names and os.path.isfile(top(os.path.join("src", "lib.rs"))) and not os.path.isfile(top(os.path.join("src", "main.rs"))):
+            return "Cargo.toml (a library crate)"
+        return ""
+
     def share_of_code(self, folders) -> float:
         if not self.own_code_files:
             return 1.0
@@ -738,18 +766,25 @@ class Scan:
         nature = None
         if not kinds and said and all(w in LOOSE_BLOCKS for w in said["words"]):
             nature = "a building block or tool, by its own description"
+        published = self.published_as_package()
+        if not kinds and not nature and published:
+            nature = "a building block: published as a package for others to use (" + published + ")"
         disagree = bool(kinds) and says_block
         thin = [k for k in kinds if k in parts and parts[k]["share"] < 0.2 and self.own_code_files >= 200]
         if disagree:
             sure = "in doubt: the files and the project's own description disagree"
+        elif kinds and published and not (said and said["words"][0] in PRODUCT_WORDS):
+            sure = f"uncertain: the project is published as a package ({published}), so the application parts may be its examples or tooling"
         elif kinds and said and said["words"][0] in LOOSE_BLOCKS:
             sure = f"uncertain: the project calls itself a {said['words'][0]}, which fits a tool as well as a product"
         elif kinds and said and said["words"][0] in PRODUCT_WORDS:
             sure = "the files and the project's own description agree"
         elif thin:
             sure = f"uncertain: it rests on a part holding about {parts[thin[0]]['share']:.0%} of the code, and the project does not say what it is"
+        elif nature and said and published:
+            sure = "the project's own description and its package manifest agree"
         elif kinds or nature:
-            sure = "from one signal only: " + ("the files" if kinds else "the project's own description")
+            sure = "from one signal only: " + ("the files" if kinds else "the project's own description" if said else "its package manifest")
         else:
             sure = "nothing in the files or the description says what this is: ask the owner"
         categories = {
@@ -781,6 +816,7 @@ class Scan:
             "kind_parts": {k: parts[k] for k in kinds if k in parts},
             "files_and_readme_disagree": disagree,
             "kind_confidence": sure,
+            "published_as": published,
             "serves": self.serves[:3],
             "datastore_parts": stores,
             "version_control": version_control,
